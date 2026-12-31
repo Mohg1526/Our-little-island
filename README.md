@@ -8,4 +8,7 @@ It is a plain web page with no build step: open `index.html` from any web server
 - `js/yard.js` everything you can place outside, `js/path.js` painted paths, `js/food.js` fish and meals, `js/intro.js` the opening story
 - `js/world.js` the island map, `js/data.js` prices, times and goals, `js/store.js` saving, `js/game.js` everything else
 
-Playing together on two phones is planned and not switched on yet.
+- `js/net.js` playing together (Firebase Realtime Database, rules in `database.rules.json`), `js/isles.js` the islands and bridges, `js/drifts.js` the 31 daily islands
+- `js/pets.js` and `js/creatures.js` what pets look like, `js/petlife.js` what they do, `js/songs.js` the music list
+
+Playing together uses a shared code. Anyone who has the code can join that island.
