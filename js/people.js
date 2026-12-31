@@ -5,7 +5,10 @@ export const HAIR = ['#2e2430', '#5a3a30', '#94593a', '#c98448', '#efc56a', '#d9
 export const EYES = ['#5a3826', '#8a5a2a', '#3f7f5c', '#3f74b8', '#7a5aa8', '#4a4a58'];
 export const CLOTH = ['#5aa79c', '#e07a80', '#f0b050', '#7488d0', '#a878c0', '#78b060', '#e8dcc8', '#4a5274'];
 export const STYLES = ['Messy', 'Long', 'Bob', 'Bun', 'Ponytail', 'Curly', 'Neat', 'Side part', 'Spiky', 'Fade', 'Buzz cut', 'Fluffy', 'Slicked back', 'Shaggy', 'Top knot', 'Afro', 'Pigtails', 'Braids', 'Wavy'], OUTFITS = ['Overalls', 'Dress', 'Jacket', 'Sweater'], EXTRAS = ['Nothing', 'Glasses', 'Flower', 'Straw hat', 'Scarf'];
-export const starter = [{ name: '', skin: 1, hair: 1, style: 0, eyes: 0, outfit: 0, cloth: 0, extra: 0 }, { name: '', skin: 0, hair: 2, style: 1, eyes: 2, outfit: 1, cloth: 1, extra: 2 }];
+export const BODIES = ['Boy', 'Girl'];
+/** looks saved before this choice existed get a sensible guess */
+export const bodyOf = L => L.body ?? (L.outfit === 1 || [1, 3, 16, 17, 18].includes(L.style) ? 1 : 0);
+export const starter = [{ name: '', body: 0, skin: 1, hair: 1, style: 0, eyes: 0, outfit: 0, cloth: 0, extra: 0 }, { name: '', body: 1, skin: 0, hair: 2, style: 1, eyes: 2, outfit: 1, cloth: 1, extra: 2 }];
 /** the menu shows them in two groups */
 export const HAIR_GROUPS = [['Short hair', [0, 6, 7, 8, 9, 10, 11, 12, 14, 5, 15]], ['Long hair', [1, 2, 13, 3, 4, 16, 17, 18]]];
 // shapes for styles 6 and up: f front, s side, b back
@@ -24,11 +27,11 @@ const curls = (g, H, a, r) => a.forEach(([x, y]) => cel(g, ell(x, y, r), H, r * 
 const flower = (g, x, y, k = 1) => { for (let i = 0; i < 5; i++) fill(g, ell(x + Math.cos(i * 1.257) * 2 * k, y + Math.sin(i * 1.257) * 2 * k, 1.5 * k), i > 2 ? '#fffdf0' : '#f6e4dc'); fill(g, ell(x, y, 1.2 * k), '#f5b740'); };
 
 function person(g, L, dir, pose, ph) {
-  const S = ramp(SKIN[L.skin]), H = ramp(HAIR[L.hair]), C = ramp(CLOTH[L.cloth]), E = EYES[L.eyes], cream = ramp('#f6ead2'), shoe = ramp('#8a5a48'), st = L.style, of = L.outfit;
+  const S = ramp(SKIN[L.skin]), H = ramp(HAIR[L.hair]), C = ramp(CLOTH[L.cloth]), E = EYES[L.eyes], cream = ramp('#f6ead2'), shoe = ramp('#8a5a48'), st = L.style, of = L.outfit, girl = bodyOf(L) === 1, aw = girl ? 4.3 : 5.3, sx = girl ? 6 : 7.7, lw = girl ? 5 : 6, lx = girl ? 2.8 : 3.3;
   const walk = pose === 'walk', sw = walk ? Math.sin(ph) : 0, cw = walk ? Math.cos(ph) : 0, up = walk ? Math.abs(cw) * 1.3 : pose === 'in' ? .5 : 0, sit = pose === 'sit', use = pose === 'use', dn = sit ? -3 : 0;
   const pants = of === 0 ? C : of === 2 ? ramp('#5a6490') : of === 3 ? ramp('#8a6a5c') : ramp('#f3dccb'), sleeve = of === 0 ? cream : of === 1 ? cream : C, long = st === 1, far = r => [r[0], mix(r[1], '#4a2c6c', .2), r[1], r[2], r[3]];
   g.save(); const Y = -up - dn * 0;
-  const arm = (x0, y0, x1, y1, r) => { cel(g, ell(x1, y1 + .6, 2.1, 2), S, .7); cel(g, bar(x0, y0, x1, y1 - .6, 4.9, 4.4), r, 1.1); line(g, `M${x1 - 1.7} ${y1 - .4}L${x1 + 1.7} ${y1 - .4}`, r[1], .7); };
+  const arm = (x0, y0, x1, y1, r) => { cel(g, ell(x1, y1 + .6, 2.1, 2), S, .7); cel(g, bar(x0, y0, x1, y1 - .6, aw, aw - .4), r, 1.1); line(g, `M${x1 - 1.7} ${y1 - .4}L${x1 + 1.7} ${y1 - .4}`, r[1], .7); };
   const cape = (d) => { if (long) cel(g, P(d === 2 ? 'M1 -39C-10 -40 -13.5 -30 -13 -20C-13 -13 -11.5 -9 -7.5 -8.4C-3.5 -8.6 -2 -15 -1.6 -24Z' : 'M-10.8 -31C-13.6 -22 -13 -13 -11 -8.6C-7 -6.6 7 -6.6 11 -8.6C13 -13 13.6 -22 10.8 -31Z'), H, 1.6, dir === 1 ? 17 : 8);
     if (st === 2) cel(g, P(d === 2 ? 'M1 -39C-10 -40 -13 -32 -12.4 -23C-12 -18 -9 -16.6 -5 -17.4L-1 -26Z' : 'M-10.6 -31C-12.8 -25 -12.6 -19 -11 -16.8C-6 -15 6 -15 11 -16.8C12.6 -19 12.8 -25 10.6 -31Z'), H, 1.5, dir === 1 ? 14 : 7);
     if (st === 13) cel(g, P(d === 2 ? 'M1 -39C-10 -40 -13.4 -32 -12.8 -22L-14 -16.4L-10.6 -17.6L-8.4 -13.6L-5.6 -17L-2.4 -16L-1 -26Z' : 'M-10.6 -31C-13 -25 -13 -20 -12.4 -15.6L-9.4 -17L-7 -13.4L-4 -16L0 -14.6L4 -16L7 -13.4L9.4 -17L12.4 -15.6C13 -20 13 -25 10.6 -31Z'), H, 1.4, 7);
@@ -39,11 +42,11 @@ function person(g, L, dir, pose, ph) {
   // ---- hair hanging behind the body
   if (dir !== 1) { g.translate(0, Y); cape(dir); g.translate(0, -Y); }
   // ---- legs
-  if (dir === 2) for (const n of [-1, 1]) { const a = sit ? .9 : sw * n * .62, li = walk ? Math.max(0, cw * n) * 2.6 : 0, r = n < 0 ? far(pants) : pants, fx = Math.sin(a) * 9 + .2, fy = sit ? -3 : -1.8 - li; cel(g, bar(0, -11, fx, fy - 1, 5.6, 4.8), r, 1.1); cel(g, P(`M${fx - 2.6} ${fy - 1.8}C${fx - 3} ${fy + 1.9} ${fx - 1} ${fy + 1.9} ${fx + 4.6} ${fy + 1.8}C${fx + 5.4} ${fy - .4} ${fx + 2.6} ${fy - 1.8} ${fx + 2} ${fy - 2.4}Z`), n < 0 ? far(shoe) : shoe, .8); }
-  else for (const n of [-1, 1]) { const li = walk ? Math.max(0, sw * n) * 2.8 : 0, y = -1.7 - li, k = sit ? 1.6 : 0; cel(g, bar(n * 3, -11, n * (3.2 + k * .3), y - 1, 5.6, 5), pants, 1); if (sit) cel(g, ell(n * 3.4, -8.5, 3, 2.6), pants, .8, 2.4); cel(g, ell(n * 3.5, y, 3.4, 2.2 + (dir === 0 ? .2 : 0)), shoe, .8, 2.6); }
+  if (dir === 2) for (const n of [-1, 1]) { const a = sit ? .9 : sw * n * .62, li = walk ? Math.max(0, cw * n) * 2.6 : 0, r = n < 0 ? far(pants) : pants, fx = Math.sin(a) * 9 + .2, fy = sit ? -3 : -1.8 - li; cel(g, bar(0, -11, fx, fy - 1, lw + .1, lw - .6), r, 1.1); cel(g, P(`M${fx - 2.6} ${fy - 1.8}C${fx - 3} ${fy + 1.9} ${fx - 1} ${fy + 1.9} ${fx + 4.6} ${fy + 1.8}C${fx + 5.4} ${fy - .4} ${fx + 2.6} ${fy - 1.8} ${fx + 2} ${fy - 2.4}Z`), n < 0 ? far(shoe) : shoe, .8); }
+  else for (const n of [-1, 1]) { const li = walk ? Math.max(0, sw * n) * 2.8 : 0, y = -1.7 - li, k = sit ? 1.6 : 0; cel(g, bar(n * lx, -11, n * (lx + .2 + k * .3), y - 1, lw, lw - .5), pants, 1); if (sit) cel(g, ell(n * 3.4, -8.5, 3, 2.6), pants, .8, 2.4); cel(g, ell(n * (lx + .4), y, girl ? 3.2 : 3.6, 2.2 + (dir === 0 ? .2 : 0)), shoe, .8, 2.6); }
   g.translate(0, Y);
   // ---- body
-  const body = dir === 2 ? P('M-4.7 -19.4C-5.9 -14 -5.7 -10.5 -5.3 -7.6L5.2 -7.6C5.8 -11 5.6 -16 4.5 -19.4C2.4 -21.4 -2.6 -21.4 -4.7 -19.4Z') : P('M-6.3 -19.6C-7.3 -15 -7 -10.5 -6.7 -7.6L6.7 -7.6C7 -10.5 7.3 -15 6.3 -19.6C3 -21.6 -3 -21.6 -6.3 -19.6Z');
+  const body = dir === 2 ? P(girl ? 'M-4.2 -19.4C-5 -16.4 -4.3 -13 -5.2 -7.6L5 -7.6C4.4 -12.6 5 -16.4 4 -19.4C2.2 -21.2 -2.4 -21.2 -4.2 -19.4Z' : 'M-5.2 -19.4C-6.4 -14 -5.9 -10.5 -5.4 -7.6L5.3 -7.6C5.9 -11 6.2 -16 5 -19.4C2.6 -21.6 -2.8 -21.6 -5.2 -19.4Z') : P(girl ? 'M-5.4 -19.6C-6 -16.4 -5 -13.4 -6.7 -7.6L6.7 -7.6C5 -13.4 6 -16.4 5.4 -19.6C2.6 -21.4 -2.6 -21.4 -5.4 -19.6Z' : 'M-7.6 -19.4C-8.4 -15 -7.4 -10.5 -7 -7.6L7 -7.6C7.4 -10.5 8.4 -15 7.6 -19.4C3.6 -21.8 -3.6 -21.8 -7.6 -19.4Z');
   if (dir === 2) { const a = use ? 1.15 : sit ? .8 : sw * .75; arm(.6, -17.2, .6 + Math.sin(a) * 8, -17.2 + Math.cos(a) * 7.6, far(sleeve)); }
   cel(g, body, of === 0 || of === 1 ? cream : C, 1.5, 6);
   if (of === 0) { inside(g, body, () => { cel(g, P(dir === 2 ? 'M-6 -13L6 -13L6 -5L-6 -5Z' : 'M-8 -11.4L-4.6 -12.4L-4.4 -16.4L4.4 -16.4L4.6 -12.4L8 -11.4L8 -5L-8 -5Z'), C, 1.4, 7); for (const n of dir === 2 ? [.4] : [-3.6, 3.6]) line(g, `M${n} -21L${n} -15.6`, C[2], 1.7); }); if (dir === 0) { fill(g, ell(-3.6, -15.4, .8), '#ffe08a'); fill(g, ell(3.6, -15.4, .8), '#ffe08a'); cel(g, rr(-2.2, -13.4, 4.4, 3.4, .9), [C[0], C[1], C[1], C[2], C[3]], .4); } }
@@ -52,7 +55,7 @@ function person(g, L, dir, pose, ph) {
   if (of === 3) inside(g, body, () => { line(g, 'M-8 -8.4L8 -8.4', C[1], 1.8); if (dir !== 1) { for (let i = -3; i < 4; i++) fill(g, ell(i * 2.6, -14.4, .8), C[4]); line(g, 'M-8 -16.6L8 -16.6', C[3], .8); line(g, 'M-8 -12.2L8 -12.2', C[3], .8); } });
   if (dir === 2) { const a = use ? 1.25 : sit ? .75 : -sw * .75; arm(-.6, -17, -.6 + Math.sin(a) * 8.2, -17 + Math.cos(a) * 7.8, sleeve); }
   // ---- front or back arms
-  if (dir !== 2) for (const n of [-1, 1]) use ? (dir === 0 ? arm(n * 6.6, -17, n * 3, -11.4, sleeve) : arm(n * 6.6, -17, n * 7.4, -13, sleeve)) : sit ? arm(n * 6.8, -17, n * 5.2, -9.4, sleeve) : arm(n * 6.9, -17.4, n * 8.6, -10.2 + sw * n * 1.7, sleeve);
+  if (dir !== 2) for (const n of [-1, 1]) use ? (dir === 0 ? arm(n * sx, -17, n * 3, -11.4, sleeve) : arm(n * sx, -17, n * (sx + .8), -13, sleeve)) : sit ? arm(n * sx, -17, n * 5.2, -9.4, sleeve) : arm(n * sx, -17.4, n * (sx + 1.7), -10.2 + sw * n * 1.7, sleeve);
   if (L.extra === 4) { cel(g, ell(dir === 2 ? .4 : 0, -20, dir === 2 ? 5.6 : 6.8, 2.6), '#e8a848', .9, 3); if (dir !== 1) cel(g, bar(dir === 2 ? -3 : 3.4, -19, dir === 2 ? -6 : 4.4, -12.4, 3, 3.4), '#e8a848', .8); }
   // ---- hair down the back, over the body
   if (dir === 1 && (long || [2, 13, 16, 18].includes(st))) cape(0);
@@ -62,10 +65,10 @@ function person(g, L, dir, pose, ph) {
   if (dir === 2) {
     cel(g, P('M-8 -30.5C-8.6 -24 -5 -20.4 1 -20.2C6 -20.2 8.6 -22.8 8.9 -25.8C10.2 -26.2 10.2 -27.7 9 -28.6C9.4 -38 -8 -38.4 -8 -30.5Z'), S, 1.1);
     pose === 'blink' ? line(g, 'M3.4 -26.2Q5 -25.2 6.6 -26.2', H[0], .8) : (fill(g, ell(5.1, -27, 1.45, 2.5), '#2c1c30'), fill(g, ell(5.2, -26.1, 1.05, 1.5), E), fill(g, ell(4.7, -28.1, .65, .75), '#fff'), fill(g, ell(5.6, -25.6, .4), '#ffffff'));
-    line(g, 'M3.4 -31.2Q5 -32 6.6 -31.4', H[1], .7); fill(g, ell(3.4, -23.7, 1.7, .95), mix(SKIN[L.skin], '#f0606c', .42)); line(g, 'M5.8 -22.9Q6.8 -22.3 7.6 -23', S[0], .65); cel(g, ell(-1.8, -26.4, 1.7, 2.1), S, .5);
+    line(g, 'M3.4 -31.2Q5 -32 6.6 -31.4', H[1], girl ? .6 : 1.2); if (girl && pose !== 'blink') line(g, 'M3.8 -29Q5.2 -30 6.4 -29.2L7.4 -29.8', '#2c1c30', .8); fill(g, ell(3.4, -23.7, 1.7, .95), mix(SKIN[L.skin], '#f0606c', .42)); line(g, 'M5.8 -22.9Q6.8 -22.3 7.6 -23', S[0], .65); cel(g, ell(-1.8, -26.4, 1.7, 2.1), S, .5);
   } else if (dir === 0) {
-    cel(g, ell(-9.2, -27, 1.8, 2.2), S, .5); cel(g, ell(9.2, -27, 1.8, 2.2), S, .5); cel(g, P('M-9.2 -31C-9.8 -24 -6 -20.2 0 -20C6 -20.2 9.8 -24 9.2 -31C9.2 -38.6 -9.2 -38.6 -9.2 -31Z'), S, 1.1);
-    for (const n of [-1, 1]) { const x = n * 4.1; if (pose === 'blink') line(g, `M${x - 1.6} -26.4Q${x} -25.2 ${x + 1.6} -26.4`, H[0], .8); else { fill(g, ell(x, -27, 1.65, 2.55), '#2c1c30'); fill(g, ell(x, -26, 1.2, 1.5), E); fill(g, ell(x - .5, -28.1, .72, .8), '#fff'); fill(g, ell(x + .6, -25.4, .42), '#ffffff'); if (L.outfit === 1 || long || st === 3) line(g, `M${x + n * 1.3} -28.8L${x + n * 2.3} -29.5`, '#2c1c30', .7); } line(g, `M${x - 1.5} ${-31.3 + (n < 0 ? .2 : -.1)}Q${x} -32 ${x + 1.5} ${-31.3 + (n < 0 ? -.1 : .2)}`, H[1], .7); fill(g, ell(n * 6.4, -23.8, 1.7, .95), mix(SKIN[L.skin], '#f0606c', .42)); }
+    cel(g, ell(-9.2, -27, 1.8, 2.2), S, .5); cel(g, ell(9.2, -27, 1.8, 2.2), S, .5); cel(g, P(girl ? 'M-9.2 -31C-9.8 -24.4 -5.4 -20.2 0 -19.8C5.4 -20.2 9.8 -24.4 9.2 -31C9.2 -38.6 -9.2 -38.6 -9.2 -31Z' : 'M-9.2 -31C-9.8 -23.4 -7.4 -20 -3 -19.6L3 -19.6C7.4 -20 9.8 -23.4 9.2 -31C9.2 -38.6 -9.2 -38.6 -9.2 -31Z'), S, 1.1);
+    for (const n of [-1, 1]) { const x = n * 4.1; if (pose === 'blink') line(g, `M${x - 1.6} -26.4Q${x} -25.2 ${x + 1.6} -26.4`, H[0], .8); else { fill(g, ell(x, -27, 1.65, 2.55), '#2c1c30'); fill(g, ell(x, -26, 1.2, 1.5), E); fill(g, ell(x - .5, -28.1, .72, .8), '#fff'); fill(g, ell(x + .6, -25.4, .42), '#ffffff'); if (girl) { line(g, `M${x - 1.5} -29Q${x} -29.9 ${x + 1.5} -29`, '#2c1c30', .45); line(g, `M${x + n * 1.3} -28.9L${x + n * 2.6} -29.8`, '#2c1c30', .8); } } line(g, `M${x - 1.5} ${-31.3 + (n < 0 ? .2 : -.1)}Q${x} -32 ${x + 1.5} ${-31.3 + (n < 0 ? -.1 : .2)}`, H[1], girl ? .6 : 1.2); fill(g, ell(n * 6.4, -23.8, 1.7, .95), mix(SKIN[L.skin], '#f0606c', .42)); }
     line(g, 'M-1.2 -22.9Q0 -22 1.2 -22.9', S[0], .7);
   }
   // ---- hair on top
@@ -95,7 +98,7 @@ function person(g, L, dir, pose, ph) {
 const cache = new Map();
 /** a frame of someone. dir: 0 front, 1 back, 2 right, 3 left */
 export function frame(L, dir, pose = 'stand', n = 0) {
-  const k = [L.skin, L.hair, L.style, L.eyes, L.outfit, L.cloth, L.extra, dir === 3 ? 2 : dir, pose, n].join(); let s = cache.get(k);
+  const k = [bodyOf(L), L.skin, L.hair, L.style, L.eyes, L.outfit, L.cloth, L.extra, dir === 3 ? 2 : dir, pose, n].join(); let s = cache.get(k);
   if (!s) { if (cache.size > 400) cache.clear(); s = art(40, 52, 4, g => person(g, L, dir === 3 ? 2 : dir, pose, n / 8 * Math.PI * 2)); cache.set(k, s); }
   return s;
 }
