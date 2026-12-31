@@ -213,6 +213,6 @@ const cache = new Map();
 /** a frame of someone. dir: 0 front, 1 back, 2 right, 3 left */
 export function frame(L, dir, pose = 'stand', n = 0) {
   const k = [build.id, L.tool || '', bodyOf(L), L.skin, L.hair, L.style, L.eyes, L.outfit, L.cloth, L.extra, L.hat || 0, L.shoe || 0, dir === 3 ? 2 : dir, pose, n].join(); let s = cache.get(k);
-  if (!s) { if (cache.size > 700) cache.clear(); const job = pose.startsWith('t_'), em = pose.startsWith('e_'); s = art(job || L.tool ? 84 : em ? 60 : L.hat || L.extra > 2 || L.outfit > 3 ? 54 : 40, job || em || L.tool ? 70 : L.hat ? 66 : 52, job ? 12 : 4, g => person(g, L, dir === 3 ? 2 : dir, pose, n / 8 * Math.PI * 2)); cache.set(k, s); }
+  if (!s) { if (cache.size > 700) cache.clear(); const job = pose.startsWith('t_'), em = pose.startsWith('e_'); s = art(job || L.tool ? 84 : em ? 60 : L.hat || L.extra > 2 || L.outfit > 3 ? 54 : 40, job || em || L.tool ? 70 : L.hat ? 66 : 52, job ? 12 : 4, g => person(g, L, dir === 3 ? 2 : dir, pose, n / 8 * Math.PI * 2), { tex: 0 }); cache.set(k, s); }
   return s;
 }

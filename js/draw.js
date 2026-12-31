@@ -30,12 +30,31 @@ export const cel = (g, p, r, s = 1.2, h = 0) => {
 export const fill = (g, p, c) => { g.fillStyle = c; g.fill(p); };
 export const line = (g, p, c, w = .8) => { if (typeof p === 'string') p = P(p); g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(p); };
 export const inside = (g, p, f) => { g.save(); g.clip(p); f(); g.restore(); };
+/** rows of roof tiles inside a shape, some a little lighter or darker */
+export const shingles = (g, p, c, x0, x1, y0, y1, w = 6, h = 6) => inside(g, p, () => { const r = ramp(c); for (let j = 0, y = y0; y < y1; j++, y += h) for (let i = 0, x = x0 - j % 2 * w / 2; x < x1; i++, x += w) { const z = hash(i + 7, j + 3); if (z > .82 || z < .16) { g.globalAlpha = .3; fill(g, rr(x + .3, y - h + .8, w - .6, h - .6, 1), z > .5 ? r[3] : r[1]); g.globalAlpha = 1; } g.globalAlpha = .8; line(g, `M${x} ${y - h * .4}Q${x} ${y} ${x + w * .5} ${y + h * .12}Q${x + w} ${y} ${x + w} ${y - h * .4}`, r[1], .8); g.globalAlpha = .45; line(g, `M${x + w * .25} ${y - h * .72}l${w * .4} 0`, r[3], .6); g.globalAlpha = 1; } });
+/** grooves of bark running up a trunk */
+export const bark = (g, h, c, w = 4) => { const r = ramp(c); for (let i = 0; i < h / 5.4; i++) { const y = -3 - i * 5.4, x = (hash(i, 31) - .5) * w * 1.5, l = 4 + hash(i, 32) * 5; if (-y + l > h) break; line(g, `M${x} ${y}q${hash(i, 33) - .5} ${-l / 2} ${(hash(i, 34) - .5) * 1.4} ${-l}`, i % 3 ? r[1] : r[3], .75); } line(g, `M-5.4 -1.6Q-3 -5 -2.6 -11M5.4 -1.8Q3 -5 2.8 -10`, r[1], .75); };
+/** a few bricks showing through the plaster */
+export const bricks = (g, p, c, list) => inside(g, p, () => { const r = ramp(c); for (const [x, y] of list) for (const [a, b] of [[0, 0], [6.4, 0], [3.2, 3.6], [-3.2, 3.6]]) { fill(g, rr(x + a, y + b, 5.6, 2.9, .7), r[2]); line(g, `M${x + a + .5} ${y + b + 2.8}l4.6 0`, r[1], .6); } });
+/** what things are made of. Flat areas get wood grain, specks of stone, soft cloth or short fur, so nothing looks like plain plastic. kind: 'fur', 'soft', or found from the colour */
+const material = (d, W, H, kind) => { const src = new Uint8ClampedArray(d), near = (a, b) => src[b + 3] && Math.abs(src[a] - src[b]) + Math.abs(src[a + 1] - src[b + 1]) + Math.abs(src[a + 2] - src[b + 2]) < 26;
+  const HZ = new Uint8Array(W * H), VT = new Uint8Array(W * H); // how far the same colour runs each way
+  for (let y = 0; y < H; y++) for (let x = 0; x < W;) { const b = (y * W + x) * 4; if (!src[b + 3]) { x++; continue; } let e = x + 1; while (e < W && near((y * W + e - 1) * 4, (y * W + e) * 4)) e++; for (let i = x; i < e; i++) HZ[y * W + i] = Math.min(250, e - x); x = e; }
+  for (let x = 0; x < W; x++) for (let y = 0; y < H;) { const b = (y * W + x) * 4; if (!src[b + 3]) { y++; continue; } let e = y + 1; while (e < H && near(((e - 1) * W + x) * 4, (e * W + x) * 4)) e++; for (let i = y; i < e; i++) VT[i * W + x] = Math.min(250, e - y); y = e; }
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, b = i * 4; if (!src[b + 3]) continue; const h = HZ[i], v = VT[i]; if (h < 4 || v < 4 || !near(b, b - 4) || !near(b, b + 4) || !near(b, b - W * 4) || !near(b, b + W * 4)) continue;
+    const R = src[b], G = src[b + 1], B = src[b + 2], M = Math.max(R, G, B), m = Math.min(R, G, B), sat = M ? (M - m) / M : 0, lum = (R * .3 + G * .59 + B * .11) / 255; let k = 0, big = Math.min(1, (Math.min(h, v) - 3) / 5);
+    if (kind === 'fur') { const q = noise(x * .55 + y * .3, y * .22 - x * .08), z = hash(x + (y >> 2), y >> 2); k = (q > .66 ? .07 : q < .32 ? -.055 : z > .93 ? -.05 : 0) * (lum > .8 ? .45 : 1); }
+    else if (kind !== 'soft' && R > G && G > B && sat > .38 && sat < .68 && lum > .22 && lum < .76 && (R - G) < (G - B) * 2.1 && (R - G) > (G - B) * .42) { const al = h >= v, u = al ? x : y, w = al ? y : x, bend = noise(u * .05, w * .09) * 3.2, q = noise(u * .055 + 3, w * .62 + bend), z = noise(u * .13, w * 1.1 + 9); k = q > .7 ? -.11 : q > .6 ? -.055 : q < .26 ? .075 : z > .8 ? -.05 : 0; }
+    else if (kind !== 'soft' && sat < .2 && lum > .26 && lum < .84) { const q = noise(x * .16, y * .2), z = hash(x, y); k = (q > .64 ? .06 : q < .34 ? -.06 : 0) + (z > .95 ? -.1 : z < .045 ? .1 : 0); }
+    else { const q = noise(x * .2 + 11, y * .24), z = hash(x >> 1, y); k = lum > .84 ? (q < .24 ? -.014 : 0) : (q > .68 ? .026 : q < .3 ? -.026 : 0) + (z > .965 ? -.025 : 0); }
+    k *= .45 + big * .55; if (!k) continue; for (let j = 0; j < 3; j++) d[b + j] = src[b + j] * (1 + k * (k < 0 ? [1, 1.12, .92][j] : [1, .96, .8][j])); } };
 /** make a picture: w units wide, `up` above its foot point and `down` below. o.line=false leaves the outline off */
 export const art = (w, up, down, f, o = {}) => {
   const W = Math.ceil(w * Z) + 4, H = Math.ceil((up + down) * Z) + 4, S = o.q || 5, big = mk(W * S, H * S), g = big.getContext('2d', { willReadFrequently: true });
   g.setTransform(S * Z, 0, 0, S * Z, W * S / 2, (up * Z + 2) * S); f(g);
   const src = g.getImageData(0, 0, W * S, H * S).data, c = mk(W, H), q = c.getContext('2d'), I = q.createImageData(W, H), d = I.data, half = S >> 1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = ((y * S + half) * W * S + x * S + half) * 4, b = (y * W + x) * 4; if (src[a + 3] > 110) { d[b] = src[a]; d[b + 1] = src[a + 1]; d[b + 2] = src[a + 2]; d[b + 3] = 255; } }
+  if (o.tex !== 0 && W > 34 && H > 26) material(d, W, H, o.tex);
   if (o.line !== false) { // a soft outline: a darker version of whatever it touches
     const k = o.dark || .42, add = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const b = (y * W + x) * 4; if (d[b + 3]) continue; for (const [i, j] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const n = (Y * W + X) * 4; if (d[n + 3]) { const q = j > 0 || i > 0 ? k + .13 : k; add.push([b, d[n] * q + 18, d[n + 1] * q + 6, d[n + 2] * q + 26]); break; } } }
     for (const [b, r, g2, b2] of add) { d[b] = r; d[b + 1] = g2; d[b + 2] = b2; d[b + 3] = 255; } }
