@@ -24,7 +24,7 @@ const arrive = () => { last = ''; F.onDisconnect(at('live/' + uid)).remove(); };
 function open(c) {
   if (code) close(); code = c; for (const k in others) delete others[k]; let first = true;
   return soon(new Promise((yes, no) => {
-    stops.push(F.onValue(at('world'), s => { const v = s.val(); if (v === null) return no(new Error('none')); store.apply(store.open(v), c); if (first) { first = false; store.share(send); arrive(); yes(); } }, no));
+    stops.push(F.onValue(at('world'), s => { const v = s.val(); if (v === null) return no(new Error('none')); store.apply(store.open(v), c); if (first) { first = false; store.share(send); arrive(); hear.joined && hear.joined(); yes(); } }, no));
     stops.push(F.onValue(at('live'), s => { const v = s.val() || {}; for (const k in others) if (!v[k]) { const o = others[k]; delete others[k]; hear.left && hear.left(o, k); } for (const k in v) { if (k === uid) continue; const q = v[k]; let l = null; try { l = JSON.parse(q.l); } catch { } if (!l) continue; const o = others[k], fresh = !o, was = o && o.e; if (o && o.m === q.m) Object.assign(o, { ...q, l, tx: q.x, ty: q.y, x: o.x, y: o.y }); else others[k] = { ...o, ...q, l, tx: q.x, ty: q.y, f: 0 }; if (q.e && !fresh && was !== q.e) hear.emote && hear.emote(others[k], q.e.split(':')[0]); if (fresh) hear.came && hear.came(others[k], k); } hear.change && hear.change(); }));
   })).catch(e => { close(); throw e; });
 }
@@ -32,6 +32,8 @@ function close() { stops.forEach(f => f()); stops = []; if (code && db) { F.onDi
 export async function start(world) { await soon(boot()); const c = make(); await soon(F.set(F.ref(db, `islands/${c}/world`), JSON.stringify(world))); await open(c); return c; }
 export async function join(c) { await soon(boot()); await open(c); }
 export const leave = () => { close(); store.share(null); hear.change && hear.change(); };
+/** where to send this phone's notifications, or null for none */
+export const setPush = v => { if (!code || !db) return Promise.resolve(); const r = at('push/' + uid); return v ? F.set(r, v) : F.remove(r); };
 /** a short drop is fine, but after that changes might never reach the shared island */
 store.guarded(() => { if (online || Date.now() - offAt < 6000) return true; hear.offline && hear.offline(); return false; });
 /** tell the others where you are, at most about eight times a second */

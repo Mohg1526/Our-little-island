@@ -1,0 +1,46 @@
+name: Notifications
+# Checks the island about every 10 minutes and sends notifications. Needs one secret, ISLAND_CODE.
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: notify
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            js
+            tools
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache/restore@v4
+        with:
+          path: .state
+          key: notify-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: notify-
+      - id: send
+        run: node tools/notify.mjs
+        env:
+          ISLAND_CODE: ${{ secrets.ISLAND_CODE }}
+      - if: always() && steps.send.outputs.changed
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: notify-${{ github.run_id }}-${{ github.run_attempt }}
+      # GitHub switches timers off after 60 quiet days, unless they are switched on again
+      - if: github.event_name == 'schedule'
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/notify.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
