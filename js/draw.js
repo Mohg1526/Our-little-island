@@ -1,5 +1,5 @@
 // Drawing tools. Pictures are drawn as smooth shapes, shaded like a cartoon, then sampled down to pixels.
-export const Z = 1.5; // screen pixels per world unit
+export const Z = 2; // screen pixels per world unit
 export const rgb = h => h.length === 4 ? [1, 2, 3].map(i => parseInt(h[i] + h[i], 16)) : [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 export const mix = (a, b, t) => { a = rgb(a); b = rgb(b); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 export const hash = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
@@ -13,11 +13,19 @@ export const ell = (x, y, a, b = a, r = 0) => { const p = new Path2D(); p.ellips
 export const rr = (x, y, w, h, r = 1) => { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; };
 /** a rounded bar between two points, from width a to width b */
 export const bar = (x0, y0, x1, y1, a, b = a) => { const t = Math.atan2(y1 - y0, x1 - x0), p = new Path2D(); p.arc(x0, y0, a / 2, t + Math.PI / 2, t - Math.PI / 2); p.arc(x1, y1, b / 2, t - Math.PI / 2, t + Math.PI / 2); p.closePath(); return p; };
-/** cartoon shading: shadow on the low right edge, light on the upper left */
+/** the five tones of a ramp, and the ones in between */
+const TW = {}; const tw = (r, i, j, t) => { const k = r[i] + r[j] + t; return TW[k] || (TW[k] = mix(r[i], r[j], t)); };
+const cut = (p, x, y) => { const q = new Path2D(); q.rect(-999, -999, 1998, 1998); q.addPath(p, new DOMMatrix([1, 0, 0, 1, x, y])); return q; };
+/** painted shading: light from the upper left. A soft turn into shadow, a thin bright edge, and warm bounce light low on the dark side. s: how deep the shadow is, h: how big the shape feels */
 export const cel = (g, p, r, s = 1.2, h = 0) => {
-  if (typeof r === 'string') r = ramp(r);
-  g.save(); g.fillStyle = r[1]; g.fill(p); g.clip(p); g.translate(-s, -s * 1.15); g.fillStyle = r[2]; g.fill(p);
-  if (h) { g.translate(s - h, s * 1.15 - h * 1.2); g.fillStyle = r[3]; g.fill(p); } g.restore();
+  if (typeof r === 'string') r = ramp(r); const d = Math.max(.7, s), e = h ? Math.min(1.5, .45 + h * .1) : Math.min(.7, s * .5);
+  g.save(); g.fillStyle = r[2]; g.fill(p); g.clip(p);
+  if (h > 3) { g.fillStyle = tw(r, 2, 3, .38); g.fill(cut(p, h * .95, h * 1.15), 'nonzero'); g.save(); g.fillStyle = r[2]; g.translate(h * .95, h * 1.15); g.fill(p); g.restore(); }
+  g.fillStyle = tw(r, 2, 1, .42); g.fill(cut(p, -d * 1.55, -d * 1.8), 'evenodd');
+  g.fillStyle = r[1]; g.fill(cut(p, -d * .75, -d * .95), 'evenodd');
+  if (d > 1.1) { g.fillStyle = tw(r, 1, 0, .3); g.fill(cut(p, -d * .28, -d * .4), 'evenodd'); }
+  g.fillStyle = h ? r[3] : tw(r, 2, 3, .6); g.fill(cut(p, e * .8, e), 'evenodd');
+  g.restore();
 };
 export const fill = (g, p, c) => { g.fillStyle = c; g.fill(p); };
 export const line = (g, p, c, w = .8) => { if (typeof p === 'string') p = P(p); g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(p); };
@@ -29,12 +37,14 @@ export const art = (w, up, down, f, o = {}) => {
   const src = g.getImageData(0, 0, W * S, H * S).data, c = mk(W, H), q = c.getContext('2d'), I = q.createImageData(W, H), d = I.data, half = S >> 1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = ((y * S + half) * W * S + x * S + half) * 4, b = (y * W + x) * 4; if (src[a + 3] > 110) { d[b] = src[a]; d[b + 1] = src[a + 1]; d[b + 2] = src[a + 2]; d[b + 3] = 255; } }
   if (o.line !== false) { // a soft outline: a darker version of whatever it touches
-    const k = o.dark || .42, add = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const b = (y * W + x) * 4; if (d[b + 3]) continue; for (const [i, j] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const n = (Y * W + X) * 4; if (d[n + 3]) { add.push([b, d[n] * k + 18, d[n + 1] * k + 6, d[n + 2] * k + 26]); break; } } }
+    const k = o.dark || .42, add = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const b = (y * W + x) * 4; if (d[b + 3]) continue; for (const [i, j] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const n = (Y * W + X) * 4; if (d[n + 3]) { const q = j > 0 || i > 0 ? k + .13 : k; add.push([b, d[n] * q + 18, d[n + 1] * q + 6, d[n + 2] * q + 26]); break; } } }
     for (const [b, r, g2, b2] of add) { d[b] = r; d[b + 1] = g2; d[b + 2] = b2; d[b + 3] = 255; } }
   q.putImageData(I, 0, 0); return { c, ax: W / 2, ay: up * Z + 2, w, up, down };
 };
 /** draw a picture with its foot at world point x,y */
 export const put = (g, s, x, y) => g.drawImage(s.c, Math.round(x * Z - s.ax), Math.round(y * Z - s.ay));
+/** the same, but the top leans to the side: `off` canvas dots at the very top and nothing at the foot */
+export const sway = (g, s, x, y, off) => { const X = Math.round(x * Z - s.ax), Y = Math.round(y * Z - s.ay), n = Math.round(off), w = s.c.width, H = s.c.height, d = n < 0 ? -1 : 1, m = Math.min(5, Math.abs(n)); if (!m) return g.drawImage(s.c, X, Y); const foot = Math.min(H, s.ay); let top = 0; for (let k = m; k >= 0; k--) { const end = k ? Math.round(foot * (1 - (((k - .5) / m) ** .7) * .86)) : H; if (end > top) g.drawImage(s.c, 0, top, w, end - top, X + k * d, Y + top, w, end - top); top = Math.max(top, end); } };
 export const flip = s => s.f || (s.f = (() => { const c = mk(s.c.width, s.c.height), g = c.getContext('2d'); g.scale(-1, 1); g.drawImage(s.c, -c.width, 0); return { ...s, c, ax: c.width - s.ax, f: s }; })());
 /** a plain block in world units */
 export const box = (g, c, x, y, w = 1 / Z, h = 1 / Z) => { const a = Math.round(x * Z), b = Math.round(y * Z); g.fillStyle = c; g.fillRect(a, b, Math.max(1, Math.round((x + w) * Z) - a), Math.max(1, Math.round((y + h) * Z) - b)); };

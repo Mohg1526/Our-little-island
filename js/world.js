@@ -1,6 +1,7 @@
 // The island: its ground, what stands where, and what you can't walk through.
 import { Z, art, cel, fill, line, ell, rr, P, ramp, mix, hash, noise, mk, rgb, put, disc } from './draw.js';
 import { solidAt } from './yard.js';
+import { turf, water, clumps, small, blend, at } from './turf.js';
 export const W = 800, H = 860, HOME = [400, 340];
 const CX = 400, CY = 420, RX = 365, RY = 255;
 export const land = (x, y) => ((x - CX) / RX) ** 2 + ((y - CY) / RY) ** 2 + (noise(x * .011 + 3, y * .011) - .5) * .2 < 1;
@@ -14,33 +15,43 @@ export const roomFor = ([l, t, r, b]) => { for (const [x, y] of [[l, t], [r, t],
 export const hit = (list, x, y) => list.some(([a, b, w, d]) => Math.abs(x - a) < w + 5 && y > b - d - 1 && y < b + 4);
 export const blocked = (x, y, yard) => { if (!land(x, y + 8) || !land(x - 9, y) || !land(x + 9, y) || !land(x, y - 10)) return true; if (pond(x, y) < 1.24 && !(Math.abs(x - 575) < 9 && y > 332)) return true; return hit(solids, x, y) || yard.some(f => solidAt(f, x, y)); };
 
+const RC = {}, rgb2 = k => RC[k] || (RC[k] = rgb(k));
 // ---- small ground pieces
-const tufts = [0, 1, 2].map(k => art(14, 9, 2, g => { const c = ['#5f9e5a', '#a8d67e', '#6fae60'][k]; for (const [x, h, b] of [[-3, 4, -1], [0, 6.4, 0], [3, 4.4, 1]]) line(g, `M${x * .6} 0Q${x * .7} ${-h * .6} ${x + b} ${-h}`, c, 1.3); }, { line: false }));
 const shore = [0, 1, 2].map(k => art(20, 10, 4, g => cel(g, ell(0, -2, 7 - k, 5 - k * .7), ['#b9b0b4', '#a8a0aa', '#c9c0be'][k], 1.4, 4)));
 export const pad = [0, 1, 2].map(k => art(30, 14, 7, g => { const p = P('M0 0L11 -3C11 5 5 6.4 0 6.4C-7 6.4 -11 3.4 -11 0C-11 -3.6 -6 -6.4 0 -6.4C4 -6.4 8 -5.6 10 -4Z'); cel(g, p, '#6db36a', 1, 5); line(g, 'M0 0L-7 -3M0 0L-6 3M0 0L1 5M0 0L3 -5', '#4c9458', .7); if (k) { const c = ramp(k === 1 ? '#f7a8c0' : '#fff0c8'); for (const a of [-2.8, -.34, -2.2, -.94, -1.57]) { g.save(); g.translate(-1, -2); g.rotate(a); cel(g, P('M0 0C2.6 -2.6 5.4 -2 7.4 0C5.4 2 2.6 2.6 0 0Z'), c, .6, 2); g.restore(); } fill(g, ell(-1, -3, 1.6), '#ffd266'); } }));
 export const dock = art(38, 4, 40, g => { for (const x of [-13, 13]) for (const y of [4, 36]) cel(g, rr(x - 2.4, y - 5, 4.8, 9, 1.4), '#8f5a40', .8); for (let i = 0; i < 7; i++) cel(g, rr(-15, i * 5.4, 30, 5.2, 1), i % 2 ? '#d9a066' : '#cf9560', .9); });
 export const plankS = art(12, 18, 16, g => cel(g, rr(-4.4, -15, 8.8, 29, 1.2), '#cf9560', 1.1, 3));
 export const cloud = [60, 84, 46].map((w, k) => art(w + 20, w * .5, 6, g => { const p = new Path2D(); for (const [x, y, r] of [[-.36, -.1, .15], [-.18, -.2, .2], [.06, -.24, .24], [.28, -.15, .18], [.42, -.07, .11], [-.44, -.05, .09], [0, -.08, .2]]) p.addPath(ell(x * w, y * w, r * w, r * w * .86)); g.save(); g.beginPath(); g.rect(-w, -w, w * 2, w); g.clip(); cel(g, p, ['#a8c4e0', '#cfe2f2', '#f4faff', '#ffffff', '#ffffff'], 3, 0); g.restore(); }, { dark: .84 }));
 
+/** rocks under an island: each one is lit from the top left. [shade, 0 dark to 1 light] */
+export const cliff = (x, y, j, dep, u, seed = 0) => { const fx = x / 30, fy = y / 19, ci = Math.floor(fx), cj = Math.floor(fy); let d1 = 9, d2 = 9, bx = 0, by = 0, id = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const q = ci + a + .15 + hash(ci + a, cj + b + seed) * .7, r = cj + b + .15 + hash(ci + a + 99, cj + b) * .7, e = Math.hypot(q - fx, r - fy); if (e < d1) { d2 = d1; d1 = e; bx = fx - q; by = fy - r; id = hash(ci + a, cj + b + 50); } else if (e < d2) d2 = e; }
+  const e = d2 - d1; return .74 - j / dep * .5 - u * .1 + (id - .5) * .16 + (e < .05 ? -.26 : e < .13 && bx + by * 1.6 < 0 ? .12 : -bx * .2 - by * .42) + (noise(x * .18, y * .18) - .5) * .12 + (Math.sin(y * 1.1 + noise(x * .07, y * .03) * 9) > .8 ? -.05 : 0) + (hash(x * Z | 0, y * Z | 0) - .5) * .05; };
+/** is it land? One answer for every dot, worked out once */
+export const mask = (w, h, land) => { const m = new Uint8Array(w * h); for (let py = 0; py < h; py += 2) for (let px = 0; px < w; px += 2) { const v = land(px / Z + .25, py / Z + .25) ? 1 : 0; if (v) { const o = py * w + px; m[o] = m[o + 1] = m[o + w] = m[o + w + 1] = 1; } } return m; };
+/** how close this dot is to the edge: 0 no, 1 right on it, 2 near it, 3 near the front edge */
+export const rim = (m, w, o) => !m[o - 3 * w] || !m[o - 3] || !m[o + 3] ? 1 : !m[o + 3 * w] ? 1 : !m[o + 9 * w] ? 3 : !m[o - 8 * w] || !m[o - 7] || !m[o + 7] ? 2 : 0;
+export const GRASS = ['#6aa858', '#82ba60', '#9aca6a', '#b6da7c'];
+/** grass that moves in the wind: [x, y, picture] */
+export const blades = [];
 let G;
 export function ground() {
-  if (G) return G; const w = W * Z, h = H * Z, c = mk(w, h), g = c.getContext('2d'), I = g.createImageData(w, h), d = I.data, rc = {}, bot = new Float32Array(w);
-  const step = 3; for (let px = 0; px < w; px++) { let b = -1; for (let y = H - 1; y > 200; y -= .7) if (land(px / Z, y)) { b = y; break; } bot[px] = b; }
-  const GRASS = ['#79b368', '#88bf70', '#98ca79', '#a9d585'], ROCK = ['#5a4468', '#75566f', '#936c76', '#b58a80', '#d8ae90', '#f0cfa8'], SAND = ['#dcbd8c', '#e8cf9f', '#f2deb4'], WAT = ['#4f9fc0', '#62b4cc', '#7fcbd8', '#a4e0e2'];
-  const pk = (r, l) => r[Math.max(0, Math.min(r.length - 1, Math.floor(l * r.length)))];
-  for (let py = 0, o = 0; py < h; py++) for (let px = 0; px < w; px++, o += 4) {
-    const x = px / Z, y = py / Z; let k = null; if (y < 120) continue;
-    if (land(x, y)) {
-      const p = pond(x, y);
-      if (p < 1.05) k = p > .93 ? '#c9b8a4' : p > .82 || pond(x, y - 5) > .92 ? '#3d85a8' : pk(WAT, .42 + (noise(x * .05, y * .13) - .5) * 1.1 + (305 - y) * .008);
-      else { const n = noise(x * .022, y * .028) * .62 + noise(x * .075 + 4, y * .09) * .38; k = pk(GRASS, n * 1.25 - .12); if (!land(x, y - 3) || !land(x - 2.5, y) || !land(x + 2.5, y)) k = '#c4e69a'; else if (!land(x, y + 3)) k = '#c4e69a'; } }
-    else { const b = bot[px]; if (b > 0 && y > b) { const j = y - b, u = (x - CX) / RX, dep = (84 + noise(x * .035, 3) * 78) * Math.sqrt(Math.max(0, 1 - u * u)) + 6; if (j < 5 + noise(x * .35, 1) * 9) k = j < 1.4 ? '#8fc672' : j < 4 ? '#6da95e' : '#548f58'; else if (j < dep) { // chunky rocks: each one is lit from the top left
-        const fx = x / 30, fy = y / 19, ci = Math.floor(fx), cj = Math.floor(fy); let d1 = 9, d2 = 9, bx = 0, by = 0, id = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const q = ci + a + .15 + hash(ci + a, cj + b) * .7, r = cj + b + .15 + hash(ci + a + 99, cj + b) * .7, e = Math.hypot(q - fx, r - fy); if (e < d1) { d2 = d1; d1 = e; bx = fx - q; by = fy - r; id = hash(ci + a, cj + b + 50); } else if (e < d2) d2 = e; }
-        const e = d2 - d1; k = pk(ROCK, .74 - j / dep * .5 - u * .1 + (id - .5) * .16 + (e < .07 ? -.24 : -bx * .18 - by * .42) + (noise(x * .18, y * .18) - .5) * .06); } } }
-    if (!k) continue; const q = rc[k] || (rc[k] = rgb(k)); d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 255; }
+  if (G) return G; const w = W * Z, h = H * Z, c = mk(w, h), g = c.getContext('2d'), I = g.createImageData(w, h), d = I.data, bot = new Float32Array(w), m = mask(w, h, land);
+  for (let px = 0; px < w; px++) { let b = -1; for (let py = h - 1; py > 400; py--) if (m[py * w + px]) { b = py / Z; break; } bot[px] = b; }
+  const ROCK = blend(['#4c3a60', '#5a4468', '#75566f', '#936c76', '#b58a80', '#d8ae90', '#f0cfa8'], 14), lawn = turf(GRASS), WAT = water(['#4590b8', '#5cb0cc', '#7fcbd8', '#b4e8e4']);
+  for (let py = 240, o = py * w * 4; py < h; py++) for (let px = 0; px < w; px++, o += 4) {
+    const x = px / Z, y = py / Z, i = o >> 2; let q = null;
+    if (m[i]) { const p = Math.abs(x - 575) < 110 && Math.abs(y - 305) < 80 ? pond(x, y) : 9, e = rim(m, w, i);
+      if (p < 1.05) { q = p > .95 ? rgb2('#d8c4a4') : WAT(x, y, Math.max(0, Math.min(1, p)), pond(x, y - 6) > .95 ? -.3 : p > .86 ? .16 : 0); }
+      else { const home = Math.abs(x - 400) < 128 && y > 318 && y < 372 ? Math.max(0, 1 - Math.hypot((x - 400) / 120, (y - 338) / 24)) * .3 : 0; q = lawn(px, py, x, y, (e === 1 ? .34 : e === 2 ? .13 : e === 3 ? .1 : 0) - home - (p < 1.6 ? (1.6 - p) * .22 : 0)); } }
+    else { const b = bot[px]; if (b > 0 && y > b) { const j = y - b, u = (x - CX) / RX, dep = (84 + noise(x * .035, 3) * 78) * Math.sqrt(Math.max(0, 1 - u * u)) + 6, k = 4 + noise(x * .35, 1) * 8 + hash(px >> 1, 5) * 4.5; if (j < k) q = lawn(px, py, x, y, .2 - j / k * .62); else if (j < dep) q = at(ROCK, cliff(x, y, j, dep, u) - (j < k + 5 ? .2 * (1 - (j - k) / 5) : 0)); } }
+    if (!q) continue; d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 255; }
   g.putImageData(I, 0, 0);
-  for (let i = 0; i < 420; i++) { const x = hash(i, 1) * W, y = 170 + hash(i, 2) * 510; if (land(x, y + 8) && land(x, y - 8) && land(x + 10, y) && land(x - 10, y) && pond(x, y) > 1.4 && !(Math.abs(x - 400) < 118 && y < 352)) put(g, tufts[i % 3], x, y); }
-  for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; let r = 20; while (r < 100 && pond(575 + Math.cos(a) * r, 305 + Math.sin(a) * r * .55) < 1) r++; const x = 575 + Math.cos(a) * r, y = 305 + Math.sin(a) * r * .55; if (Math.abs(x - 575) < 18 && y > 305) continue; put(g, shore[i % 3], x, y + 3); }
+  const T = clumps('#4e8a4c', '#6aa856', '#c0e084'), S = small(), ok = (x, y) => land(x, y + 9) && land(x, y - 8) && land(x + 11, y) && land(x - 11, y) && pond(x, y) > 1.42 && !(Math.abs(x - 400) < 118 && y < 352), all = [];
+  for (let i = 0; i < 520; i++) { const x = hash(i, 1) * W, y = 170 + hash(i, 2) * 510; if (ok(x, y) && noise(x * .024 + 31, y * .032) > .42) blades.push([x, y, T[i % 3]]); }
+  for (let i = 0; i < 46; i++) { const X = hash(i, 5) * W, Y = 170 + hash(i, 6) * 510, k = i % 4; for (let j = 0; j < 3 + hash(i, 7) * 5; j++) { const x = X + (hash(i, j + 20) - .5) * 56, y = Y + (hash(i, j + 40) - .5) * 34; if (ok(x, y)) all.push([y, k < 2 ? S.daisy[(i + (j > 3)) % 4] : k === 2 ? S.clover : j % 2 ? S.leaf : S.clover, x]); } }
+  for (let i = 0; i < 40; i++) { const x = hash(i, 8) * W, y = 170 + hash(i, 9) * 510; if (ok(x, y)) all.push([y, S.pebble[i % 3], x]); }
+  all.sort((a, b) => a[0] - b[0]).forEach(([y, s, x]) => put(g, s, x, y));
+  for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; let r = 20; while (r < 100 && pond(575 + Math.cos(a) * r, 305 + Math.sin(a) * r * .55) < 1) r++; const x = 575 + Math.cos(a) * r, y = 305 + Math.sin(a) * r * .55; if (Math.abs(x - 575) < 18 && y > 305) continue; put(g, shore[i % 3], x, y + 3); if (i % 4 === 0) put(g, T[i % 3], x + 6, y + 6); }
   return G = c;
 }
 /** things to find on the ground today */

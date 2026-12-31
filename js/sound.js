@@ -8,7 +8,7 @@ export const toggle = () => { muted = !muted; try { localStorage.setItem('our-li
 export function start() { if (ac) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 1; out.connect(ac.destination); tune(); NAMES.forEach(load); LOOPS.forEach(async n => { await load(n); if (!buf[n]) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.loop = true; g.gain.value = 0; s.connect(g).connect(out); s.start(); loops[n] = g; }); }
 addEventListener('pointerup', () => { if (ac && ac.state !== 'running') ac.resume().catch(() => { }); });
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend().catch(() => { }) : ac.resume().catch(() => { }); });
-export function play(n) { if (!ac || muted || !buf[n]) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.playbackRate.value = .94 + Math.random() * .12; g.gain.value = VOL[n] || .8; s.connect(g).connect(out); s.start(); }
+export function play(n, rate = 1) { if (!ac || muted || !buf[n]) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.playbackRate.value = (.94 + Math.random() * .12) * rate; g.gain.value = VOL[n] || .8; s.connect(g).connect(out); s.start(); }
 let foot = 0; export const step = m => play((m === 'out' ? 'grass' : 'wood') + (1 + (foot ^= 1)));
 /** how loud each background sound should be right now, 0 to 1 */
 export const mood = v => { if (!ac) return; for (const n in loops) loops[n].gain.setTargetAtTime((v[n] || 0) * .5, ac.currentTime, .6); };

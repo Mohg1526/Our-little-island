@@ -1,5 +1,5 @@
 // Pictures for the islands you can visit: trees, landmarks, friends and things to find.
-import { art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix, hash, crown, disc } from './draw.js';
+import { Z, art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix, hash, crown, disc } from './draw.js';
 import { log } from './things.js';
 import { BUGPIC } from './bugs.js';
 import { GEMPIC } from './gems.js';
@@ -77,4 +77,4 @@ export const ITEM = {
 Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(D_ITEM)); Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(BUGPIC)); Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(GEMPIC));
 const tint = { amber: ['#ccb25c', '#d87a3c'], shell: ['#f4e2b8', '#5cb060'], frost: ['#e8f0fa', '#36696f'], gem: ['#a8a4c0', '#7c6cb0'] };
 /** a tiny postcard of each island for the flight list */
-export const CARD = Object.fromEntries(Object.entries({ amber: 'au1', shell: 'pal1', frost: 'sp1', gem: 'gt1' }).map(([k, t]) => { const s = art(56, 40, 12, g => { cel(g, P('M-22 0C-18 8 -8 11 0 12C8 11 18 8 22 0Z'), k === 'frost' ? '#7a90b4' : '#a4786c', 1.6, 5); cel(g, ell(0, -1, 24, 6), tint[k][0], 1, 4); }), q = s.c.getContext('2d'); q.imageSmoothingEnabled = true; for (const [n, x, y, z] of [[t, -9, -1, .4], [{ amber: 'stump', shell: 'tower', frost: 'igloo', gem: 'cavem' }[k], 8, 1, k === 'shell' ? .3 : .32]]) { const o = WILD[n].s; q.drawImage(o.c, s.ax + x * 1.5 - o.ax * z, s.ay + y * 1.5 - o.ay * z, o.c.width * z, o.c.height * z); } return [k, s]; }));
+export const CARD = Object.fromEntries(Object.entries({ amber: 'au1', shell: 'pal1', frost: 'sp1', gem: 'gt1' }).map(([k, t]) => { const s = art(56, 40, 12, g => { cel(g, P('M-22 0C-18 8 -8 11 0 12C8 11 18 8 22 0Z'), k === 'frost' ? '#7a90b4' : '#a4786c', 1.6, 5); cel(g, ell(0, -1, 24, 6), tint[k][0], 1, 4); }), q = s.c.getContext('2d'); q.imageSmoothingEnabled = true; for (const [n, x, y, z] of [[t, -9, -1, .4], [{ amber: 'stump', shell: 'tower', frost: 'igloo', gem: 'cavem' }[k], 8, 1, k === 'shell' ? .3 : .32]]) { const o = WILD[n].s; q.drawImage(o.c, s.ax + x * Z - o.ax * z, s.ay + y * Z - o.ay * z, o.c.width * z, o.c.height * z); } return [k, s]; }));

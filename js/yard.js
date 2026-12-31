@@ -44,6 +44,6 @@ Object.assign(YARD, HOUSES, D_YARD);
 for (const k in YARD) { const o = YARD[k]; if (o.bed) o.s = T.bed(o.bed, 0); }
 /** what a new island starts with, and what is waiting in your bag */
 export const START_YARD = [['a', 'bed4', 240, 512], ['mail', 'mail', 456, 374], ['t1', 'aptree', 165, 312], ['t2', 'aptree', 100, 352]], START_BAG = { fence: 4, post: 2, bench: 1, fl1: 2, b2: 2 };
-export const solidAt = (f, x, y) => { const o = YARD[f.k]; if (!o || o.flat) return false; if (o.bed) return Math.abs(x - f.x) < o.hw + 5 && y > f.y - 17 && y < f.y + 14; if (!(y > f.y - o.d - 1 && y < f.y + 4)) return false; return o.posts ? o.posts.some(q => Math.abs(x - f.x - q) < o.hw + 4) : Math.abs(x - f.x) < o.hw + 5; };
+export const solidAt = (f, x, y) => { const o = YARD[f.k]; if (!o || o.flat) return false; if (o.bed) return Math.abs(x - f.x) < o.hw + 5 && y > f.y - 17 && y < f.y + 14; if (!(y > f.y - (f.cut ? 4 : o.d) - 1 && y < f.y + 4)) return false; return o.posts ? o.posts.some(q => Math.abs(x - f.x - q) < o.hw + 4) : Math.abs(x - f.x) < o.hw + 5; };
 /** the box a thing takes up when you place it: left, top, right, bottom */
 export const area = f => { const o = YARD[f.k]; if (o.bed) return [f.x - o.hw, f.y - 15, f.x + o.hw, f.y + 11]; if (o.flat) { const w = o.s.w * .36; return [f.x - w, f.y - o.s.up * .5, f.x + w, f.y]; } const w = o.wide || o.hw; return [f.x - w, f.y - o.d, f.x + w, f.y]; };

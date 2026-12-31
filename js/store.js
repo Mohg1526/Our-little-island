@@ -40,6 +40,12 @@ export const Do = {
   water: id => act(s => { const p = s.plots[id]; if (!p || p.w[me.id] || leftMs(p, Date.now()) <= 0) return false; p.w[me.id] = 1; did(s, 'water'); log(s, 'watered', p.k); return true; }),
   pick: (id, full) => act(s => { const p = s.plots[id]; if (!p || stageOf(p, Date.now()) < 3) return false; const n = 1 + (Object.keys(p.w).filter(k => k !== 'rain').length > 1 ? 1 : 0) + (full && CROPS[p.k].moon ? 1 : 0), seed = p.k === 'star' ? 0 : hash(p.t % 1e6 | 0, 5) < .45 ? 1 : 0; got(s, p.k, n); if (seed) add(s.seeds, p.k, 1); delete s.plots[id]; did(s, 'harvest'); log(s, 'picked', p.k); return { k: p.k, n, seed }; }),
   find: (day, id, k) => act(s => { if (s.found.day !== day) s.found = { day, ids: {} }; if (s.found.ids[id]) return false; s.found.ids[id] = 1; if (k !== 'wood' && k !== 'stone') got(s, k, 1); else s[k] = (s[k] || 0) + (k === 'wood' ? 2 : 1); did(s, 'find'); return true; }),
+  /** a tree or rock comes down. key: on another island, id: in your own yard */
+  chop: (key, id, k, tree, n, back, sap) => act(s => { const now = Date.now(), f = key ? null : s.yard.find(q => q.id === id); if (key ? s.cut?.[key] && (s.cut[key][1] || now - s.cut[key][0] < back) : !f || f.cut && now - f.cut < back) return false; if (key) (s.cut || (s.cut = {}))[key] = [now]; else f.cut = now; s[tree ? 'wood' : 'stone'] = (s[tree ? 'wood' : 'stone'] || 0) + n; const got2 = sap && hash(now % 1e6 | 0, 9) < .3 ? sap : 0; if (got2) add(s.bag, got2, 1); did(s, tree ? 'chop' : 'break'); log(s, tree ? 'chopped a tree' : 'broke a rock'); return { sap: got2 }; }),
+  uproot: (key, id) => act(s => { if (key) { if (!s.cut?.[key] || s.cut[key][1]) return false; s.cut[key] = [s.cut[key][0], 1]; } else { const i = s.yard.findIndex(q => q.id === id); if (i < 0) return false; s.yard.splice(i, 1); } s.wood = (s.wood || 0) + 1; return true; }),
+  /** saplings that are old enough become real trees */
+  ripen: grown => act(s => { let n = 0; for (const f of s.yard) { const o = grown(f.k); if (o && Date.now() - f.t > o.hours * 36e5) { f.k = o.grow; delete f.t; delete f.w; n++; log(s, 'grew a tree'); } } return n || false; }),
+  nurse: (id, day) => act(s => { const f = s.yard.find(q => q.id === id); if (!f || !f.t || f.w?.[me.id] === day) return false; (f.w || (f.w = {}))[me.id] = day; f.t -= 5 * 36e5; did(s, 'water'); return true; }),
   shake: (day, n) => act(s => { if (s.apples[n] === day) return false; s.apples[n] = day; got(s, 'apple', 3); did(s, 'apple'); return true; }),
   buySeed: (k, n, half) => act(s => { const c = Math.ceil(CROPS[k].seed * (half ? .5 : 1)) * n; if (s.coins < c) return false; s.coins -= c; add(s.seeds, k, n); return true; }),
   freeSeed: () => act(s => { if (Object.keys(s.seeds).length || s.coins >= 4) return false; add(s.seeds, 'radish', 2); return true; }),
@@ -50,7 +56,7 @@ export const Do = {
   store: id => act(s => { const i = s.furn.findIndex(q => q.id === id); if (i < 0 || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; add(s.bag, s.furn[i].k, 1); s.furn.splice(i, 1); return true; }),
   buyBed: () => act(s => { if (!pay(s, bedCost(bedsOwned(s)))) return false; add(s.bag, 'bed4', 1); did(s, 'build'); return true; }),
   buyYard: (k, n = 1) => act(s => { const c = YARD[k].price * n; if (!YARD[k].price || s.coins < c) return false; s.coins -= c; add(s.bag, k, n); return true; }),
-  yplace: (k, x, y, id = newId('y')) => act(s => { if (!(s.bag[k] > 0)) return false; add(s.bag, k, -1); s.yard.push({ id, k, x, y }); did(s, 'yard'); log(s, 'placed', k); return id; }),
+  yplace: (k, x, y, id = newId('y')) => act(s => { if (!(s.bag[k] > 0)) return false; add(s.bag, k, -1); s.yard.push({ id, k, x, y, ...(YARD[k].sap ? { t: Date.now() } : {}) }); did(s, YARD[k].sap ? 'grove' : 'yard'); log(s, 'placed', k); return id; }),
   ymove: (id, x, y) => act(s => { const f = s.yard.find(q => q.id === id); if (!f) return false; f.x = x; f.y = y; return true; }),
   ystore: id => act(s => { const i = s.yard.findIndex(q => q.id === id); if (i < 0 || YARD[s.yard[i].k].keep || s.pets.some(q => q.h === id) || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; add(s.bag, s.yard[i].k, 1); s.yard.splice(i, 1); return true; }),
   path: ch => act(s => { for (const k in ch) ch[k] ? s.paths[k] = ch[k] : delete s.paths[k]; return true; }),
