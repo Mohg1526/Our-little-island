@@ -52,6 +52,7 @@ export const peek = (code, f) => { const c = read(SHARED); wait = true; late = f
 const log = (s, a, k) => { const n = (me.look && me.look.name) || 'Someone', l = s.log || (s.log = []), z = l[l.length - 1]; if (z && z.w === me.id && z.a === a && z.k === k && Date.now() - z.t < 6e5) { z.c = (z.c || 1) + 1; z.t = Date.now(); } else l.push({ w: me.id, n, a, k: k || '', t: Date.now() }); while (l.length > 40) l.shift(); };
 const add = (o, k, n) => { o[k] = (o[k] || 0) + n; if (o[k] <= 0) delete o[k]; };
 const got = (s, k, n = 1) => { add(s.crops, k, n); s.book[k] = (s.book[k] || 0) + n; };
+const got2 = (s, k) => add(s.crops, k, 1);
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 /** the first time something ever happens is kept as a memory */
 const mem = (s, k) => { if (!s.mem) s.mem = {}; if (s.mem[k]) return false; s.mem[k] = [Date.now(), (me.look && me.look.name) || '']; return true; };
@@ -110,11 +111,26 @@ export const Do = {
   /** a photo in a frame, ready to put up */
   print: (k, pid, price) => act(s => { if (s.coins < price) return false; s.coins -= price; add(s.bag, k, 1); printed(pocket(s, me.id), k, pid); did(s, 'furn'); return true; }),
   /** get rid of something in your bag. price: what you get for each. at: which photo, for a frame with one in it */
-  toss: (p, k, n, price = 0, at) => act(s => { const m = Math.min(n, s[p][k] || 0); if (!m) return false; add(s[p], k, -m); s.coins += price * m; const b = pocket(s, me.id); if (p === 'bag' && b.pics?.[k]) { if (at !== undefined) b.pics[k].splice(at, 1); if (at !== undefined && !b.pics[k].length) delete b.pics[k]; else carry(b, null, k); } return m; }),
+  toss: (p, k, n, price = 0, at) => act(s => { const m = Math.min(n, s[p][k] || 0); if (!m) return false; add(s[p], k, -m); s.coins += price * m; const b = pocket(s, me.id); if (p === 'bag' && b.pics?.[k]) { if (at !== undefined) { const [q] = b.pics[k].splice(at, 1); if (String(q).startsWith('c:')) got2(s, q.split(':')[1]); } if (at !== undefined && !b.pics[k].length) delete b.pics[k]; else carry(b, null, k); } return m; }),
   /** hand things over. to: who gets them, list: [[p, k, n]] */
   give: (to, list) => act(s => { if (to === me.id || !list.length || list.some(([p, k, n]) => (s[p][k] || 0) < n)) return false; const t = pocket(s, to); for (const [p, k, n] of list) { add(s[p], k, -n); add(t[p], k, n); if (p === 'bag') carry(pocket(s, me.id), t, k); if (p === 'crops') s.book[k] = s.book[k] || 1; } return true; }),
   /** a special place on an island. The first visit goes in the book for good, and once a day you find a little something there */
   visit: (k, day, item) => act(s => { if (!s.spots) s.spots = {}; const first = !s.spots[k]; if (first) { s.spots[k] = [Date.now(), (me.look && me.look.name) || '']; log(s, 'found a new place'); } if (s.looked?.day !== day) s.looked = { day, who: {} }; const w = me.id + k, got2 = !s.looked.who[w]; if (got2) { s.looked.who[w] = 1; got(s, item, 1); } if (!first && !got2) return false; if (first) did(s, 'find'); return { first, item: got2 ? item : '' }; }),
+  /** something seen through the telescope. True the first time ever */
+  sight: k => { if (S.seen?.[k]) return false; return act(s => { if (!s.seen) s.seen = {}; if (s.seen[k]) return false; s.seen[k] = 1; did(s, 'find'); return true; }); },
+  /** a small once-a-day thing at a special place. d: the same as in deal */
+  daily: (key, day, d) => act(s => { const k = me.id + key; if (s.small?.day !== day) s.small = { day, done: {} }; if (s.small.done[k]) return false; if (s.coins + (d.c || 0) < 0) return false; s.small.done[k] = 1; s.coins += d.c || 0; for (const q in d.crop || {}) got(s, q, d.crop[q]); for (const q in d.seed || {}) add(s.seeds, q, d.seed[q]); return true; }),
+  /** a plant that is still growing comes out, and the seed goes back in your bag */
+  pull: id => act(s => { const q = s.plots[id]; if (!q || stageOf(q, Date.now()) >= 3) return false; add(s.seeds, q.k, 1); delete s.plots[id]; const X = s.xp?.[me.id]; if (X?.farm) X.farm = Math.max(0, X.farm - 3); return q.k; }),
+  /** something you caught goes into a frame. at: which one hangs there already, if any */
+  mount: (k, item, price, at, cm = 0) => act(s => { if (!(s.crops[item] > 0) || s.coins < price) return false; if (at) { const f = s.furn.find(q => q.id === at); if (!f) return false; if (f.p?.startsWith('c:')) got2(s, f.p.split(':')[1]); f.p = 'c:' + item + ':' + cm; } else { s.coins -= price; add(s.bag, k, 1); printed(pocket(s, me.id), k, 'c:' + item + ':' + cm); } add(s.crops, item, -1); did(s, 'furn'); return true; }),
+  /** take a catch out of its frame again */
+  unmount: id => act(s => { const f = s.furn.find(q => q.id === id); if (!f?.p?.startsWith('c:')) return false; got2(s, f.p.split(':')[1]); delete f.p; return true; }),
+  /** time with Biscuit. Each thing counts once a day for each of you */
+  cat: (what, day, n) => act(s => { const q = s.cat || (s.cat = {}); if (q.day !== day) { q.day = day; q.did = {}; } const k = me.id + what; if (q.did[k]) return true; q.did[k] = 1; q.love = (q.love || 0) + n; did(s, 'care'); return true; }),
+  catFeed: k => act(s => { if (!(s.crops[k] > 0)) return false; add(s.crops, k, -1); const q = s.cat || (s.cat = {}), full = q.fed > Date.now() - 4 * 36e5; q.fed = Date.now(); if (!full) q.love = (q.love || 0) + 4; did(s, 'care'); return true; }),
+  catWear: k => act(s => { (s.cat || (s.cat = {})).wear = k; return true; }),
+  catGift: (day, k) => act(s => { const q = s.cat; if (!q || q.g === day) return false; q.g = day; if (k.startsWith('seed:')) add(s.seeds, k.slice(5), 1); else if (k === 'wood' || k === 'stone') s[k] = (s[k] || 0) + 2; else got(s, k, 1); return true; }),
   /** dig up a mound. It is gone for both of you until tomorrow */
   mound: (id, day, what, n) => act(s => { if (s.holes?.day !== day) s.holes = { day, ids: {} }; if (s.holes.ids[id]) return false; s.holes.ids[id] = 1; if (what === 'coins' || what === 'wood' || what === 'stone') s[what] = (s[what] || 0) + n; else if (what.startsWith('seed:')) add(s.seeds, what.slice(5), n); else got(s, what, n); did(s, 'find'); return true; }),
   /** one more step up in size, for the home island ('out') or one of the four */
@@ -123,11 +139,11 @@ export const Do = {
   turn: (id, r, out) => act(s => { const f = (out ? s.yard : s.furn).find(q => q.id === id); if (!f) return false; if (r) f.r = r; else delete f.r; return true; }),
   letter: (id, k, n, coins) => act(s => { if (s.mail[id] || (s.crops[k] || 0) < n) return false; for (const q in s.mail) if (q.split('-')[0] !== id.split('-')[0]) delete s.mail[q]; s.mail[id] = 1; add(s.crops, k, -n); s.coins += coins; did(s, 'mail'); return true; }),
   gift: (who, k, night) => act(s => { const f = s.fr[who] || (s.fr[who] = { h: 0, d: 0 }); if (f.d === night || !(s.crops[k] > 0)) return false; add(s.crops, k, -1); f.d = night; f.h += 1; did(s, 'gift'); let g = null; if (f.h % 5 === 0) { add(s.bag, 'moonl', 1); g = 'moonl'; } else if (f.h % 3 === 0) { add(s.seeds, 'star', 1); g = 'star'; } else { const q = ['bell', 'lily'][f.h % 2]; add(s.seeds, q, 1); g = q; } return { h: f.h, g }; }),
-  fish: (k, cm = 0, bonus = 0) => act(s => { got(s, k); if (cm > (s.rec[k]?.cm || 0)) s.rec[k] = { cm, by: (me.look && me.look.name) || '' }; s.coins += bonus; gain(s, 'fish', 9 + Math.min(45, EXTRA[k].sell / 2.75) + Math.min(12, cm / 12)); did(s, 'fish'); log(s, 'caught', k); return true; }),
+  fish: (k, cm = 0, bonus = 0) => act(s => { got(s, k); if (cm > (s.rec[k]?.cm || 0)) s.rec[k] = { cm, by: (me.look && me.look.name) || '' }; s.coins += bonus; gain(s, 'fish', 9 + Math.min(45, EXTRA[k].sell / 1.8) + Math.min(12, cm / 12)); did(s, 'fish'); log(s, 'caught', k); return true; }),
   /** stars: how well it went, 1 to 3. Three stars earn a little tip */
   /** you helped someone cook: they keep the plates, you both learn */
-  helped: (k, stars = 1) => act(s => { gain(s, 'cook', (10 + Math.min(38, MEALS[k].sell / 5)) * (.65 + stars * .25)); did(s, 'team'); return true; }),
-  cook: (k, stars = 1, plates = 1) => act(s => { const m = MEALS[k], of = m.of; if (((m.lv || 1) > lv(s, me.id, 'cook') && !s.book[k]) || Object.keys(of).some(q => (s.crops[q] || 0) < of[q])) return false; for (const q in of) add(s.crops, q, -of[q]); const first = !s.book[k]; got(s, k, plates); if (plates > 1) did(s, 'team'); if (!s.stars) s.stars = {}; const best = stars > (s.stars[k] || 0); if (best) s.stars[k] = stars; const tip = stars > 2 ? Math.max(5, Math.round(m.sell * .12)) : 0; s.coins += tip; gain(s, 'cook', (10 + Math.min(38, m.sell / 5)) * (.55 + stars * .25)); did(s, 'cook'); log(s, 'cooked', k); return { first, best, tip }; }),
+  helped: (k, stars = 1) => act(s => { gain(s, 'cook', (10 + Math.min(38, MEALS[k].sell / 3.2)) * (.65 + stars * .25)); did(s, 'team'); return true; }),
+  cook: (k, stars = 1, plates = 1) => act(s => { const m = MEALS[k], of = m.of; if (((m.lv || 1) > lv(s, me.id, 'cook') && !s.book[k]) || Object.keys(of).some(q => (s.crops[q] || 0) < of[q])) return false; for (const q in of) add(s.crops, q, -of[q]); const first = !s.book[k]; got(s, k, plates); if (plates > 1) did(s, 'team'); if (!s.stars) s.stars = {}; const best = stars > (s.stars[k] || 0); if (best) s.stars[k] = stars; const tip = stars > 2 ? Math.max(5, Math.round(m.sell * .12)) : 0; s.coins += tip; gain(s, 'cook', (10 + Math.min(38, m.sell / 3.2)) * (.55 + stars * .25)); did(s, 'cook'); log(s, 'cooked', k); return { first, best, tip }; }),
   eat: k => act(s => { if (!(s.crops[k] > 0)) return false; add(s.crops, k, -1); did(s, 'eat'); log(s, 'ate', k); return true; }),
   buyLook: (k, price) => act(s => { if (s.own[k] || s.coins < price) return false; s.coins -= price; s.own[k] = 1; did(s, 'furn'); return true; }),
   look: (what, room, i) => act(s => { s[what][room] = i; return true; }),
@@ -149,7 +165,7 @@ export const Do = {
   chest: (day, wear, coins, k) => act(s => { if (s.chest.day !== day) s.chest = { day, who: {} }; if (s.chest.who[me.id]) return false; s.chest.who[me.id] = 1; s.coins += coins; got(s, k, 1); const first = !s.own['p' + wear]; s.own['p' + wear] = 1; did(s, 'drift'); return { first }; }),
   /** any trade in town. key: something that can only be done once a day */
   deal: (day, key, d) => act(s => { if (s.town.day !== day) s.town = { day, done: {} }; if (key && s.town.done[key]) return false; if (s.coins + (d.c || 0) < 0) return false; for (const k in d.crop || {}) if ((s.crops[k] || 0) + d.crop[k] < 0) return false; if (key) s.town.done[key] = 1; s.coins += d.c || 0; for (const k in d.crop || {}) d.crop[k] > 0 ? got(s, k, d.crop[k]) : add(s.crops, k, d.crop[k]); for (const k in d.seed || {}) add(s.seeds, k, d.seed[k]); for (const k in d.bag || {}) add(s.bag, k, d.bag[k]); if (d.own) s.own[d.own] = 1; s.wood += d.wood || 0; s.stone += d.stone || 0; if (d.did) did(s, ...d.did); if (d.love) { const q = s.pets.find(w => w.id === d.love[0]); if (q) q.love += d.love[1]; } return true; }),
-  bug: k => act(s => { got(s, k); gain(s, 'bug', 9 + Math.min(40, EXTRA[k].sell / 2.2)); did(s, 'bug'); log(s, 'caught', k); return true; }),
+  bug: k => act(s => { got(s, k); gain(s, 'bug', 9 + Math.min(40, EXTRA[k].sell / 1.44)); did(s, 'bug'); log(s, 'caught', k); return true; }),
   dayDone: (coins, seed) => act(s => { if (s.today.day !== today() || s.today.got[me.id]) return false; s.today.got[me.id] = 1; s.coins += coins; add(s.seeds, seed, 1); did(s, 'days'); return true; }),
   first: k => S.mem?.[k] ? false : act(s => mem(s, k)),
   addDay: (d, n, k, l, id = newId('d')) => act(s => { if (!s.days) s.days = []; if (s.days.length >= 20) return false; s.days.push({ id, d, n: n.slice(0, 40), k, l: l ? { [me.id]: l.slice(0, 600) } : {} }); return id; }),

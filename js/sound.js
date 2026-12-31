@@ -9,6 +9,8 @@ export function start() { if (ac) return; const A = window.AudioContext || windo
 addEventListener('pointerup', () => { if (ac && ac.state !== 'running') ac.resume().catch(() => { }); });
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend().catch(() => { }) : ac.resume().catch(() => { }); });
 export function play(n, rate = 1) { if (!ac || muted || !buf[n]) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.playbackRate.value = (.94 + Math.random() * .12) * rate; g.gain.value = VOL[n] || .8; s.connect(g).connect(out); s.start(); }
+/** a soft bell at any pitch, for playing the crystals */
+export function bell(f, vol = .5) { if (!ac || muted) return; const t = ac.currentTime; for (const [m, v, d] of [[1, 1, 1.6], [2.76, .35, .7], [5.4, .12, .3]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .32, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05); } }
 let foot = 0; export const step = m => play((m === 'out' ? 'grass' : 'wood') + (1 + (foot ^= 1)));
 /** how loud each background sound should be right now, 0 to 1 */
 export const mood = v => { if (!ac) return; for (const n in loops) loops[n].gain.setTargetAtTime((v[n] || 0) * .5, ac.currentTime, .6); };

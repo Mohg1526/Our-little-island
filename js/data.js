@@ -22,7 +22,7 @@ export const EXTRA = { apple: { n: 'Apple', sell: 7 }, shell: { n: 'Shell', sell
 export { FISH, MEALS, BUGS, GEMS };
 /** it rains for about three hours now and then, the same for everyone */
 export const rainAt = t => hash(Math.floor(t / 10800e3), 77) < .2;
-export const fishFor = (night, rain, r, isle) => { const a = Object.entries(FISH).filter(([, f]) => f.isle === isle && (!f.night || night) && (!f.rain || rain)); let q = r * a.reduce((n, [, f]) => n + f.w, 0); for (const [k, f] of a) if ((q -= f.w) <= 0) return k; return a[0][0]; };
+export const fishFor = (night, rain, r, isle) => { const a = Object.entries(FISH).filter(([, f]) => (f.isle === isle || f.isle === '*') && (!f.night || night) && (!f.rain || rain)); let q = r * a.reduce((n, [, f]) => n + f.w, 0); for (const [k, f] of a) if ((q -= f.w) <= 0) return k; return a[0][0]; };
 export const STAIRS = { coins: 220, wood: 12, stone: 8 };
 /** what each of the four building steps of a bridge needs. You can bring it bit by bit */
 export const BRIDGE = { amber: [{ wood: 10, stone: 6 }, { wood: 14, acorn: 6 }, { wood: 10, nut: 8, coins: 200 }, { stone: 10, shroom: 3, corn: 3 }], shell: [{ wood: 12, stone: 10 }, { wood: 18, shell: 6 }, { wood: 14, starf: 6, coins: 350 }, { stone: 12, coral: 4, melon: 2 }], frost: [{ wood: 14, stone: 14 }, { wood: 20, cone: 8 }, { wood: 16, snowd: 6, coins: 500 }, { stone: 16, icec: 4, snowb: 4 }], gem: [{ wood: 14, stone: 18 }, { wood: 20, g_quartz: 5 }, { wood: 16, g_rosequ: 4, coins: 450 }, { stone: 20, g_amet: 3, g_leaff: 2 }] };
@@ -58,7 +58,7 @@ export const leftMs = (p, now) => Math.max(0, p.t + growMs(p) - now);
 export const stageOf = (p, now) => { const f = (now - p.t) / growMs(p); return f >= 1 ? 3 : f > .6 ? 2 : f > .22 ? 1 : 0; };
 export const when = ms => { const m = Math.ceil(ms / 60e3); return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${Math.floor(m / 1440)} day${m >= 2880 ? 's' : ''}${m % 1440 >= 60 ? ` ${Math.floor(m % 1440 / 60)} h` : ''}`; };
 /** each new garden bed costs a bit more */
-export const bedCost = n => ({ coins: 150 * n, wood: 4 + n * 3, stone: n > 1 ? n * 3 : 0 });
+export const bedCost = n => ({ coins: 200 * n, wood: 4 + n * 3, stone: n > 1 ? n * 3 : 0 });
 /** older islands had fixed scenery. Keep their beds and plants, and start the rest plain */
 /** what everyone has in their bag on the first day */
 export const START_SEEDS = { radish: 4, carrot: 2 };
