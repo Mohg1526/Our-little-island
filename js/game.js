@@ -2,7 +2,7 @@ import { Z, art, cel, fill, line, ell, P, mix, hash, mk, box, disc, put, flip, l
 import * as T from './things.js';
 import * as H from './home.js';
 import * as World from './world.js';
-import { frame, starter, SKIN, HAIR, EYES, CLOTH, STYLES, OUTFITS, EXTRAS } from './people.js';
+import { frame, starter, SKIN, HAIR, EYES, CLOTH, STYLES, HAIR_GROUPS, OUTFITS, EXTRAS } from './people.js';
 import { CROPS, EXTRA, GOALS, STAIRS, dayOf, nightAt, moonAt, moonName, leftMs, stageOf, when } from './data.js';
 import { S as S0, me, saveMe, Do, can, onChange } from './store.js';
 import * as store from './store.js';
@@ -95,7 +95,7 @@ function bagSheet(keep) { const s = S(), it = [...Object.keys(CROPS), ...Object.
 function lookSheet(first) {
   let L = { ...(me.look || starter[0]) }, d = 0, tick; const draw = () => { const c = $('lk'); if (!c) return clearInterval(tick); const g = c.getContext('2d'); g.clearRect(0, 0, 150, 84); d++; const q = [0, 0, 0, 2, 2, 1, 1, 3, 3][Math.floor(d / 8) % 9], s = frame(L, q, 'walk', d % 8); put(g, q === 3 ? flip(s) : s, 50, 52); };
   const sw = (k, a) => `<div class="sw">${a.map((c, i) => `<button aria-label="${k} ${i + 1}" class="${L[k] === i ? 'on' : ''}" style="background:${c}" data-do="set,${k},${i}"></button>`).join('')}</div>`, tx = (k, a) => `<div class="sw t">${a.map((c, i) => `<button class="${L[k] === i ? 'on' : ''}" data-do="set,${k},${i}">${c}</button>`).join('')}</div>`;
-  const body = () => `<div class="look"><canvas id="lk" width="150" height="84" style="width:270px;height:151px"></canvas></div><h3><label for="nm">Name</label></h3><input id="nm" maxlength="12" autocomplete="off" value="${esc(L.name || '')}" placeholder="What’s your name?"><h3>Hair</h3>${tx('style', STYLES)}${sw('hair', HAIR)}<h3>Skin</h3>${sw('skin', SKIN)}<h3>Eyes</h3>${sw('eyes', EYES)}<h3>Clothes</h3>${tx('outfit', OUTFITS)}${sw('cloth', CLOTH)}<h3>Extra</h3>${tx('extra', EXTRAS)}${btn('That’s me!', 'ok', true, 'wide')}`;
+  const body = () => `<div class="look"><canvas id="lk" width="150" height="84" style="width:270px;height:151px"></canvas></div><h3><label for="nm">Name</label></h3><input id="nm" maxlength="12" autocomplete="off" value="${esc(L.name || '')}" placeholder="What’s your name?">${HAIR_GROUPS.map(([n, a]) => `<h3>${n}</h3><div class="sw t">${a.map(i => `<button class="${L.style === i ? 'on' : ''}" data-do="set,style,${i}">${STYLES[i]}</button>`).join('')}</div>`).join('')}<h3>Hair color</h3>${sw('hair', HAIR)}<h3>Skin</h3>${sw('skin', SKIN)}<h3>Eyes</h3>${sw('eyes', EYES)}<h3>Clothes</h3>${tx('outfit', OUTFITS)}${sw('cloth', CLOTH)}<h3>Extra</h3>${tx('extra', EXTRAS)}${btn('That’s me!', 'ok', true, 'wide')}`;
   sheet(first ? 'Make yourself' : 'Your look', body(), { set: (k, i) => { L[k] = +i; refresh(body()); snd.play('tap'); }, 'in:nm': v => { L.name = v; }, ok: () => { L.name = (L.name || '').trim().slice(0, 12); me.look = L; saveMe(); $('sheet').classList.remove('must'); shut(); if (first) { toast(`Welcome home${L.name ? ', ' + esc(L.name) : ''}!`, 3000); setTimeout(() => toast('Put your thumb anywhere and drag to walk', 5000), 3300); } } }, () => clearInterval(tick));
   if (first) $('sheet').classList.add('must'); tick = setInterval(draw, 90); draw();
 }
