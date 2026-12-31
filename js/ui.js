@@ -15,6 +15,7 @@ export const nameOf = k => (CROPS[k] || EXTRA[k] || {}).n || (FURN[k] || YARD[k]
 let clicks = {}, closing = null;
 /** open a panel. on: what each data-do button runs */
 export function sheet(title, html, on = {}, done) { clicks = on; closing = done || null; $('st').textContent = title; $('sb').innerHTML = html; $('sheet').hidden = false; $('shade').hidden = false; $('sb').scrollTop = 0; }
+export const reclick = on => { clicks = on; };
 export const refresh = html => { const y = $('sb').scrollTop; $('sb').innerHTML = html; $('sb').scrollTop = y; };
 export const shut = () => { if ($('sheet').hidden) return; $('sheet').hidden = true; $('shade').hidden = true; const f = closing; closing = null; f && f(); };
 export const isOpen = () => !$('sheet').hidden;

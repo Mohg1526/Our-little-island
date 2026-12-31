@@ -70,5 +70,7 @@ export const Do = {
   petEdit: (id, l, n) => act(s => { const q = s.pets.find(w => w.id === id); if (!q) return false; q.l = l; q.n = n; return true; }),
   petHome: (id, h) => act(s => { const q = s.pets.find(w => w.id === id); if (!q || s.pets.some(w => w.h === h)) return false; q.h = h; return true; }),
   chest: (day, wear, coins, k) => act(s => { if (s.chest.day !== day) s.chest = { day, who: {} }; if (s.chest.who[me.id]) return false; s.chest.who[me.id] = 1; s.coins += coins; got(s, k, 1); const first = !s.own['p' + wear]; s.own['p' + wear] = 1; did(s, 'drift'); return { first }; }),
+  /** any trade in town. key: something that can only be done once a day */
+  deal: (day, key, d) => act(s => { if (s.town.day !== day) s.town = { day, done: {} }; if (key && s.town.done[key]) return false; if (s.coins + (d.c || 0) < 0) return false; for (const k in d.crop || {}) if ((s.crops[k] || 0) + d.crop[k] < 0) return false; if (key) s.town.done[key] = 1; s.coins += d.c || 0; for (const k in d.crop || {}) d.crop[k] > 0 ? got(s, k, d.crop[k]) : add(s.crops, k, d.crop[k]); for (const k in d.seed || {}) add(s.seeds, k, d.seed[k]); for (const k in d.bag || {}) add(s.bag, k, d.bag[k]); if (d.own) s.own[d.own] = 1; s.wood += d.wood || 0; s.stone += d.stone || 0; if (d.did) did(s, ...d.did); if (d.love) { const q = s.pets.find(w => w.id === d.love[0]); if (q) q.love += d.love[1]; } return true; }),
   goal: () => act(s => { const g = GOALS[s.goal]; if (!g || (s.did[g[0]] || 0) < g[1]) return false; s.goal++; s.coins += g[3]; return g; })
 };
