@@ -1,68 +1,85 @@
 Our Little Island credits
 
-Music, all CC0 1.0 (public domain) from OpenGameArt.org, trimmed, levelled and re-encoded:
-- "A Place I Call Home" by Juhani Junkala
-- "A Small Fire Will Do" by Trex0n
-- "Afternoon Nap" by Tsorthan Grove
-- "Another August" by cynicmusic
+Music by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: shortened, faded out, levelled and re-encoded.
+- "Morning"
+- "Somewhere Sunny (ver 2)"
+- "Easy Lemon"
+- "Rainbows"
+- "Clear Air"
+- "Porch Swing Days - slower"
+- "Sunshine (version 2)"
+- "Cherry Blossom"
+- "Carefree"
+- "Daily Beetle"
+- "Life of Riley"
+- "Fretless"
+- "Glitter Blast"
+- "Carpe Diem"
+- "Island Meet and Greet"
+- "Happy Alley"
+- "Wholesome"
+- "On My Way"
+- "Montauk Point"
+- "Chee Zee Beach"
+- "Bossa Antigua"
+- "BossaBossa"
+- "Casa Bossa Nova"
+- "Evening"
+- "Almost Bliss"
+- "Cattails"
+- "Summer Day"
+- "Moonlight Beach"
+- "Fireflies and Stardust"
+- "Tiki Bar Mixer"
+- "Slow Heat"
+- "Windswept"
+- "Water Lily"
+- "Starry"
+- "Thinking of You"
+- "Cool Vibes"
+- "Dreamer"
+- "Gymnopedie No. 1"
+- "Airport Lounge"
+- "Pleasant Porridge"
+- "Jazz Brunch"
+
+More music, all CC0 1.0 (public domain) from OpenGameArt.org, trimmed, levelled and re-encoded:
 - "Apple Cider" by Zane Little Music
-- "At Home - Orchestral" by Wolfgang_
 - "Autumn Night" by The Oracle
 - "Barque sur le lac" by Loyalty Freak Music
-- "Bluebonnet" by Kistol
 - "Bossa Town" by KarateStudios
-- "Calming RPG Town Theme" by Destin715
-- "Catmint" by Kistol
-- "Champ de tournesol" by Loyalty Freak Music
 - "Cheerful Christmas Time" by Tarush Singhal
 - "Childhood Friends" by Juhani Junkala
 - "Children’s Game: Activity" by heartade
-- "Children’s Game: Home" by heartade
-- "Children’s Game: Picnic" by heartade
-- "Contemplation" by Joth
 - "Cozy Puzzle In-Game 1" by MintoDog
 - "Cozy Puzzle In-Game 2" by MintoDog
 - "Cozy Puzzle In-Game 3" by MintoDog
 - "Cozy Puzzle Stage Select" by MintoDog
 - "Cozy Puzzle Title" by MintoDog
 - "Cute Tune" by Aureolus_Omicron
-- "Daisy" by Kistol
-- "Daydream" by Adiutorium
-- "De l’herbe sous les pieds" by Loyalty Freak Music
-- "Dreaming of you" by Loyalty Freak Music
 - "Exploration Theme" by CleytonKauffman
 - "Feel good island" by kurt
 - "Fields of Cabbage" by ARoachIFoundOnMyPillow
 - "First Snow" by Tsorthan Grove
 - "Forest" by Tarush Singhal
-- "Forget Me Not" by Kistol
-- "Gem Popper Piano Tune" by Mopz
-- "Goodnight Newcastle" by dmrgn
 - "Growing Village" by earlbeat
 - "Halloween Hullabaloo" by StarlightFrost
 - "Happy Polka" by Aureolus_Omicron
 - "Homely Arcade" by Spring Spring
-- "Honey Bear" by TinyWorlds
 - "Hot Springs Town" by Kistol
 - "Hush Hamlet" by Zane Little Music
 - "Ice Village" by KarateStudios
-- "Imaginary Friend" by Tsorthan Grove
 - "Innocence" by Juhani Junkala
 - "Island Surfing" by Tarush Singhal
 - "Kalimba" by extenz
 - "Kyra the Cloud Maid" by Tsorthan Grove
 - "Loop Town" by Fupi
-- "Lost in the meadows" by Anonymous (not verified)
-- "Lullaby" by Pro Sensory
-- "Meadow Thoughts" by Écrivain
 - "Medieval Autumn" by Eldritch Grim
 - "Medieval: Harvest Season" by RandomMind
-- "Morning Sky" by Centurion_of_war
 - "November Snow" by cynicmusic
 - "Pacific Ocean" by josepharaoh99
-- "Peaceful 3" by Tozan
-- "Peaceful Days" by Juhani Junkala
-- "Peaceful Theme" by pebonius
 - "Peaceful Town" by ARoachIFoundOnMyPillow
 - "Plains of Luminescence" by vitalezzz
 - "Quaint Town" by neonarkade
@@ -70,33 +87,16 @@ Music, all CC0 1.0 (public domain) from OpenGameArt.org, trimmed, levelled and r
 - "Quiet Village 2" by Holizna
 - "Quiet Village 3" by Holizna
 - "Quiet Village 4" by Holizna
-- "Relaxing Melody 2" by Tozan
 - "RPG Overworld" by KarateStudios
 - "RPG Town" by KarateStudios
 - "Sad Tune" by Aureolus_Omicron
 - "Sand Castles" by Juhani Junkala
 - "Seaside Village" by KarateStudios
-- "Sleepy Head" by Tsorthan Grove
-- "Sleepy Little Mouse (alternate)" by Tsorthan Grove
-- "Sleepy Little Mouse" by Tsorthan Grove
-- "Slow Piano Intermission" by Spring Spring
-- "SNES Cute" by Pro Sensory
 - "Snowfall" by Kistol
-- "Soft Piano" by Tozan
 - "Spooky Waltz" by Aureolus_Omicron
-- "Spring’s Pastorales 2" by Spring Spring
-- "Spring’s Pastorales 3" by Spring Spring
-- "Spring’s Pastorales 4" by Spring Spring
 - "Spring’s Pastorales 5" by Spring Spring
-- "Spring’s Pastorales 6" by Spring Spring
-- "Spring’s Pastorales 7" by Spring Spring
-- "Spring’s Pastorales" by Spring Spring
-- "Summer Memories" by Juhani Junkala
-- "Sunflower Valley" by isaiah658
-- "Sunset Plains" by Yoiyami
 - "Tavern" by yd
 - "Town Theme RPG" by cynicmusic
-- "Tyhosi Garden 3" by Tozan
 - "Underwater Theme II" by CleytonKauffman
 - "Underwater Theme" by CleytonKauffman
 - "Up in the Sky" by You’re Perfect Studio
