@@ -22,9 +22,9 @@ export const THINGS = [
   ...[[434, 500, '#ff9ab4'], [614, 398, '#fff6ea'], [92, 478, '#b79ae8'], [286, 634, '#ff9ab4'], [524, 640, '#ffd860'], [652, 566, '#fff6ea'], [730, 470, 0], [212, 612, '#ffd860'], [250, 276, 0], [600, 250, 0]].map(([x, y, c], i) => ({ s: T.bush(c, i + 1), x, y, hw: 14, d: 8 })),
   ...[[120, 400, 0], [640, 236, 1], [360, 660, 1], [470, 200, 1], [330, 200, 0]].map(([x, y, k]) => ({ s: T.stone(k), x, y, hw: 8, d: 6 }))];
 export const SHOP = [662, 482];
-const solids = [...THINGS.map(t => [t.x, t.y, t.hw, t.d]), [HOME[0] - 46, HOME[1] - 2, 34, 24], [HOME[0] + 46, HOME[1] - 2, 34, 24], [HOME[0], HOME[1] - 12, 30, 16], [HOME[0] - 24, HOME[1] + 1, 8, 7], [HOME[0] + 24, HOME[1] + 1, 8, 7], [SHOP[0], SHOP[1], 26, 13]];
+const solids = [...THINGS.map(t => [t.x, t.y, t.hw, t.d]), [HOME[0] - 46, HOME[1] - 2, 34, 24], [HOME[0] + 46, HOME[1] - 2, 34, 24], [HOME[0], HOME[1] - 12, 30, 16], [HOME[0] - 24, HOME[1] + 1, 8, 7], [HOME[0] + 24, HOME[1] + 1, 8, 7], [HOME[0], HOME[1] - 26, 60, 112], [HOME[0] - 90, HOME[1] + 1, 24, 18], [HOME[0] + 90, HOME[1] + 1, 24, 18], [SHOP[0], SHOP[1], 32, 14]];
 export const hit = (list, x, y) => list.some(([a, b, w, d]) => Math.abs(x - a) < w + 5 && y > b - d - 1 && y < b + 4);
-export const blocked = (x, y, beds) => { if (!land(x, y + 8) || !land(x - 9, y) || !land(x + 9, y) || !land(x, y - 10)) return true; if (pond(x, y) < 1.14 && !(Math.abs(x - 575) < 10 && y > 318)) return true; return hit(solids, x, y) || BEDS.some(b => (beds[b.id] ? Math.abs(x - b.x) < b.n * 15 + 7 && y > b.y - 17 && y < b.y + 14 : Math.abs(x - b.x) < 8 && Math.abs(y - b.y) < 4)); };
+export const blocked = (x, y, beds) => { if (!land(x, y + 8) || !land(x - 9, y) || !land(x + 9, y) || !land(x, y - 10)) return true; if (pond(x, y) < 1.24 && !(Math.abs(x - 575) < 9 && y > 332)) return true; return hit(solids, x, y) || BEDS.some(b => (beds[b.id] ? Math.abs(x - b.x) < b.n * 15 + 7 && y > b.y - 17 && y < b.y + 14 : Math.abs(x - b.x) < 8 && Math.abs(y - b.y) < 4)); };
 
 // ---- small ground pieces
 const tufts = [0, 1, 2].map(k => art(14, 9, 2, g => { const c = ['#5f9e5a', '#a8d67e', '#6fae60'][k]; for (const [x, h, b] of [[-3, 4, -1], [0, 6.4, 0], [3, 4.4, 1]]) line(g, `M${x * .6} 0Q${x * .7} ${-h * .6} ${x + b} ${-h}`, c, 1.3); }, { line: false }));
