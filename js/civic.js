@@ -1,4 +1,5 @@
 // The little shop, the museum and the cave: buildings you place yourself, and what is inside.
+import { ISLES } from './isles.js';
 import { calm } from './bugs.js';
 import { turf, boards, tiles, glow } from './turf.js';
 import { Z, art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix, hash, noise, mk, rgb, put, flip, disc, light, box, shingles } from './draw.js';
@@ -48,7 +49,7 @@ export function civic(c) { // c: S, me, Do, p, snd, burst, light, see, today, N,
   const has = m => m === 'shop' ? !!site('shop') : /^m(us|fish|bug|gem)$/.test(m) ? !!site('mus') : isCave(m) ? +m.slice(4) <= depth() : false;
   const doors = m => m === 'mus' ? [[70, 'mfish', 'flat'], [310, 'mbug', 'flat'], [190, 'mgem', 'flat']] : /^m(fish|bug|gem)$/.test(m) ? [[44, 'mus', 'flat']] : isCave(m) ? [...(m === 'cave1' ? [] : [[47, 'cave' + (m.slice(4) - 1), 'up']]), ...(+m.slice(4) < depth() ? [[283, 'cave' + (+m.slice(4) + 1), 'down']] : [])] : [];
   /** where the door at the bottom of a room leads */
-  const out = m => { const s = site(m); return s ? [s.m, s.x, s.y + 9] : ['gem', 320, 330]; };
+  const out = m => { const s = site(m); return s ? [s.m, s.x, s.y + 9] : ['gem', ISLES.gem.hero[1], ISLES.gem.hero[2] + 12]; };
   // ---- the rocks to dig up. New ones every day, the same for both of you
   const near = n => n > depth() - 3, rocks = n => { if (!near(n)) return []; const o = []; for (let i = 0; o.length < 5 && i < 80; i++) { const x = 44 + hash(i, c.today() % 9973 + n * 31) * 242, y = 132 + hash(i, c.today() % 9973 + n * 31 + 7) * 116; if (o.some(q => Math.hypot(q.x - x, q.y - y) < 50) || Math.abs(x - 165) < 26 && y > 214) continue; o.push({ x: Math.round(x), y: Math.round(y), i: o.length, n }); } return o; }, dug = q => S().cave?.day === c.today() && S().cave.dug?.[q.n + '.' + q.i];
   const loot = q => { const L = Object.entries(GEMS).filter(([, g]) => g.floor <= q.n), w = g => g.w * (g.floor > q.n - 3 ? 1.6 : 1); let r = hash(c.today() % 9973 + q.i * 13, q.n + 77) * L.reduce((a, [, g]) => a + w(g), 0); for (const [k, g] of L) if ((r -= w(g)) <= 0) return k; return 'g_quartz'; }; const hits = {}; let shake = 0;
@@ -80,7 +81,7 @@ export function civic(c) { // c: S, me, Do, p, snd, burst, light, see, today, N,
     if (ghost) { const A = lookOf(ghost.k, count()), q = Math.sin(t * 5) * .1; L.push([ghost.y - 1, () => { g.globalAlpha = .55; box(g, ghost.bad ? '#f07070' : '#a8f090', ghost.x - BUILD[ghost.k].hw - 4, ghost.y - BUILD[ghost.k].d, BUILD[ghost.k].hw * 2 + 8, BUILD[ghost.k].d + 6); g.globalAlpha = (ghost.bad ? .4 : .75) + q; put(g, A, ghost.x, ghost.y); g.globalAlpha = 1; }]); } }
   const area = (k, x, y) => [x - BUILD[k].hw, y - BUILD[k].d, x + BUILD[k].hw, y + 5], hitSite = (m, x, y) => Object.keys(BUILD).some(k => { const s = site(k); return s && s.m === m && Math.abs(x - s.x) < (k === 'mus' ? [50, 62, 76, 86][stage(count())] : BUILD[k].hw) + 5 && y > s.y - BUILD[k].d - 2 && y < s.y + 4; }), areas = (m, not) => Object.keys(BUILD).filter(k => k !== not && site(k)?.m === m).map(k => area(k, site(k).x, site(k).y));
   /** walking up to a door */
-  const enter = (m, p) => { if (p.d !== 1 || !p.go) return null; for (const k in BUILD) { const s = site(k); if (s && s.m === m && Math.abs(p.x - s.x) < 10 && p.y > s.y - 2 && p.y < s.y + 9) return [k, ROOMS[k].door, ROOMS[k].h - 24]; } if (m === 'gem' && Math.abs(p.x - 320) < 14 && p.y > 314 && p.y < 328) return ['cave1', 165, ROOMS.cave1.h - 40]; return null; };
+  const enter = (m, p) => { if (p.d !== 1 || !p.go) return null; for (const k in BUILD) { const s = site(k); if (s && s.m === m && Math.abs(p.x - s.x) < 10 && p.y > s.y - 2 && p.y < s.y + 9) return [k, ROOMS[k].door, ROOMS[k].h - 24]; } if (m === 'gem' && Math.abs(p.x - ISLES.gem.hero[1]) < 14 && p.y > ISLES.gem.hero[2] - 4 && p.y < ISLES.gem.hero[2] + 10) return ['cave1', 165, ROOMS.cave1.h - 40]; return null; };
   return { fit, has, doors, out, solid, options, draw, outside, enter, area, areas, hitSite, count, site, stock, rocks, dug, dig, depth, nib, card, giving, LAY, slot, stage: () => stage(count()), dark: m => isCave(m) || m === 'mgem' ? .82 : m === 'mfish' ? .45 : 0 };
 }
 const sign = (g, x, k) => { cel(g, rr(x - 14, 4, 28, 14, 3), WL, 1, 4); if (k === 0) { cel(g, P(`M${x + 7} 11C${x + 4} 6 ${x - 4} 6 ${x - 6} 11L${x - 10} 7.500L${x - 9} 11L${x - 10} 14.500L${x - 6} 11C${x - 4} 16 ${x + 4} 16 ${x + 7} 11Z`), '#5c9cd0', .7, 2); } if (k === 1) for (const n of [-1, 1]) { cel(g, ell(x + n * 4, 9, 4, 3), '#f0a04c', .6, 1.4); cel(g, ell(x + n * 3, 13.5, 2.6, 2), '#f0a04c', .4, 1); } if (k === 2) cel(g, P(`M${x - 7} 9.500L${x - 4} 6L${x + 4} 6L${x + 7} 9.500L${x} 16.500Z`), '#a878e0', .9, 2); };

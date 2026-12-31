@@ -6,6 +6,7 @@ import './decor.js';
 import './sets.js';
 import './more.js';
 import { hash } from './draw.js';
+import { MOVED } from './isles.js';
 import { SKILLS, WORTH, levelOf, paidTo, coinsAt, trophyAt, lv } from './skills.js';
 import './trophies.js';
 const BARE_W = 14, BARE_F = 10, KEY = 'our-little-island', ME = 'our-little-island-me';
@@ -21,7 +22,9 @@ const bags = (s, was, alone) => { if (!s.box) s.box = {}; for (const p of PARTS)
   const to = alone ? pocket(s, me.id) : s.box, m = pocket(s, me.id); for (const p of PARTS) { pour(s[p], to[p]); s[p] = m[p]; }
   if (!s.yard.some(f => f.k === 'share')) { const [x, y] = CHEST.find(([x, y]) => !s.yard.some(f => Math.abs(f.x - x) < 34 && Math.abs(f.y - y) < 24)) || CHEST[0]; s.yard = [...s.yard, { id: 'share', k: 'share', x, y }]; } return s; };
 /* two things once shared a name with something else */
-const whole = (w, alone) => { const s = { ...fresh(), ...upgrade(w) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } if (!w.wallv) { s.furn = [...s.furn, ...WALLED()]; s.wallv = 1; } return bags(s, w, alone); };
+const whole = (w, alone) => { const s = { ...fresh(), ...upgrade(w) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } if (!w.wallv) { s.furn = [...s.furn, ...WALLED()]; s.wallv = 1; }   // the islands grew: gardens and buildings on them move along to where the old part of the island is now
+  if (!w.wide) { s.wide = 1; for (const f of s.fields || []) if (MOVED[f.m]) { f.x += MOVED[f.m][0]; f.y += MOVED[f.m][1]; } for (const k in s.build || {}) { const b = s.build[k]; if (MOVED[b.m]) { b.x += MOVED[b.m][0]; b.y += MOVED[b.m][1]; } } for (const k in s.cut || {}) if (MOVED[k.split(':')[0]]) delete s.cut[k]; }
+  return bags(s, w, alone); };
 const saved = read(KEY); export let S = whole(saved || fresh(), true);
 const known = s => { s.yard = s.yard.filter(f => YARD[f.k]); s.furn = s.furn.filter(f => FURN[f.k]); }; known(S); // ignore anything this version doesn't know
 export const saveMe = () => write(ME, me);
@@ -97,7 +100,10 @@ export const Do = {
   chestMove: (p, k, n) => act(s => { const from = n > 0 ? s[p] : s.box[p], to = n > 0 ? s.box[p] : s[p], m = Math.min(Math.abs(n), from[k] || 0); if (!m) return false; add(from, k, -m); add(to, k, m); return m; }),
   /** hand things over. to: who gets them, list: [[p, k, n]] */
   give: (to, list) => act(s => { if (to === me.id || !list.length || list.some(([p, k, n]) => (s[p][k] || 0) < n)) return false; const t = pocket(s, to); for (const [p, k, n] of list) { add(s[p], k, -n); add(t[p], k, n); if (p === 'crops') s.book[k] = s.book[k] || 1; } return true; }),
-  movedSeen: () => act(s => { if (!s.moved) return false; delete s.moved; return true; }),
+  /** a special place on an island. The first visit goes in the book for good, and once a day you find a little something there */
+  visit: (k, day, item) => act(s => { if (!s.spots) s.spots = {}; const first = !s.spots[k]; if (first) { s.spots[k] = [Date.now(), (me.look && me.look.name) || '']; log(s, 'found a new place'); } if (s.looked?.day !== day) s.looked = { day, who: {} }; const w = me.id + k, got2 = !s.looked.who[w]; if (got2) { s.looked.who[w] = 1; got(s, item, 1); } if (!first && !got2) return false; if (first) did(s, 'find'); return { first, item: got2 ? item : '' }; }),
+  /** dig up a mound. It is gone for both of you until tomorrow */
+  mound: (id, day, what, n) => act(s => { if (s.holes?.day !== day) s.holes = { day, ids: {} }; if (s.holes.ids[id]) return false; s.holes.ids[id] = 1; if (what === 'coins' || what === 'wood' || what === 'stone') s[what] = (s[what] || 0) + n; else if (what.startsWith('seed:')) add(s.seeds, what.slice(5), n); else got(s, what, n); did(s, 'find'); return true; }),
   deeper: day => act(s => { const c = s.cave; if (!c || c.next === undefined || c.next === day) return false; delete c.next; c.depth = Math.min(10, (c.depth || 1) + 1); return true; }),
   turn: (id, r, out) => act(s => { const f = (out ? s.yard : s.furn).find(q => q.id === id); if (!f) return false; if (r) f.r = r; else delete f.r; return true; }),
   letter: (id, k, n, coins) => act(s => { if (s.mail[id] || (s.crops[k] || 0) < n) return false; for (const q in s.mail) if (q.split('-')[0] !== id.split('-')[0]) delete s.mail[q]; s.mail[id] = 1; add(s.crops, k, -n); s.coins += coins; did(s, 'mail'); return true; }),
