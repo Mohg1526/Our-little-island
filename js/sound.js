@@ -1,5 +1,5 @@
 // Real recordings, all free to use (see CREDITS.txt). Nothing plays until the first tap, because phones don't allow it.
-const NAMES = ['door', 'plant', 'water', 'pick', 'leaves', 'coin', 'build', 'place', 'purr', 'gift', 'tap', 'grass1', 'grass2', 'wood1', 'wood2'], LOOPS = ['day', 'night', 'fire'], VOL = { tap: .35, pick: .6, grass1: .16, grass2: .16, wood1: .2, wood2: .2, coin: .7, door: .6 };
+const NAMES = ['door', 'plant', 'water', 'pick', 'leaves', 'coin', 'build', 'place', 'purr', 'gift', 'tap', 'grass1', 'grass2', 'wood1', 'wood2', 'splash', 'cook', 'page', 'bite'], LOOPS = ['day', 'night', 'fire', 'rain'], VOL = { tap: .35, pick: .6, grass1: .16, grass2: .16, wood1: .2, wood2: .2, coin: .7, door: .6 };
 let muted = false, ac, out, buf = {}, loops = {}; try { muted = localStorage.getItem('our-little-island-mute') === '1'; } catch { }
 const load = async n => { try { const r = await fetch(`snd/${n}.mp3`); if (r.ok) buf[n] = await ac.decodeAudioData(await r.arrayBuffer()); } catch { } };
 export const on = () => !muted;

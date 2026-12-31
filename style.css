@@ -55,3 +55,18 @@ input{font:inherit;font-weight:700;font-size:18px;width:100%;height:48px;border:
 input:focus{outline:3px solid #4a9cba}
 .note{background:#f6e4c4;border-radius:14px;padding:10px 14px;margin:8px 0}
 @media(min-width:600px){main{width:min(100vw,62vh)}}
+.brush{font-weight:700;font-size:14.5px;line-height:1.05;color:#5a3a48}.b1{background:#e8cf9f}.b2{background:#d5c8c0}.b3{background:#a9d585}.brush.on{box-shadow:inset 0 0 0 4px #7a4f56}
+#tray .slot{box-shadow:inset 0 0 0 2px #d9b98a}#tray .brush.on{box-shadow:inset 0 0 0 4px #7a4f56}
+.tabs .btn{font-size:15.5px}
+#deco{z-index:3}
+#story{position:absolute;inset:0;z-index:4;cursor:pointer}
+#skip{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));height:44px;padding:2px 18px 0;background:#fff6e2cc;border-radius:16px;font-weight:700}
+#cap{position:absolute;left:14px;right:14px;bottom:calc(30px + env(safe-area-inset-bottom));min-height:128px;background:#fff6e2;border-radius:24px;box-shadow:0 0 0 3px #7a4f56,0 7px 0 3px #7a4f5666;padding:18px 20px 32px;display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.3;font-weight:700}
+#cap p{margin:0}#cap div{flex:1}#sayer{display:block;color:#c0604c;font-size:17px;margin-bottom:2px}
+#cap i{position:absolute;right:20px;bottom:9px;font-style:normal;font-size:14.5px;color:#a07a7c;opacity:0;transition:opacity .3s}#cap.full i{opacity:1}
+#face{flex:none;width:66px;height:66px;border-radius:18px;background:#bfe6ee;box-shadow:inset 0 0 0 2.5px #7a4f56;display:grid;place-items:center;overflow:hidden}#face img{width:62px;image-rendering:pixelated}
+.book{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.book div{background:#f6e4c4;border-radius:16px;padding:10px 6px 8px;text-align:center;line-height:1.1;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.book b{font-size:15.5px;margin-top:6px}.book small{font-size:13.5px;color:#8a6468}.book .no img{filter:brightness(0);opacity:.22}
+.swt{width:42px;height:40px;border-radius:9px;box-shadow:inset 0 0 0 2px #7a4f56;display:block}
+img{image-rendering:pixelated}
+#shade{z-index:5}#sheet{z-index:6}#toast{z-index:8}
+#story{z-index:7}
