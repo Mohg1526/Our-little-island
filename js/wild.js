@@ -1,6 +1,7 @@
 // Pictures for the islands you can visit: trees, landmarks, friends and things to find.
 import { art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix, hash, crown, disc } from './draw.js';
-import { tree as homeTree, log } from './things.js';
+import { log } from './things.js';
+import { D_WILD, D_ITEM, duck } from './drifts.js';
 const W = ramp('#b9794e'), WD = ramp('#8f5a40'), WL = ramp('#d9a066'), ST = ramp('#b0a8b4'), CR = ramp('#f4e6cc'), SN = ['#5a70a4', '#a4bce0', '#dce8f8', '#f6faff', '#ffffff'], BL = ramp('#8a9cc0');
 const RED = ['#5c2430', '#93342f', '#c9503a', '#ec8248', '#ffc46c'], AUT = ['#6a2f30', '#a04a34', '#d87a3c', '#f4b050', '#ffe490'], GOL = ['#6e4a26', '#a8762c', '#d8a638', '#f2cc58', '#fff0a0'];
 const blob = (g, x, y, a, b, c, s = 1, h = 0) => cel(g, ell(x, y, a, b), c, s, h);
@@ -52,7 +53,8 @@ export const WILD = {
   log: { s: log, hw: 18, d: 9, sit: [0, -7], up: 24 }, slog: { s: snowlog, hw: 18, d: 9, sit: [0, -8], up: 26 }, drift: { s: drift, hw: 20, d: 7, sit: [-4, -5], up: 20 },
   leafp: { s: leafpile, hw: 14, d: 8 }, jack: { s: jack, hw: 13, d: 8, lights: [['#ffb040', 46, 0, -10]] }, pumps: { s: pumps, hw: 17, d: 8 }, umb: { s: parasol, hw: 3, d: 3 }, castle: { s: castle, hw: 17, d: 9 }, bshell: { s: bigshell, hw: 12, d: 7 }, reed: { s: reed, flat: 0, hw: 0, d: 0, soft: 1 },
   snowm: { s: snowman, hw: 11, d: 7 }, icelan: { s: icelan, hw: 6, d: 5, lights: [['#9ce4ff', 48, 0, -12]] }, crys: { s: crystal, hw: 11, d: 6, lights: [['#8cdcff', 44, 0, -16]] }, snr1: { s: cap(0, 1), hw: 9, d: 7 }, snr2: { s: cap(0, 0), hw: 8, d: 5 } };
-export const FOLK = { amber: mole, shell: turtle, frost: owl };
+Object.assign(WILD, D_WILD);
+export const FOLK = { amber: mole, shell: turtle, frost: owl, drift: duck };
 const it = (w, f) => art(w, 24, 4, f);
 /** things you find lying on the other islands */
 export const ITEM = {
@@ -65,6 +67,7 @@ export const ITEM = {
   cone: it(22, g => { cel(g, P('M-6 -6C-7 -14 -2 -17 0 -18C2 -17 7 -14 6 -6C5 1 -5 1 -6 -6Z'), '#9a6448', 1.3, 4); inside(g, P('M-6 -6C-7 -14 -2 -17 0 -18C2 -17 7 -14 6 -6C5 1 -5 1 -6 -6Z'), () => { for (let j = 0; j < 4; j++) for (let i = -2; i < 2; i++) line(g, `M${i * 4 + (j % 2) * 2} ${-13 + j * 4}q2 2.4 4 0`, '#5e3838', 1); }); }),
   snowd: it(24, g => { for (const [x, h] of [[-4, 13], [4, 16], [0, 11]]) { line(g, `M${x * .3} 0Q${x} ${-h} ${x * 1.7} ${-h + 1}`, '#5a9a68', 1.5); cel(g, P(`M${x * 1.7 - 3} ${-h + 6}C${x * 1.7 - 3} ${-h} ${x * 1.7 + 3} ${-h} ${x * 1.7 + 3} ${-h + 6}L${x * 1.7} ${-h + 4.6}Z`), ['#7a90c0', '#c0d0ec', '#f4f8ff', '#ffffff', '#ffffff'], .7, 2); } }),
   icec: it(24, g => { cel(g, P('M0 1L-7 -7L-3.4 -16L3.4 -16L7 -7Z'), '#8cd0f4', 1.6, 3.6); line(g, 'M-7 -7L7 -7M-3.4 -16L-2 -7L0 1L2 -7L3.4 -16', '#e4f8ff', .9); }) };
+Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(D_ITEM));
 const tint = { amber: ['#ccb25c', '#d87a3c'], shell: ['#f4e2b8', '#5cb060'], frost: ['#e8f0fa', '#36696f'] };
 /** a tiny postcard of each island for the flight list */
 export const CARD = Object.fromEntries(Object.entries({ amber: 'au1', shell: 'pal1', frost: 'sp1' }).map(([k, t]) => { const s = art(56, 40, 12, g => { cel(g, P('M-22 0C-18 8 -8 11 0 12C8 11 18 8 22 0Z'), k === 'frost' ? '#7a90b4' : '#a4786c', 1.6, 5); cel(g, ell(0, -1, 24, 6), tint[k][0], 1, 4); }), q = s.c.getContext('2d'); q.imageSmoothingEnabled = true; for (const [n, x, y, z] of [[t, -9, -1, .4], [{ amber: 'stump', shell: 'tower', frost: 'igloo' }[k], 8, 1, k === 'shell' ? .3 : .32]]) { const o = WILD[n].s; q.drawImage(o.c, s.ax + x * 1.5 - o.ax * z, s.ay + y * 1.5 - o.ay * z, o.c.width * z, o.c.height * z); } return [k, s]; }));

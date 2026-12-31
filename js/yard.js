@@ -2,6 +2,8 @@
 import { art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix, hash, crown, LEAF } from './draw.js';
 import * as T from './things.js';
 import { WILD } from './wild.js';
+import { D_YARD } from './drifts.js';
+import { HOUSES } from './pets.js';
 const W = ramp('#b9794e'), WD = ramp('#8f5a40'), WL = ramp('#d9a066'), ST = ramp('#b5aeb8'), CR = ramp('#f4e6cc');
 const bloom = (g, x, y, c, k = 1) => { for (let i = 0; i < 5; i++) fill(g, ell(x + Math.cos(i * 1.257 - 1.57) * 2 * k, y + Math.sin(i * 1.257 - 1.57) * 2 * k, 1.5 * k), i > 2 ? mix(c, '#7a5aa0', .16) : c); fill(g, ell(x, y, 1.1 * k), c === '#ffd663' ? '#e88a3c' : '#f5b740'); };
 const patch = c => art(46, 24, 6, g => { for (let i = 0; i < 16; i++) { const x = (hash(i, 1) - .5) * 34, y = -4 + (hash(i, 2) - .5) * 10; line(g, `M${x} ${y}q1 -4 ${(hash(i, 3) - .5) * 6} -7`, i % 2 ? '#5f9e5a' : '#7cb868', 1.4); } [[-15, -9], [-5, -12], [6, -11], [16, -9], [-11, -4], [0, -5], [11, -4], [-3, 0], [6, 1]].forEach(([x, y], i) => bloom(g, x, y, i % 4 === 3 ? '#fff9ee' : c, 1.15)); }, { dark: .62 });
@@ -37,6 +39,7 @@ export const YARD = {
   jack: { name: 'Pumpkin lantern', price: 45, isle: 'amber', s: WILD.jack.s, hw: 13, d: 8, light: ['#ffb040', 46, -10] }, leafp: { name: 'Leaf pile', price: 16, isle: 'amber', s: WILD.leafp.s, hw: 14, d: 8 }, red: { name: 'Red maple', price: 95, isle: 'amber', s: WILD.au2.s, hw: 7, d: 6 },
   umb: { name: 'Beach umbrella', price: 70, isle: 'shell', s: WILD.umb.s, hw: 3, d: 3, wide: 16 }, castle: { name: 'Sandcastle', price: 40, isle: 'shell', s: WILD.castle.s, hw: 17, d: 9 }, palm: { name: 'Palm tree', price: 110, isle: 'shell', s: WILD.pal1.s, hw: 6, d: 5 },
   icelan: { name: 'Ice lantern', price: 55, isle: 'frost', s: WILD.icelan.s, hw: 6, d: 5, light: ['#9ce4ff', 48, -12] }, snowm: { name: 'Snowman', price: 75, isle: 'frost', s: WILD.snowm.s, hw: 11, d: 7 }, spruce: { name: 'Snowy pine', price: 100, isle: 'frost', s: WILD.sp1.s, hw: 7, d: 6 } };
+Object.assign(YARD, HOUSES, D_YARD);
 for (const k in YARD) { const o = YARD[k]; if (o.bed) o.s = T.bed(o.bed, 0); }
 /** what a new island starts with, and what is waiting in your bag */
 export const START_YARD = [['a', 'bed4', 240, 512], ['mail', 'mail', 456, 374], ['t1', 'aptree', 165, 312], ['t2', 'aptree', 100, 352]], START_BAG = { fence: 4, post: 2, bench: 1, fl1: 2, b2: 2 };
