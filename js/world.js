@@ -32,7 +32,7 @@ export const mask = (w, h, land) => { const m = new Uint8Array(w * h); for (let 
 export const rim = (m, w, o) => !m[o - 3 * w] || !m[o - 3] || !m[o + 3] ? 1 : !m[o + 3 * w] ? 1 : !m[o + 9 * w] ? 3 : !m[o - 8 * w] || !m[o - 7] || !m[o + 7] ? 2 : 0;
 export const GRASS = ['#6aa858', '#82ba60', '#9aca6a', '#b6da7c'];
 /** grass that moves in the wind: [x, y, picture] */
-export const blades = [];
+export const blades = [], blooms = [];
 let G;
 export function ground() {
   if (G) return G; const w = W * Z, h = H * Z, c = mk(w, h), g = c.getContext('2d'), I = g.createImageData(w, h), d = I.data, bot = new Float32Array(w), m = mask(w, h, land);
@@ -48,7 +48,7 @@ export function ground() {
   g.putImageData(I, 0, 0);
   const T = clumps('#4e8a4c', '#6aa856', '#c0e084'), S = small(), ok = (x, y) => land(x, y + 9) && land(x, y - 8) && land(x + 11, y) && land(x - 11, y) && pond(x, y) > 1.42 && !(Math.abs(x - 400) < 118 && y < 352), all = [];
   for (let i = 0; i < 520; i++) { const x = hash(i, 1) * W, y = 170 + hash(i, 2) * 510; if (ok(x, y) && noise(x * .024 + 31, y * .032) > .42) blades.push([x, y, T[i % 3]]); }
-  for (let i = 0; i < 46; i++) { const X = hash(i, 5) * W, Y = 170 + hash(i, 6) * 510, k = i % 4; for (let j = 0; j < 3 + hash(i, 7) * 5; j++) { const x = X + (hash(i, j + 20) - .5) * 56, y = Y + (hash(i, j + 40) - .5) * 34; if (ok(x, y)) all.push([y, k < 2 ? S.daisy[(i + (j > 3)) % 4] : k === 2 ? S.clover : j % 2 ? S.leaf : S.clover, x]); } }
+  for (let i = 0; i < 46; i++) { const X = hash(i, 5) * W, Y = 170 + hash(i, 6) * 510, k = i % 4; for (let j = 0; j < 3 + hash(i, 7) * 5; j++) { const x = X + (hash(i, j + 20) - .5) * 56, y = Y + (hash(i, j + 40) - .5) * 34; if (ok(x, y) && k < 2 && j % 2 === 0) blooms.push([x, y, 6]); if (ok(x, y)) all.push([y, k < 2 ? S.daisy[(i + (j > 3)) % 4] : k === 2 ? S.clover : j % 2 ? S.leaf : S.clover, x]); } }
   for (let i = 0; i < 40; i++) { const x = hash(i, 8) * W, y = 170 + hash(i, 9) * 510; if (ok(x, y)) all.push([y, S.pebble[i % 3], x]); }
   all.sort((a, b) => a[0] - b[0]).forEach(([y, s, x]) => put(g, s, x, y));
   for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; let r = 20; while (r < 100 && pond(575 + Math.cos(a) * r, 305 + Math.sin(a) * r * .55) < 1) r++; const x = 575 + Math.cos(a) * r, y = 305 + Math.sin(a) * r * .55; if (Math.abs(x - 575) < 18 && y > 305) continue; put(g, shore[i % 3], x, y + 3); if (i % 4 === 0) put(g, T[i % 3], x + 6, y + 6); }
