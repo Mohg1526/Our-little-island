@@ -49,7 +49,7 @@ h2{margin:0;font-size:26px;font-weight:800;line-height:1}
 .sw{display:flex;gap:10px;flex-wrap:wrap;padding:4px 3px 8px}.sw button{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #7a4f56}.sw button.on{box-shadow:0 0 0 2px #fff6e2,0 0 0 5px #7a4f56}
 .sw.t button{width:auto;height:40px;border-radius:14px;padding:2px 13px 0;background:#fff;font-weight:700}.sw.t button.on{background:#b8e6a0}
 h3{margin:10px 0 4px;font-size:17px;font-weight:800}
-.look{display:flex;justify-content:center;background:linear-gradient(#bfe6ee,#d8f0d8 70%,#a9d585 71%);border-radius:20px;padding:10px 0 6px}
+.look{position:sticky;top:-6px;z-index:2;box-shadow:0 0 0 8px #fff6e2;display:flex;justify-content:center;background:linear-gradient(#bfe6ee,#d8f0d8 70%,#a9d585 71%);border-radius:20px;padding:10px 0 6px}
 .look canvas{position:static}
 input{font:inherit;font-weight:700;font-size:18px;width:100%;height:48px;border:0;border-radius:14px;box-shadow:inset 0 0 0 2.5px #c8a078;padding:2px 14px 0;background:#fff;color:inherit}
 input:focus{outline:3px solid #4a9cba}
