@@ -26,9 +26,12 @@ const MORE = { 6: NEAT,
 const curls = (g, H, a, r) => a.forEach(([x, y]) => cel(g, ell(x, y, r), H, r * .35, r * .9));
 const flower = (g, x, y, k = 1) => { for (let i = 0; i < 5; i++) fill(g, ell(x + Math.cos(i * 1.257) * 2 * k, y + Math.sin(i * 1.257) * 2 * k, 1.5 * k), i > 2 ? '#fffdf0' : '#f6e4dc'); fill(g, ell(x, y, 1.2 * k), '#f5b740'); };
 
+/** where the hands go: both in front, one out to the side, both up. All with ordinary short arms */
+export const REACH = { hold: [0, -11.4], show: [13.6, -20.4], lift: [12, -29] };
+const palms = {}; export const palm = L => palms[L.skin] || (palms[L.skin] = art(8, 6, 3, g => cel(g, ell(0, 0, 2.3, 2.2), ramp(SKIN[L.skin]), .7)));
 function person(g, L, dir, pose, ph) {
   const S = ramp(SKIN[L.skin]), H = ramp(HAIR[L.hair]), C = ramp(CLOTH[L.cloth]), E = EYES[L.eyes], cream = ramp('#f6ead2'), shoe = ramp('#8a5a48'), st = L.style, of = L.outfit, girl = bodyOf(L) === 1, aw = girl ? 4.3 : 5.3, sx = girl ? 6 : 7.7, lw = girl ? 5 : 6, lx = girl ? 2.8 : 3.3;
-  const walk = pose === 'walk', sw = walk ? Math.sin(ph) : 0, cw = walk ? Math.cos(ph) : 0, up = walk ? Math.abs(cw) * 1.3 : pose === 'in' ? .5 : 0, sit = pose === 'sit', use = pose === 'use', dn = sit ? -3 : 0;
+  const walk = pose === 'walk', sw = walk ? Math.sin(ph) : 0, cw = walk ? Math.cos(ph) : 0, up = walk ? Math.abs(cw) * 1.3 : pose === 'in' ? .5 : 0, sit = pose === 'sit', hold = !!REACH[pose], use = pose === 'use', dn = sit ? -3 : 0;
   const pants = of === 0 ? C : of === 2 ? ramp('#5a6490') : of === 3 ? ramp('#8a6a5c') : ramp('#f3dccb'), sleeve = of === 0 ? cream : of === 1 ? cream : C, long = st === 1, far = r => [r[0], mix(r[1], '#4a2c6c', .2), r[1], r[2], r[3]];
   g.save(); const Y = -up - dn * 0;
   const arm = (x0, y0, x1, y1, r) => { cel(g, ell(x1, y1 + .6, 2.1, 2), S, .7); cel(g, bar(x0, y0, x1, y1 - .6, aw, aw - .4), r, 1.1); line(g, `M${x1 - 1.7} ${y1 - .4}L${x1 + 1.7} ${y1 - .4}`, r[1], .7); };
@@ -55,7 +58,7 @@ function person(g, L, dir, pose, ph) {
   if (of === 3) inside(g, body, () => { line(g, 'M-8 -8.4L8 -8.4', C[1], 1.8); if (dir !== 1) { for (let i = -3; i < 4; i++) fill(g, ell(i * 2.6, -14.4, .8), C[4]); line(g, 'M-8 -16.6L8 -16.6', C[3], .8); line(g, 'M-8 -12.2L8 -12.2', C[3], .8); } });
   if (dir === 2) { const a = use ? 1.25 : sit ? .75 : -sw * .75; arm(-.6, -17, -.6 + Math.sin(a) * 8.2, -17 + Math.cos(a) * 7.8, sleeve); }
   // ---- front or back arms
-  if (dir !== 2) for (const n of [-1, 1]) use ? (dir === 0 ? arm(n * sx, -17, n * 3, -11.4, sleeve) : arm(n * sx, -17, n * (sx + .8), -13, sleeve)) : sit ? arm(n * sx, -17, n * 5.2, -9.4, sleeve) : arm(n * sx, -17.4, n * (sx + 1.7), -10.2 + sw * n * 1.7, sleeve);
+  if (hold) { const h = REACH[pose]; for (const n of [-1, 1]) { const [x, y] = pose === 'show' && n < 0 ? [-6.4, -11] : pose === 'hold' ? [3 + ph * 8 / Math.PI / 2, h[1]] : h; arm(n * sx, -17, pose === 'show' && n < 0 ? x : n * x, y, sleeve); } } else if (dir !== 2) for (const n of [-1, 1]) use ? (dir === 0 ? arm(n * sx, -17, n * 3, -11.4, sleeve) : arm(n * sx, -17, n * (sx + .8), -13, sleeve)) : sit ? arm(n * sx, -17, n * 5.2, -9.4, sleeve) : arm(n * sx, -17.4, n * (sx + 1.7), -10.2 + sw * n * 1.7, sleeve);
   if (L.extra === 4) { cel(g, ell(dir === 2 ? .4 : 0, -20, dir === 2 ? 5.6 : 6.8, 2.6), '#e8a848', .9, 3); if (dir !== 1) cel(g, bar(dir === 2 ? -3 : 3.4, -19, dir === 2 ? -6 : 4.4, -12.4, 3, 3.4), '#e8a848', .8); }
   // ---- hair down the back, over the body
   if (dir === 1 && (long || [2, 13, 16, 18].includes(st))) cape(0);
@@ -68,8 +71,8 @@ function person(g, L, dir, pose, ph) {
     line(g, 'M3.4 -31.2Q5 -32 6.6 -31.4', H[1], girl ? .6 : 1.2); if (girl && pose !== 'blink') line(g, 'M3.8 -29Q5.2 -30 6.4 -29.2L7.4 -29.8', '#2c1c30', .8); fill(g, ell(3.4, -23.7, 1.7, .95), mix(SKIN[L.skin], '#f0606c', .42)); line(g, 'M5.8 -22.9Q6.8 -22.3 7.6 -23', S[0], .65); cel(g, ell(-1.8, -26.4, 1.7, 2.1), S, .5);
   } else if (dir === 0) {
     cel(g, ell(-9.2, -27, 1.8, 2.2), S, .5); cel(g, ell(9.2, -27, 1.8, 2.2), S, .5); cel(g, P(girl ? 'M-9.2 -31C-9.8 -24.4 -5.4 -20.2 0 -19.8C5.4 -20.2 9.8 -24.4 9.2 -31C9.2 -38.6 -9.2 -38.6 -9.2 -31Z' : 'M-9.2 -31C-9.8 -23.4 -7.4 -20 -3 -19.6L3 -19.6C7.4 -20 9.8 -23.4 9.2 -31C9.2 -38.6 -9.2 -38.6 -9.2 -31Z'), S, 1.1);
-    for (const n of [-1, 1]) { const x = n * 4.1; if (pose === 'blink') line(g, `M${x - 1.6} -26.4Q${x} -25.2 ${x + 1.6} -26.4`, H[0], .8); else { fill(g, ell(x, -27, 1.65, 2.55), '#2c1c30'); fill(g, ell(x, -26, 1.2, 1.5), E); fill(g, ell(x - .5, -28.1, .72, .8), '#fff'); fill(g, ell(x + .6, -25.4, .42), '#ffffff'); if (girl) { line(g, `M${x - 1.5} -29Q${x} -29.9 ${x + 1.5} -29`, '#2c1c30', .45); line(g, `M${x + n * 1.3} -28.9L${x + n * 2.6} -29.8`, '#2c1c30', .8); } } line(g, `M${x - 1.5} ${-31.3 + (n < 0 ? .2 : -.1)}Q${x} -32 ${x + 1.5} ${-31.3 + (n < 0 ? -.1 : .2)}`, H[1], girl ? .6 : 1.2); fill(g, ell(n * 6.4, -23.8, 1.7, .95), mix(SKIN[L.skin], '#f0606c', .42)); }
-    line(g, 'M-1.2 -22.9Q0 -22 1.2 -22.9', S[0], .7);
+    for (const n of [-1, 1]) { const x = n * 4.1; if (pose === 'blink') line(g, `M${x - 1.6} -26.4Q${x} -25.2 ${x + 1.6} -26.4`, H[0], .8); else if (hold) line(g, `M${x - 2} -25.8Q${x} -29.6 ${x + 2} -25.8`, '#2c1c30', 1.15); else { fill(g, ell(x, -27, 1.65, 2.55), '#2c1c30'); fill(g, ell(x, -26, 1.2, 1.5), E); fill(g, ell(x - .5, -28.1, .72, .8), '#fff'); fill(g, ell(x + .6, -25.4, .42), '#ffffff'); if (girl) { line(g, `M${x - 1.5} -29Q${x} -29.9 ${x + 1.5} -29`, '#2c1c30', .45); line(g, `M${x + n * 1.3} -28.9L${x + n * 2.6} -29.8`, '#2c1c30', .8); } } line(g, `M${x - 1.5} ${-31.3 + (n < 0 ? .2 : -.1)}Q${x} -32 ${x + 1.5} ${-31.3 + (n < 0 ? -.1 : .2)}`, H[1], girl ? .6 : 1.2); fill(g, ell(n * 6.4, -23.8, 1.7, .95), mix(SKIN[L.skin], '#f0606c', .42)); }
+    if (hold) { fill(g, P('M-2.5 -24.2C-2.4 -20.6 2.4 -20.6 2.5 -24.2C1 -23.7 -1 -23.7 -2.5 -24.2Z'), '#8a3444'); fill(g, ell(0, -22.2, 1.3, .7), '#f48c94'); } else line(g, 'M-1.2 -22.9Q0 -22 1.2 -22.9', S[0], .7);
   }
   // ---- hair on top
   const shine = (d) => line(g, d, H[3], 1.3);
