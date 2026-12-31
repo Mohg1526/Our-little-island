@@ -1,0 +1,2 @@
+// Says which online database to use. These values are not secrets: database.rules.json decides who can read or write.
+export const FIREBASE = { apiKey: 'AIzaSyBo1bbkhnV8Ax_ToGoUgJmeWr-eBGt3D3A', authDomain: 'our-little-island-81d13.firebaseapp.com', databaseURL: 'https://our-little-island-81d13-default-rtdb.firebaseio.com', projectId: 'our-little-island-81d13', appId: '1:800651652886:web:1aefd7a59d3f450d4f2a37' };

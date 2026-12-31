@@ -8,3 +8,5 @@ Music, all CC0 1.0 from OpenGameArt.org, levelled and re-encoded:
 Sound effects: CC0 1.0, by Kenney (kenney.nl) and by OpenGameArt.org and Freesound authors, through the game-sound-effects package. Trimmed, levelled and looped.
 Font: Baloo 2 by Ek Type, SIL Open Font License, from Google Fonts.
 Pictures: drawn for this game.
+
+Online play uses the Firebase JavaScript SDK by Google (js/vendor/firebase.js), Apache License 2.0.
