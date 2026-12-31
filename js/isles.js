@@ -3,7 +3,7 @@ import { Z, art, mix, line, hash, noise, mk, rgb, put, flip, cel, rr, ell, fill,
 import { WILD } from './wild.js';
 import { hit, land as homeLand } from './world.js';
 import { lantern } from './things.js';
-import { themeOn, theme } from './drifts.js';
+import { townOn, themeOn, theme } from './drifts.js';
 import { TOWN } from './townart.js';
 import { YARD } from './yard.js';
 Object.assign(WILD, TOWN); WILD.t_fount = { get s() { return YARD.fount.s; }, hw: 27, d: 14 };
@@ -25,6 +25,8 @@ export const ISLES = {
     says: ['Whoo goes there? Oh, it’s you! Come in, come in.', 'I read by the light of the ice. It’s very good for mysteries.', 'Snowberries only taste sweet if someone picks them for you.', 'On clear nights the sky here goes green and purple. I never sleep through it.', 'Mittens? With these wings? Don’t be silly. A scarf, though.'] } };
 const LAY = [['amber', [366, 352]], ['shell', [452, 446]], ['frost', [306, 466]]]; export let driftDay = 0;
 /** put today's island in place. Same day, same island, for everyone */
+/** some days a tiny shop floats by, with things you can’t get anywhere else */
+export const storeOn = day => !townOn(day) && hash(day % 99991, 88) < .17;
 export function setDrift(day) { if (day === driftDay) return; driftDay = day; const t = themeOn(day), [l, box] = LAY[hash(day, 21) * 3 | 0], b = ISLES[l], c = t.grass, seed = 60 + day % 997; delete PR.drift; delete SOLID.drift;
   Object.defineProperty(ISLES, 'drift', { enumerable: false, configurable: true, writable: true, value: { n: t.n, theme: t, seed, pond: [b.pond[0], b.pond[1], b.pond[2] * (.88 + hash(day, 22) * .2), b.pond[3]], balloon: b.balloon, hero: ['h' + t.k, b.hero[1], b.hero[2]], folk: b.folk, trail: b.trail, road: b.trail, chest: box, who: 'Captain Puddle', crop: ['corn', 'melon', 'snowb', 'bell', 'lily'][hash(day, 23) * 5 | 0], yard: ['d0' + t.k, 'd1' + t.k, 'd2' + t.k], wants: ['i0' + t.k, 'i1' + t.k, 'f' + t.k, 'apple', 'carrot', 'berry'], about: `Here today only. Find ${t.f1[0].toLowerCase()} and ${t.f2[0].toLowerCase()}, and open the chest.`, find: ['i0', 'i0', 'i1', 'i0', 'i0', 'i1', 'i0'].map(q => q + t.k), fixed: [], trees: ['d0' + t.k], bits: ['d1' + t.k, 'd2' + t.k, 'd1' + t.k],
     grass: c, edge: mix(c[3], '#ffffff', .45), hang: [c[3], mix(c[1], t.rock[2], .25), mix(c[0], t.rock[0], .5)], rock: t.rock, wat: t.wat, deep: mix(t.wat[0], '#2c2c60', .28), rim: mix(c[0], t.rock[4], .5), path: [mix(c[0], t.rock[2], .4), mix(c[1], t.rock[4], .5), mix(c[2], t.rock[4], .4)], tuft: [mix(c[0], '#30305c', .2), mix(c[3], '#ffffff', .4), c[1]], says: [t.say, t.say, 'I ride whatever floats by. Yesterday was lovely. Tomorrow’s a secret.'] } });
@@ -32,6 +34,7 @@ if (t.k === 'towny') { const D = ISLES.drift; delete D.chest; Object.assign(D, {
       stalls: [['bake', 312, 428], ['seed', 312, 512], ['fish', 592, 428], ['trinket', 592, 512], ['tailor', 368, 596], ['wood', 460, 604], ['garden', 552, 596], ['games', 662, 600]], spots: { stage: [250, 626], board: [368, 350], fount: [450, 446], band: [200, 520] }, wires: [[[352, 398], [548, 398]], [[338, 536], [562, 536]], [[240, 404], [352, 398]], [[548, 398], [672, 404]]],
       about: 'The market town! Vendors, games, a pet show and more. It comes every Saturday.', says: [t.say, 'I only fly the balloons in. The shopping is up to you.', 'Jolly’s wheel gave me a pumpkin seed once. I’ve never been the same.'], trees: ['d0towny'], bits: ['d2towny', 'd2towny', 'd2towny'] });
     D.fixed = [['t_bakery', 285, 316], ['t_cafe', 615, 316], ['t_home', 736, 356], ['t_board', 368, 350], ['t_fount', 450, 446], ['t_band', 200, 520], ['t_stage', 250, 626], ...D.stalls.map(([k, x, y]) => ['t_s' + k, x, y]), ...[[352, 398], [548, 398], [338, 536], [562, 536], [240, 404], [672, 404]].map(p => ['t_lamp', ...p]), ['t_table', 662, 356], ['t_chair', 640, 360], ['t_chair', 684, 360], ['t_bench', 400, 402], ['t_bench', 500, 402]]; }
+  if (storeOn(day)) { const D = ISLES.drift, [x, y] = D.folk; Object.assign(D, { store: 1, n: 'Penny’s Floating Shop', who: 'Penny', about: 'A tiny shop on a tiny island! Penny sells wallpaper, rugs and furniture you can’t find anywhere else.', fixed: [['t_scurio', x, y + 9]], says: ['I sail wherever the wind has good taste.', 'Everything’s one of a kind. Except the ones I have two of.', 'I once traded a cloud for a rug. Best trade of my life.'] }); }
 }
 export const placeName = k => ISLES[k]?.n || theme[k]?.n || '', fishKey = m => m === 'drift' ? ISLES.drift.theme.k : m;
 const mini = {}; /** today's island, tiny, for the sky */

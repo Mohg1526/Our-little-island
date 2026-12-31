@@ -1,8 +1,8 @@
 // The shared island. Every change goes through act(), so the two-phone version can run the very same changes safely.
-import { MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE } from './data.js';
+import { MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER } from './data.js';
 import { YARD } from './yard.js';
 import { hash } from './draw.js';
-const KEY = 'our-little-island', ME = 'our-little-island-me';
+const BARE_W = 14, BARE_F = 10, KEY = 'our-little-island', ME = 'our-little-island-me';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 /* two things once shared a name with something else */
 const whole = w => { const s = { ...fresh(), ...upgrade(w) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } return s; };
@@ -32,7 +32,7 @@ export const bedsOwned = s => s.yard.filter(f => YARD[f.k]?.bed).length + (s.bag
 export const can = (s, c) => Object.keys(c).every(k => (s[k] || 0) >= c[k]);
 const pay = (s, c) => { if (!can(s, c)) return false; for (const k in c) s[k] -= c[k]; return true; };
 export const Do = {
-  plant: (id, k) => act(s => { if (s.plots[id] || !(s.seeds[k] > 0)) return false; add(s.seeds, k, -1); s.plots[id] = { k, t: Date.now(), w: {} }; did(s, 'plant'); log(s, 'planted', k); return true; }),
+  plant: (id, k) => act(s => { if (s.plots[id] || !(s.seeds[k] > 0)) return false; add(s.seeds, k, -1); s.plots[id] = { k, t: Date.now(), w: {}, ...((q => q ? { in: 1, ...(q.m === 'green' ? { g: 1 } : {}) } : {})(s.furn.find(q => q.id === id.slice(0, -1)))) }; did(s, 'plant'); log(s, 'planted', k); return true; }),
   water: id => act(s => { const p = s.plots[id]; if (!p || p.w[me.id] || leftMs(p, Date.now()) <= 0) return false; p.w[me.id] = 1; did(s, 'water'); log(s, 'watered', p.k); return true; }),
   pick: (id, full) => act(s => { const p = s.plots[id]; if (!p || stageOf(p, Date.now()) < 3) return false; const n = 1 + (Object.keys(p.w).filter(k => k !== 'rain').length > 1 ? 1 : 0) + (full && CROPS[p.k].moon ? 1 : 0), seed = p.k === 'star' ? 0 : hash(p.t % 1e6 | 0, 5) < .45 ? 1 : 0; got(s, p.k, n); if (seed) add(s.seeds, p.k, 1); delete s.plots[id]; did(s, 'harvest'); log(s, 'picked', p.k); return { k: p.k, n, seed }; }),
   find: (day, id, k) => act(s => { if (s.found.day !== day) s.found = { day, ids: {} }; if (s.found.ids[id]) return false; s.found.ids[id] = 1; if (k !== 'wood' && k !== 'stone') got(s, k, 1); else s[k] = (s[k] || 0) + (k === 'wood' ? 2 : 1); did(s, 'find'); return true; }),
@@ -43,21 +43,25 @@ export const Do = {
   buyFurn: (k, price) => act(s => { if (s.coins < price) return false; s.coins -= price; add(s.bag, k, 1); did(s, 'furn'); return true; }),
   place: (k, m, x, y, id = newId('f')) => act(s => { if (!(s.bag[k] > 0)) return false; add(s.bag, k, -1); s.furn.push({ id, k, m, x, y }); log(s, 'placed', k); return id; }),
   move: (id, x, y) => act(s => { const f = s.furn.find(q => q.id === id); if (!f) return false; f.x = x; f.y = y; return true; }),
-  store: id => act(s => { const i = s.furn.findIndex(q => q.id === id); if (i < 0) return false; add(s.bag, s.furn[i].k, 1); s.furn.splice(i, 1); return true; }),
+  store: id => act(s => { const i = s.furn.findIndex(q => q.id === id); if (i < 0 || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; add(s.bag, s.furn[i].k, 1); s.furn.splice(i, 1); return true; }),
   buyBed: () => act(s => { if (!pay(s, bedCost(bedsOwned(s)))) return false; add(s.bag, 'bed4', 1); did(s, 'build'); return true; }),
   buyYard: (k, n = 1) => act(s => { const c = YARD[k].price * n; if (!YARD[k].price || s.coins < c) return false; s.coins -= c; add(s.bag, k, n); return true; }),
   yplace: (k, x, y, id = newId('y')) => act(s => { if (!(s.bag[k] > 0)) return false; add(s.bag, k, -1); s.yard.push({ id, k, x, y }); did(s, 'yard'); log(s, 'placed', k); return id; }),
   ymove: (id, x, y) => act(s => { const f = s.yard.find(q => q.id === id); if (!f) return false; f.x = x; f.y = y; return true; }),
   ystore: id => act(s => { const i = s.yard.findIndex(q => q.id === id); if (i < 0 || YARD[s.yard[i].k].keep || s.pets.some(q => q.h === id) || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; add(s.bag, s.yard[i].k, 1); s.yard.splice(i, 1); return true; }),
   path: ch => act(s => { for (const k in ch) ch[k] ? s.paths[k] = ch[k] : delete s.paths[k]; return true; }),
-  stairs: () => act(s => { if (s.up || !pay(s, STAIRS)) return false; s.up = 1; did(s, 'stairs'); log(s, 'fixed the stairs'); return true; }),
+  stairs: () => act(s => { if (s.up || !pay(s, STAIRS)) return false; s.up = 1; did(s, 'stairs'); log(s, 'built the bedroom'); return true; }),
+  /** add a room to the house. It starts empty. x: where its door goes, on the new stretch of wall */
+  room: (id, x) => act(s => { const p = PLANS.find(q => q.id === id); if (!s.house) s.house = {}; if (!p || s.house[id] || !(p.from === 'home' || (p.from === 'bed' ? s.up : s.house[p.from])) || !pay(s, p.c)) return false; s.house[id] = x; s.wall[id] = BARE_W; s.floor[id] = BARE_F; s.own['w' + BARE_W] = 1; s.own['f' + BARE_F] = 1; if (id === 'green') add(s.bag, 'planter', 2); did(s, 'room'); log(s, 'built the ' + p.n.toLowerCase()); return true; }),
+  bigger: id => act(s => { if (!s.size) s.size = {}; const n = s.size[id] || 0; if (n >= BIGGER.length || !(id === 'home' || (id === 'bed' ? s.up : s.house?.[id])) || !pay(s, BIGGER[n])) return false; s.size[id] = n + 1; did(s, 'bigger'); log(s, 'made the house bigger'); return true; }),
+  turn: (id, r, out) => act(s => { const f = (out ? s.yard : s.furn).find(q => q.id === id); if (!f) return false; if (r) f.r = r; else delete f.r; return true; }),
   letter: (id, k, n, coins) => act(s => { if (s.mail[id] || (s.crops[k] || 0) < n) return false; for (const q in s.mail) if (q.split('-')[0] !== id.split('-')[0]) delete s.mail[q]; s.mail[id] = 1; add(s.crops, k, -n); s.coins += coins; did(s, 'mail'); return true; }),
   gift: (who, k, night) => act(s => { const f = s.fr[who] || (s.fr[who] = { h: 0, d: 0 }); if (f.d === night || !(s.crops[k] > 0)) return false; add(s.crops, k, -1); f.d = night; f.h += 1; did(s, 'gift'); let g = null; if (f.h % 5 === 0) { add(s.bag, 'moonl', 1); g = 'moonl'; } else if (f.h % 3 === 0) { add(s.seeds, 'star', 1); g = 'star'; } else { const q = ['bell', 'lily'][f.h % 2]; add(s.seeds, q, 1); g = q; } return { h: f.h, g }; }),
   fish: (k, cm = 0, bonus = 0) => act(s => { got(s, k); if (cm > (s.rec[k]?.cm || 0)) s.rec[k] = { cm, by: (me.look && me.look.name) || '' }; s.coins += bonus; did(s, 'fish'); log(s, 'caught', k); return true; }),
   cook: k => act(s => { const of = MEALS[k].of; if (Object.keys(of).some(q => (s.crops[q] || 0) < of[q])) return false; for (const q in of) add(s.crops, q, -of[q]); got(s, k); did(s, 'cook'); log(s, 'cooked', k); return true; }),
   buyLook: (k, price) => act(s => { if (s.own[k] || s.coins < price) return false; s.coins -= price; s.own[k] = 1; did(s, 'furn'); return true; }),
   look: (what, room, i) => act(s => { s[what][room] = i; return true; }),
-  rain: () => act(s => { let n = 0; for (const k in s.plots) if (!s.plots[k].w.rain) { s.plots[k].w.rain = 1; n++; } return n ? true : false; }),
+  rain: () => act(s => { let n = 0; for (const k in s.plots) if (!s.plots[k].in && !s.plots[k].w.rain) { s.plots[k].w.rain = 1; n++; } return n ? true : false; }),
   prize: (k, coins) => act(s => { if (s.book['done:' + k]) return false; s.book['done:' + k] = 1; s.coins += coins; return true; }),
   note: x => act(s => { const l = s.notes || (s.notes = []); l.push({ id: me.id.slice(1, 5) + Date.now().toString(36), w: me.id, n: (me.look && me.look.name) || 'Someone', x: String(x).slice(0, 240), t: Date.now() }); while (l.length > 30) l.shift(); return true; }),
   read: () => act(s => { let n = 0; for (const q of s.notes || []) if (q.w !== me.id && !q.r) { q.r = 1; n++; } return n ? true : false; }),
