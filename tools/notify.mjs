@@ -3,7 +3,7 @@
 import crypto from 'node:crypto'; import fs from 'node:fs';
 // the game's own files expect a browser, so give them just enough of one to read their numbers
 const gfx = () => new Proxy(function () { }, { get: (_, k) => k === 'getImageData' || k === 'createImageData' ? (a, b, w, h) => ({ data: new Uint8ClampedArray((w ?? a) * (h ?? b) * 4) }) : k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() { } }) : () => { }, set: () => true });
-globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}, getContext: gfx, toDataURL: () => '' }) }; globalThis.Path2D ??= class { constructor() { return new Proxy(this, { get: () => () => { } }); } };
+globalThis.document ??= { createElement: () => ({ width: 1, height: 1, style: {}, getContext: gfx, toDataURL: () => '' }) }; globalThis.DOMMatrix ??= class { }; globalThis.Path2D ??= class { constructor() { return new Proxy(this, { get: () => () => { } }); } };
 const { CROPS, growMs } = await import('../js/data.js'), { themeOn, townOn } = await import('../js/drifts.js'), { FIREBASE } = await import('../js/config.js'), { pushKey, boxKey, b64, un64 } = await import('../js/pushkey.js');
 const env = process.env, DB = env.DB_URL || FIREBASE.databaseURL, NS = env.DB_NS ? '&ns=' + env.DB_NS : '', AUTH = env.AUTH_URL || 'https://identitytoolkit.googleapis.com', TOKEN = env.TOKEN_URL || 'https://securetoken.googleapis.com', FILE = env.STATE_FILE || '.state/box', MIN = 60e3, HOUR = 3600e3;
 const codes = (env.ISLAND_CODE || '').toUpperCase().split(/[\s,]+/).map(c => c.replace(/[^A-Z0-9]/g, '')).filter(Boolean);
