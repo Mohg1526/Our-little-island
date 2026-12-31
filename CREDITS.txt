@@ -44,69 +44,45 @@ Changes: shortened, faded out, levelled and re-encoded.
 - "Airport Lounge"
 - "Pleasant Porridge"
 - "Jazz Brunch"
-
-More music, all CC0 1.0 (public domain) from OpenGameArt.org, trimmed, levelled and re-encoded:
-- "Apple Cider" by Zane Little Music
-- "Autumn Night" by The Oracle
-- "Barque sur le lac" by Loyalty Freak Music
-- "Bossa Town" by KarateStudios
-- "Cheerful Christmas Time" by Tarush Singhal
-- "Childhood Friends" by Juhani Junkala
-- "Children’s Game: Activity" by heartade
-- "Cozy Puzzle In-Game 1" by MintoDog
-- "Cozy Puzzle In-Game 2" by MintoDog
-- "Cozy Puzzle In-Game 3" by MintoDog
-- "Cozy Puzzle Stage Select" by MintoDog
-- "Cozy Puzzle Title" by MintoDog
-- "Cute Tune" by Aureolus_Omicron
-- "Exploration Theme" by CleytonKauffman
-- "Feel good island" by kurt
-- "Fields of Cabbage" by ARoachIFoundOnMyPillow
-- "First Snow" by Tsorthan Grove
-- "Forest" by Tarush Singhal
-- "Growing Village" by earlbeat
-- "Halloween Hullabaloo" by StarlightFrost
-- "Happy Polka" by Aureolus_Omicron
-- "Homely Arcade" by Spring Spring
-- "Hot Springs Town" by Kistol
-- "Hush Hamlet" by Zane Little Music
-- "Ice Village" by KarateStudios
-- "Innocence" by Juhani Junkala
-- "Island Surfing" by Tarush Singhal
-- "Kalimba" by extenz
-- "Kyra the Cloud Maid" by Tsorthan Grove
-- "Loop Town" by Fupi
-- "Medieval Autumn" by Eldritch Grim
-- "Medieval: Harvest Season" by RandomMind
-- "November Snow" by cynicmusic
-- "Pacific Ocean" by josepharaoh99
-- "Peaceful Town" by ARoachIFoundOnMyPillow
-- "Plains of Luminescence" by vitalezzz
-- "Quaint Town" by neonarkade
-- "Quiet Village 1" by Holizna
-- "Quiet Village 2" by Holizna
-- "Quiet Village 3" by Holizna
-- "Quiet Village 4" by Holizna
-- "RPG Overworld" by KarateStudios
-- "RPG Town" by KarateStudios
-- "Sad Tune" by Aureolus_Omicron
-- "Sand Castles" by Juhani Junkala
-- "Seaside Village" by KarateStudios
-- "Snowfall" by Kistol
-- "Spooky Waltz" by Aureolus_Omicron
-- "Spring’s Pastorales 5" by Spring Spring
-- "Tavern" by yd
-- "Town Theme RPG" by cynicmusic
-- "Underwater Theme II" by CleytonKauffman
-- "Underwater Theme" by CleytonKauffman
-- "Up in the Sky" by You’re Perfect Studio
-- "Village of Snow" by zesona
-- "Village, 2018" by Loyalty Freak Music
-- "Vintage Hawaii" by Tarush Singhal
-- "Winter Wind" by wipics
-- "Wintery loop" by Emma_MA
-- "Wooden Inn" by Indieteur
-- "Île Flotante" by Le Mandrill
+- "Look Busy"
+- "Teddy Bear Waltz"
+- "Onion Capers"
+- "Cheery Monday"
+- "Fuzzball Parade"
+- "Mister Exposition"
+- "Long Stroll"
+- "Divertimento K131"
+- "Autumn Day"
+- "The Forest and the Trees"
+- "Galway"
+- "Village Consort"
+- "Crinoline Dreams"
+- "Beachfront Celebration"
+- "Paradise Found"
+- "Ave Marimba"
+- "Maccary Bay"
+- "Music Box Theme"
+- "Winter Chimes"
+- "Canon in D for Two Harps"
+- "Clear Waters"
+- "Midsummer Sky"
+- "Frozen Star"
+- "Light Thought var 1"
+- "Two Together"
+- "Night Cave"
+- "Enchanted Valley"
+- "Willow and the Light"
+- "Ripples"
+- "The Path of the Goblin King"
+- "Investigations"
+- "Dreamy Flashback"
+- "Sheep May Safely Graze - BWV 208"
+- "Farm"
+- "Northern Glade"
+- "Nothing Broken"
+- "Jaunty Gumption"
+- "Move Forward"
+- "Ishikari Lore"
 
 Sound effects: CC0 1.0, by Kenney (kenney.nl) and by OpenGameArt.org and Freesound authors, through the game-sound-effects package. Trimmed, levelled and looped.
 Font: Baloo 2 by Ek Type, SIL Open Font License, from Google Fonts.
