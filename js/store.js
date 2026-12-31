@@ -1,13 +1,17 @@
 // The shared island. Every change goes through act(), so the two-phone version can run the very same changes safely.
 import { MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER } from './data.js';
 import { YARD } from './yard.js';
+import { FURN } from './home.js';
+import './decor.js';
+import './sets.js';
+import './more.js';
 import { hash } from './draw.js';
 const BARE_W = 14, BARE_F = 10, KEY = 'our-little-island', ME = 'our-little-island-me';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 /* two things once shared a name with something else */
 const whole = w => { const s = { ...fresh(), ...upgrade(w) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } return s; };
 const saved = read(KEY); export let S = saved ? whole(saved) : fresh();
-S.yard = S.yard.filter(f => YARD[f.k]); // ignore anything this version doesn't know
+const known = s => { s.yard = s.yard.filter(f => YARD[f.k]); s.furn = s.furn.filter(f => FURN[f.k]); }; known(S); // ignore anything this version doesn't know
 export let me = read(ME) || { id: 'p' + Math.random().toString(36).slice(2, 10), look: null };
 export const saveMe = () => write(ME, me);
 const subs = []; export const onChange = f => subs.push(f);
@@ -17,7 +21,7 @@ const newId = c => c + Math.random().toString(36).slice(2, 9);
 export const act = f => { if (wait) { late && late(); return false; } const n = structuredClone(S), r = f(n); if (r === false || r === undefined) return r; if (remote && guard && !guard()) return false; S = n; if (remote) remote(f); else write(KEY, S); subs.forEach(q => q()); return r; };
 /** a newer version of the shared island arrived */
 export const open = w => whole(JSON.parse(w)); let guard = null; export const guarded = f => { guard = f; };
-export const apply = (w, code) => { S = w; S.yard = S.yard.filter(f => YARD[f.k]); write(SHARED, { code, S }); subs.forEach(q => q()); };
+export const apply = (w, code) => { S = w; known(S); write(SHARED, { code, S }); subs.forEach(q => q()); };
 export const share = f => { remote = f; wait = false; if (!f) { const w = read(KEY); S = w ? whole(w) : fresh(); subs.forEach(q => q()); } };
 /** show the last shared island we saw while the phone connects. Nothing can change until it has. */
 export const peek = (code, f) => { const c = read(SHARED); wait = true; late = f; if (c && c.code === code) { S = whole(c.S); subs.forEach(q => q()); } };
