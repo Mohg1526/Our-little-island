@@ -40,7 +40,7 @@ export const bedsOwned = s => s.yard.filter(f => YARD[f.k]?.bed && f.k !== 'soil
 export const can = (s, c) => Object.keys(c).every(k => (s[k] || 0) >= c[k]);
 const pay = (s, c) => { if (!can(s, c)) return false; for (const k in c) s[k] -= c[k]; return true; };
 export const Do = {
-  plant: (id, k) => act(s => { if (s.plots[id] || !(s.seeds[k] > 0)) return false; add(s.seeds, k, -1); s.plots[id] = { k, t: Date.now(), w: {}, ...((q => q ? { in: 1, ...(q.m === 'green' ? { g: 1 } : {}) } : {})(s.furn.find(q => q.id === id.slice(0, -1)))) }; did(s, 'plant'); log(s, 'planted', k); return true; }),
+  plant: (id, k) => act(s => { if (s.plots[id] || !(s.seeds[k] > 0)) return false; if ((CROPS[k].isle || '') !== ((s.fields || []).find(f => f.id === id.slice(0, -1))?.m || '')) return false; add(s.seeds, k, -1); s.plots[id] = { k, t: Date.now(), w: {}, ...((q => q ? { in: 1, ...(q.m === 'green' ? { g: 1 } : {}) } : {})(s.furn.find(q => q.id === id.slice(0, -1)))) }; did(s, 'plant'); log(s, 'planted', k); return true; }),
   water: id => act(s => { const p = s.plots[id]; if (!p || p.w[me.id] || leftMs(p, Date.now()) <= 0) return false; p.w[me.id] = 1; did(s, 'water'); log(s, 'watered', p.k); return true; }),
   pick: (id, full) => act(s => { const p = s.plots[id]; if (!p || stageOf(p, Date.now()) < 3) return false; const n = 1 + (Object.keys(p.w).filter(k => k !== 'rain').length > 1 ? 1 : 0) + (full && CROPS[p.k].moon ? 1 : 0) + (hash(p.t % 1e6 | 0, 17) < (lv(s, me.id, 'farm') - 1) * .05 ? 1 : 0), seed = p.k === 'star' ? 0 : hash(p.t % 1e6 | 0, 5) < .45 ? 1 : 0; got(s, p.k, n); if (seed) add(s.seeds, p.k, 1); delete s.plots[id]; did(s, 'harvest'); log(s, 'picked', p.k); return { k: p.k, n, seed }; }),
   find: (day, id, k) => act(s => { if (s.found.day !== day) s.found = { day, ids: {} }; if (s.found.ids[id]) return false; s.found.ids[id] = 1; if (k !== 'wood' && k !== 'stone') got(s, k, 1); else s[k] = (s[k] || 0) + (k === 'wood' ? 2 : 1); did(s, 'find'); return true; }),
@@ -65,9 +65,11 @@ export const Do = {
   ystore: id => act(s => { const i = s.yard.findIndex(q => q.id === id); if (i < 0 || YARD[s.yard[i].k].keep || s.pets.some(q => q.h === id) || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; if (s.yard[i].k !== 'soil') add(s.bag, s.yard[i].k, 1); s.yard.splice(i, 1); return true; }),
   /** a new spot of soil, dug with the hoe. Up to 60 of them */
   till: (x, y, id = newId('g')) => act(s => { const L = s.yard.filter(f => f.k === 'soil'); if (L.length >= 60 || L.some(f => f.x === x && f.y === y)) return false; s.yard.push({ id, k: 'soil', x, y }); did(s, 'till'); return id; }),
+  /** soil on another island. Only that island's own seeds grow there. Up to 24 spots each */
+  tillFar: (m, x, y, id = newId('q')) => act(s => { const L = (s.fields || (s.fields = [])).filter(f => f.m === m); if (L.length >= 24 || L.some(f => f.x === x && f.y === y)) return false; s.fields.push({ id, k: 'soil', m, x, y }); did(s, 'till'); return id; }),
   /** the shovel takes a plant out, or fills the spot in when nothing grows there */
   unplant: id => act(s => { if (!s.plots[id]) return false; delete s.plots[id]; return true; }),
-  fillIn: id => act(s => { const i = s.yard.findIndex(f => f.id === id && f.k === 'soil'); if (i < 0) return false; delete s.plots[id + '0']; s.yard.splice(i, 1); return true; }),
+  fillIn: id => act(s => { const j = (s.fields || []).findIndex(f => f.id === id); if (j >= 0) { delete s.plots[id + '0']; s.fields.splice(j, 1); return true; } const i = s.yard.findIndex(f => f.id === id && f.k === 'soil'); if (i < 0) return false; delete s.plots[id + '0']; s.yard.splice(i, 1); return true; }),
   path: ch => act(s => { for (const k in ch) ch[k] ? s.paths[k] = ch[k] : delete s.paths[k]; return true; }),
   stairs: () => act(s => { if (s.up || !pay(s, STAIRS)) return false; s.up = 1; did(s, 'stairs'); log(s, 'built the bedroom'); return true; }),
   /** add a room to the house. It starts empty. x: where its door goes, on the new stretch of wall */
