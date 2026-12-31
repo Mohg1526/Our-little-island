@@ -7,7 +7,7 @@ import { frame } from './people.js';
 import { envelope } from './food.js';
 const $ = i => document.getElementById(i);
 let mini, dark, nc;
-const prep = () => { if (mini) return; const big = mk(World.W * Z, 860 * Z), g = big.getContext('2d'); g.drawImage(World.ground(), 0, 0); put(g, H.house(), ...World.HOME); put(g, H.canopyDay(), 400, 240); mini = mk(480, 516); const q = mini.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(big, 0, 0, 480, 516);
+const prep = () => { if (mini) return; const big = mk(800 * Z, 860 * Z), g = big.getContext('2d'); g.drawImage(World.ground(), World.X0 * Z, 0); put(g, H.house(), ...World.HOME); put(g, H.canopyDay(), 400, 240); mini = mk(480, 516); const q = mini.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(big, 0, 0, 480, 516);
   dark = mk(480, 516); const d = dark.getContext('2d'); d.drawImage(mini, 0, 0); d.globalCompositeOperation = 'source-atop'; d.fillStyle = '#22306ccc'; d.fillRect(0, 0, 480, 516);
   nc = World.cloud.map(s => { const c = mk(s.c.width, s.c.height), k = c.getContext('2d'); k.drawImage(s.c, 0, 0); k.globalCompositeOperation = 'source-atop'; k.fillStyle = '#3a4c8cd8'; k.fillRect(0, 0, c.width, c.height); return c; }); };
 const sky = (C, W, H2, a) => { for (let y = 0; y < H2; y += 3) { const v = y / H2 * (a.length - 1), i = Math.floor(v); C.fillStyle = mix(a[i], a[Math.min(a.length - 1, i + 1)], v - i); C.fillRect(0, y, W, 3); } };

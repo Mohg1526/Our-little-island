@@ -139,3 +139,4 @@ button.slot{padding:0}.slot.meal{background:#ffe6b4;box-shadow:inset 0 0 0 2.5px
 .row.pop{animation:popin .35s cubic-bezier(.2,1.5,.4,1) both}@keyframes popin{from{opacity:0;transform:scale(.7)}}
 .stay{position:sticky;top:-6px;z-index:2;background:#fff6e2;padding:1px 0 4px;box-shadow:0 0 0 6px #fff6e2}.stay h3{margin-top:4px}
 .spot{height:190px}.spot img{max-height:176px;max-width:92%;image-rendering:pixelated;animation:popin .4s cubic-bezier(.2,1.4,.4,1) both}.found{text-align:center;font-weight:800;font-size:19px;color:#d05c50;margin:4px 0 8px;animation:popin .4s .15s cubic-bezier(.2,1.5,.4,1) both}
+.frow>span:first-child{width:104px;height:104px;display:grid;place-items:center}.frow img{max-width:104px;max-height:104px;object-fit:contain}.frameup{height:270px}.frameup img{max-width:94%}

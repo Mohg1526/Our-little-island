@@ -2,8 +2,11 @@
 import { Z, art, cel, fill, line, ell, rr, P, ramp, mix, hash, noise, mk, rgb, put, disc } from './draw.js';
 import { solidAt } from './yard.js';
 import { turf, water, clumps, small, blend, at } from './turf.js';
-export const W = 800, H = 860, HOME = [400, 340];
-const CX = 400, CY = 420, RX = 365, RY = 255;
+export const HOME = [400, 340];
+/* the island can grow three times. Each time: middle, half its width and height, then left edge, width and height of everything */
+const SIZES = [[420, 365, 255, 0, 800, 860], [446, 440, 305, -72, 944, 944], [474, 520, 356, -152, 1104, 1032], [502, 600, 408, -232, 1264, 1120]], CX = 400;
+let [CY, RX, RY] = SIZES[0]; export let X0 = 0, W = 800, H = 860, size = 0;
+export function setSize(l) { l = Math.max(0, Math.min(3, l)); if (l === size) return false; size = l; [CY, RX, RY, X0, W, H] = SIZES[l]; G = null; blades.length = blooms.length = 0; return true; }
 export const land = (x, y) => ((x - CX) / RX) ** 2 + ((y - CY) / RY) ** 2 + (noise(x * .011 + 3, y * .011) - .5) * .2 < 1;
 export const pond = (x, y) => ((x - 575) / 66) ** 2 + ((y - 305) / 35) ** 2 + (noise(x * .05, y * .07) - .5) * .3;
 
@@ -35,11 +38,11 @@ export const GRASS = ['#6aa858', '#82ba60', '#9aca6a', '#b6da7c'];
 export const blades = [], blooms = [];
 let G;
 export function ground() {
-  if (G) return G; const w = W * Z, h = H * Z, c = mk(w, h), g = c.getContext('2d'), I = g.createImageData(w, h), d = I.data, bot = new Float32Array(w), m = mask(w, h, land);
+  if (G) return G; const w = W * Z, h = H * Z, c = mk(w, h), g = c.getContext('2d'), I = g.createImageData(w, h), d = I.data, bot = new Float32Array(w), m = mask(w, h, (x, y) => land(X0 + x, y));
   for (let px = 0; px < w; px++) { let b = -1; for (let py = h - 1; py > 400; py--) if (m[py * w + px]) { b = py / Z; break; } bot[px] = b; }
   const ROCK = blend(['#4c3a60', '#5a4468', '#75566f', '#936c76', '#b58a80', '#d8ae90', '#f0cfa8'], 14), lawn = turf(GRASS), WAT = water(['#4590b8', '#5cb0cc', '#7fcbd8', '#b4e8e4']);
-  for (let py = 240, o = py * w * 4; py < h; py++) for (let px = 0; px < w; px++, o += 4) {
-    const x = px / Z, y = py / Z, i = o >> 2; let q = null;
+  for (let py = 100, o = py * w * 4; py < h; py++) for (let px = 0; px < w; px++, o += 4) {
+    const x = X0 + px / Z, y = py / Z, i = o >> 2; let q = null;
     if (m[i]) { const p = Math.abs(x - 575) < 110 && Math.abs(y - 305) < 80 ? pond(x, y) : 9, e = rim(m, w, i);
       if (p < 1.05) { q = p > .95 ? rgb2('#d8c4a4') : WAT(x, y, Math.max(0, Math.min(1, p)), pond(x, y - 6) > .95 ? -.3 : p > .86 ? .16 : 0); }
       else { const home = Math.abs(x - 400) < 128 && y > 318 && y < 372 ? Math.max(0, 1 - Math.hypot((x - 400) / 120, (y - 338) / 24)) * .3 : 0; q = lawn(px, py, x, y, (e === 1 ? .34 : e === 2 ? .13 : e === 3 ? .1 : 0) - home - (p < 1.6 ? (1.6 - p) * .22 : 0)); } }
@@ -47,12 +50,13 @@ export function ground() {
     if (!q) continue; d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 255; }
   g.putImageData(I, 0, 0);
   const T = clumps('#4e8a4c', '#6aa856', '#c0e084'), S = small(), ok = (x, y) => land(x, y + 9) && land(x, y - 8) && land(x + 11, y) && land(x - 11, y) && pond(x, y) > 1.42 && !(Math.abs(x - 400) < 118 && y < 352), all = [];
-  for (let i = 0; i < 520; i++) { const x = hash(i, 1) * W, y = 170 + hash(i, 2) * 510; if (ok(x, y) && noise(x * .024 + 31, y * .032) > .42) blades.push([x, y, T[i % 3]]); }
-  for (let i = 0; i < 46; i++) { const X = hash(i, 5) * W, Y = 170 + hash(i, 6) * 510, k = i % 4; for (let j = 0; j < 3 + hash(i, 7) * 5; j++) { const x = X + (hash(i, j + 20) - .5) * 56, y = Y + (hash(i, j + 40) - .5) * 34; if (ok(x, y) && k < 2 && j % 2 === 0) blooms.push([x, y, 6]); if (ok(x, y)) all.push([y, k < 2 ? S.daisy[(i + (j > 3)) % 4] : k === 2 ? S.clover : j % 2 ? S.leaf : S.clover, x]); } }
-  for (let i = 0; i < 40; i++) { const x = hash(i, 8) * W, y = 170 + hash(i, 9) * 510; if (ok(x, y)) all.push([y, S.pebble[i % 3], x]); }
-  all.sort((a, b) => a[0] - b[0]).forEach(([y, s, x]) => put(g, s, x, y));
-  for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; let r = 20; while (r < 100 && pond(575 + Math.cos(a) * r, 305 + Math.sin(a) * r * .55) < 1) r++; const x = 575 + Math.cos(a) * r, y = 305 + Math.sin(a) * r * .55; if (Math.abs(x - 575) < 18 && y > 305) continue; put(g, shore[i % 3], x, y + 3); if (i % 4 === 0) put(g, T[i % 3], x + 6, y + 6); }
+  const more = Math.round((W * H) / 688000 * 10) / 10, SY = v => size ? 80 + v * (H - 270) : 170 + v * 510;
+  for (let i = 0; i < 520 * more; i++) { const x = X0 + hash(i, 1) * W, y = SY(hash(i, 2)); if (ok(x, y) && noise(x * .024 + 31, y * .032) > .42) blades.push([x, y, T[i % 3]]); }
+  for (let i = 0; i < 46 * more; i++) { const X = X0 + hash(i, 5) * W, Y = SY(hash(i, 6)), k = i % 4; for (let j = 0; j < 3 + hash(i, 7) * 5; j++) { const x = X + (hash(i, j + 20) - .5) * 56, y = Y + (hash(i, j + 40) - .5) * 34; if (ok(x, y) && k < 2 && j % 2 === 0) blooms.push([x, y, 6]); if (ok(x, y)) all.push([y, k < 2 ? S.daisy[(i + (j > 3)) % 4] : k === 2 ? S.clover : j % 2 ? S.leaf : S.clover, x]); } }
+  for (let i = 0; i < 40 * more; i++) { const x = X0 + hash(i, 8) * W, y = SY(hash(i, 9)); if (ok(x, y)) all.push([y, S.pebble[i % 3], x]); }
+  all.sort((a, b) => a[0] - b[0]).forEach(([y, s, x]) => put(g, s, x - X0, y));
+  for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; let r = 20; while (r < 100 && pond(575 + Math.cos(a) * r, 305 + Math.sin(a) * r * .55) < 1) r++; const x = 575 + Math.cos(a) * r, y = 305 + Math.sin(a) * r * .55; if (Math.abs(x - 575) < 18 && y > 305) continue; put(g, shore[i % 3], x - X0, y + 3); if (i % 4 === 0) put(g, T[i % 3], x + 6 - X0, y + 6); }
   return G = c;
 }
 /** things to find on the ground today */
-export const finds = day => { const o = []; for (let i = 0; o.length < 9 && i < 200; i++) { const x = 60 + hash(i, day) * 680, y = 200 + hash(i, day + 1) * 440; if (blocked(x, y, []) || blocked(x, y + 14, []) || (Math.abs(x - 400) < 130 && y < 356) || Math.hypot(SHOP[0] - x, SHOP[1] - y) < 60 || o.some(p => Math.hypot(p.x - x, p.y - y) < 60)) continue; o.push({ id: day + '-' + i, x, y, k: ['wood', 'wood', 'stone', 'wood', 'stone', 'shell', 'wood', 'stone', 'wood'][o.length] }); } return o; };
+export const finds = day => { const o = []; for (let i = 0; o.length < 9 + size && i < 300; i++) { const x = X0 + 60 + hash(i, day) * (W - 120), y = 200 + hash(i, day + 1) * (H - 420); if (blocked(x, y, []) || blocked(x, y + 14, []) || (Math.abs(x - 400) < 130 && y < 356) || Math.hypot(SHOP[0] - x, SHOP[1] - y) < 60 || o.some(p => Math.hypot(p.x - x, p.y - y) < 60)) continue; o.push({ id: day + '-' + i, x, y, k: ['wood', 'wood', 'stone', 'wood', 'stone', 'shell', 'wood', 'stone', 'wood', 'shell', 'wood', 'stone'][o.length] }); } return o; };
