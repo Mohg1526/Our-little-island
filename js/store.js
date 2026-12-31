@@ -25,7 +25,9 @@ const log = (s, a, k) => { const n = (me.look && me.look.name) || 'Someone', l =
 const add = (o, k, n) => { o[k] = (o[k] || 0) + n; if (o[k] <= 0) delete o[k]; };
 const got = (s, k, n = 1) => { add(s.crops, k, n); s.book[k] = (s.book[k] || 0) + n; };
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
-const did = (s, k, n = 1) => { s.did[k] = (s.did[k] || 0) + n; const d = today(); if (s.today.day !== d) s.today = { day: d, n: {}, got: {} }; const m = s.today.n[me.id] || (s.today.n[me.id] = {}); m[k] = (m[k] || 0) + n; };
+/** the first time something ever happens is kept as a memory */
+const mem = (s, k) => { if (!s.mem) s.mem = {}; if (s.mem[k]) return false; s.mem[k] = [Date.now(), (me.look && me.look.name) || '']; return true; };
+const did = (s, k, n = 1) => { if (!s.did[k]) mem(s, k); s.did[k] = (s.did[k] || 0) + n; const d = today(); if (s.today.day !== d) s.today = { day: d, n: {}, got: {} }; const m = s.today.n[me.id] || (s.today.n[me.id] = {}); m[k] = (m[k] || 0) + n; };
 export const bedsOwned = s => s.yard.filter(f => YARD[f.k]?.bed).length + (s.bag.bed4 || 0) + (s.bag.bed3 || 0);
 export const can = (s, c) => Object.keys(c).every(k => (s[k] || 0) >= c[k]);
 const pay = (s, c) => { if (!can(s, c)) return false; for (const k in c) s[k] -= c[k]; return true; };
@@ -75,6 +77,13 @@ export const Do = {
   deal: (day, key, d) => act(s => { if (s.town.day !== day) s.town = { day, done: {} }; if (key && s.town.done[key]) return false; if (s.coins + (d.c || 0) < 0) return false; for (const k in d.crop || {}) if ((s.crops[k] || 0) + d.crop[k] < 0) return false; if (key) s.town.done[key] = 1; s.coins += d.c || 0; for (const k in d.crop || {}) d.crop[k] > 0 ? got(s, k, d.crop[k]) : add(s.crops, k, d.crop[k]); for (const k in d.seed || {}) add(s.seeds, k, d.seed[k]); for (const k in d.bag || {}) add(s.bag, k, d.bag[k]); if (d.own) s.own[d.own] = 1; s.wood += d.wood || 0; s.stone += d.stone || 0; if (d.did) did(s, ...d.did); if (d.love) { const q = s.pets.find(w => w.id === d.love[0]); if (q) q.love += d.love[1]; } return true; }),
   bug: k => act(s => { got(s, k); did(s, 'bug'); log(s, 'caught', k); return true; }),
   dayDone: (coins, seed) => act(s => { if (s.today.day !== today() || s.today.got[me.id]) return false; s.today.got[me.id] = 1; s.coins += coins; add(s.seeds, seed, 1); did(s, 'days'); return true; }),
+  first: k => S.mem?.[k] ? false : act(s => mem(s, k)),
+  addDay: (d, n, k, l, id = newId('d')) => act(s => { if (!s.days) s.days = []; if (s.days.length >= 20) return false; s.days.push({ id, d, n: n.slice(0, 40), k, l: l ? { [me.id]: l.slice(0, 600) } : {} }); return id; }),
+  dayNote: (id, l) => act(s => { const q = (s.days || []).find(w => w.id === id); if (!q) return false; if (l) q.l = { ...q.l, [me.id]: l.slice(0, 600) }; else if (q.l) delete q.l[me.id]; return true; }),
+  delDay: id => act(s => { const i = (s.days || []).findIndex(w => w.id === id); if (i < 0) return false; s.days.splice(i, 1); return true; }),
+  /** one present each on a special day */
+  party: (key, coins) => act(s => { const o = s.party && s.party.key === key ? s.party : (s.party = { key, who: {} }); if (o.who[me.id]) return false; o.who[me.id] = 1; s.coins += coins; return true; }),
+  frame: (id, pid) => act(s => { const f = s.furn.find(q => q.id === id); if (!f) return false; if (pid) f.p = pid; else delete f.p; return true; }),
   back: coins => act(s => { s.coins += coins; return true; }),
   goal: () => act(s => { const g = GOALS[s.goal]; if (!g || (s.did[g[0]] || 0) < g[1]) return false; s.goal++; s.coins += g[3]; return g; })
 };

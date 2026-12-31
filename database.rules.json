@@ -13,6 +13,12 @@
             ".validate": "newData.hasChildren(['m', 'x', 'y'])"
           }
         },
+        "photos": {
+          "$id": {
+            ".write": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{10}$/) && $id.matches(/^p[a-z0-9]{6,20}$/)",
+            ".validate": "newData.isString() && newData.val().length < 60000"
+          }
+        },
         "push": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && $code.matches(/^[A-HJ-NP-Z2-9]{10}$/)",

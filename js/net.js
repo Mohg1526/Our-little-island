@@ -20,13 +20,15 @@ const soon = (p, ms = 15000) => Promise.race([p, new Promise((_, no) => setTimeo
 const at = p => F.ref(db, `islands/${code}/${p}`);
 /** the same change that just ran on this phone, run again on the shared island. If both of you act at once, the second one is worked out from the first. */
 const send = f => F.runTransaction(at('world'), cur => { if (cur === null) return null; const s = store.open(cur), r = f(s); return r === false || r === undefined ? undefined : JSON.stringify(s); }).catch(() => { hear.trouble && hear.trouble(); });
+/** photos live next to the world, one by one */
+export const photo = (id, text) => { if (!code || !db) return Promise.reject(new Error('off')); const r = at('photos/' + id); return text ? F.set(r, text) : F.remove(r); };
 const arrive = () => { last = ''; F.onDisconnect(at('live/' + uid)).remove(); };
 function open(c) {
   if (code) close(); code = c; for (const k in others) delete others[k]; let first = true;
   return soon(new Promise((yes, no) => {
     stops.push(F.onValue(at('world'), s => { const v = s.val(); if (v === null) return no(new Error('none')); store.apply(store.open(v), c); if (first) { first = false; store.share(send); arrive(); hear.joined && hear.joined(); yes(); } }, no));
     stops.push(F.onValue(at('live'), s => { const v = s.val() || {}; for (const k in others) if (!v[k]) { const o = others[k]; delete others[k]; hear.left && hear.left(o, k); } for (const k in v) { if (k === uid) continue; const q = v[k]; let l = null; try { l = JSON.parse(q.l); } catch { } if (!l) continue; const o = others[k], fresh = !o, was = o && o.e; if (o && o.m === q.m) Object.assign(o, { ...q, l, tx: q.x, ty: q.y, x: o.x, y: o.y }); else others[k] = { ...o, ...q, l, tx: q.x, ty: q.y, f: 0 }; if (q.e && !fresh && was !== q.e) hear.emote && hear.emote(others[k], q.e.split(':')[0]); if (fresh) hear.came && hear.came(others[k], k); } hear.change && hear.change(); }));
-  })).catch(e => { close(); throw e; });
+  })).then(() => { stops.push(F.onValue(at('photos'), s => hear.photos && hear.photos(s.val() || {}), () => { })); }).catch(e => { close(); throw e; });
 }
 function close() { stops.forEach(f => f()); stops = []; if (code && db) { F.onDisconnect(at('live/' + uid)).cancel(); F.remove(at('live/' + uid)).catch(() => { }); } code = null; for (const k in others) delete others[k]; }
 export async function start(world) { await soon(boot()); const c = make(); await soon(F.set(F.ref(db, `islands/${c}/world`), JSON.stringify(world))); await open(c); return c; }
