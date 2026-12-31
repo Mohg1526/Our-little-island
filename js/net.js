@@ -19,7 +19,7 @@ const boot = () => booting ||= (async () => {
 const soon = (p, ms = 15000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 const at = p => F.ref(db, `islands/${code}/${p}`);
 /** the same change that just ran on this phone, run again on the shared island. If both of you act at once, the second one is worked out from the first. */
-const send = f => F.runTransaction(at('world'), cur => { if (cur === null) return null; const s = store.open(cur), r = f(s); return r === false || r === undefined ? undefined : JSON.stringify(s); }).catch(() => { hear.trouble && hear.trouble(); });
+const send = f => F.runTransaction(at('world'), cur => { if (cur === null) return null; const s = store.open(cur), r = f(s); return r === false || r === undefined ? undefined : store.pack(s); }).catch(() => { hear.trouble && hear.trouble(); });
 /** photos live next to the world, one by one */
 export const photo = (id, text) => { if (!code || !db) return Promise.reject(new Error('off')); const r = at('photos/' + id); return text ? F.set(r, text) : F.remove(r); };
 const arrive = () => { last = ''; F.onDisconnect(at('live/' + uid)).remove(); };
@@ -31,7 +31,7 @@ function open(c) {
   })).then(() => { stops.push(F.onValue(at('photos'), s => hear.photos && hear.photos(s.val() || {}), () => { })); }).catch(e => { close(); throw e; });
 }
 function close() { stops.forEach(f => f()); stops = []; if (code && db) { F.onDisconnect(at('live/' + uid)).cancel(); F.remove(at('live/' + uid)).catch(() => { }); } code = null; for (const k in others) delete others[k]; }
-export async function start(world) { await soon(boot()); const c = make(); await soon(F.set(F.ref(db, `islands/${c}/world`), JSON.stringify(world))); await open(c); return c; }
+export async function start(world) { await soon(boot()); const c = make(); await soon(F.set(F.ref(db, `islands/${c}/world`), store.pack(world))); await open(c); return c; }
 export async function join(c) { await soon(boot()); await open(c); }
 export const leave = () => { close(); store.share(null); hear.change && hear.change(); };
 /** where to send this phone's notifications, or null for none */

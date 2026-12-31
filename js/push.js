@@ -2,7 +2,7 @@
 import { pushKey, b64 } from './pushkey.js';
 import * as net from './net.js';
 import { me, saveMe } from './store.js';
-export const KINDS = [['plants', 'Plants are ready'], ['notes', 'New notes'], ['here', 'Someone is on the island'], ['pets', 'A pet is hungry'], ['town', 'Merryport is in town'], ['daily', 'Every day’s island']];
+export const KINDS = [['plants', 'Plants are ready'], ['notes', 'A message in our mailbox'], ['here', 'Someone is on the island'], ['pets', 'A pet is hungry'], ['town', 'Merryport is in town'], ['daily', 'Every day’s island']];
 export const prefs = () => ({ plants: 1, notes: 1, here: 1, pets: 1, town: 1, daily: 0, ...(me.push?.p || {}) });
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), app = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 /** on, off, island (play together first), home (add to Home Screen first), blocked or none */

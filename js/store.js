@@ -1,30 +1,40 @@
 // The shared island. Every change goes through act(), so the two-phone version can run the very same changes safely.
-import { MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER } from './data.js';
+import { START_SEEDS, START_BAG, WALLED, MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER } from './data.js';
 import { YARD } from './yard.js';
 import { FURN } from './home.js';
 import './decor.js';
 import './sets.js';
 import './more.js';
 import { hash } from './draw.js';
-import { SKILLS, WORTH, levelOf, coinsAt, trophyAt, lv } from './skills.js';
+import { SKILLS, WORTH, levelOf, paidTo, coinsAt, trophyAt, lv } from './skills.js';
 import './trophies.js';
 const BARE_W = 14, BARE_F = 10, KEY = 'our-little-island', ME = 'our-little-island-me';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
-/* two things once shared a name with something else */
-const whole = w => { const s = { ...fresh(), ...upgrade(w) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } return s; };
-const saved = read(KEY); export let S = saved ? whole(saved) : fresh();
-const known = s => { s.yard = s.yard.filter(f => YARD[f.k]); s.furn = s.furn.filter(f => FURN[f.k]); }; known(S); // ignore anything this version doesn't know
 export let me = read(ME) || { id: 'p' + Math.random().toString(36).slice(2, 10), look: null };
+/* ---- bags. Each of you has your own: s.mine[who] = { seeds, crops, bag }. s.box is the chest you share.
+   Everywhere in the game s.seeds, s.crops and s.bag mean the bag of whoever plays on this phone. They are only links to s.mine, and are left empty when the island is saved */
+const PARTS = ['seeds', 'crops', 'bag'], pour = (from, to) => { for (const k in from) if (from[k] > 0) to[k] = (to[k] || 0) + from[k]; };
+export const pack = s => { if (s.mine?.[me.id]) for (const p of PARTS) s.mine[me.id][p] = s[p]; return JSON.stringify({ ...s, seeds: {}, crops: {}, bag: {} }); };
+const pocket = (s, id) => { if (!s.mine) s.mine = {}; if (!s.mine[id]) s.mine[id] = { seeds: { ...START_SEEDS }, crops: {}, bag: s.nb === 1 ? { ...START_BAG } : {} }; for (const p of PARTS) if (!s.mine[id][p]) s.mine[id][p] = {}; return s.mine[id]; };
+const CHEST = [[524, 408], [560, 412], [500, 420], [346, 410], [320, 420], [470, 412], [300, 420], [560, 420], [380, 440], [440, 440]];
+const bags = (s, was, alone) => { if (!s.box) s.box = {}; for (const p of PARTS) if (!s.box[p]) s.box[p] = {}; if (!was.nb) { s.nb = 2; if (alone) s.mine = { [me.id]: { seeds: {}, crops: {}, bag: {} } }; else s.moved = 1; }
+  const to = alone ? pocket(s, me.id) : s.box, m = pocket(s, me.id); for (const p of PARTS) { pour(s[p], to[p]); s[p] = m[p]; }
+  if (!s.yard.some(f => f.k === 'share')) { const [x, y] = CHEST.find(([x, y]) => !s.yard.some(f => Math.abs(f.x - x) < 34 && Math.abs(f.y - y) < 24)) || CHEST[0]; s.yard = [...s.yard, { id: 'share', k: 'share', x, y }]; } return s; };
+/* two things once shared a name with something else */
+const whole = (w, alone) => { const s = { ...fresh(), ...upgrade(w) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } if (!w.wallv) { s.furn = [...s.furn, ...WALLED()]; s.wallv = 1; } return bags(s, w, alone); };
+const saved = read(KEY); export let S = whole(saved || fresh(), true);
+const known = s => { s.yard = s.yard.filter(f => YARD[f.k]); s.furn = s.furn.filter(f => FURN[f.k]); }; known(S); // ignore anything this version doesn't know
 export const saveMe = () => write(ME, me);
 const subs = []; export const onChange = f => subs.push(f);
+const save = (k, s, code) => { try { localStorage.setItem(k, code ? `{"code":${JSON.stringify(code)},"S":${pack(s)}}` : pack(s)); } catch { } };
 let remote = null, wait = false, late = null; const SHARED = KEY + '-shared';
 /** make a change. On a shared island the same change is also sent off to run there. */
 const newId = c => c + Math.random().toString(36).slice(2, 9);
-export const act = f => { if (wait) { late && late(); return false; } const n = structuredClone(S), r = f(n); if (r === false || r === undefined) return r; if (remote && guard && !guard()) return false; S = n; if (remote) remote(f); else write(KEY, S); subs.forEach(q => q()); return r; };
+export const act = f => { if (wait) { late && late(); return false; } const n = structuredClone(S), r = f(n); if (r === false || r === undefined) return r; if (remote && guard && !guard()) return false; S = n; if (remote) remote(f); else save(KEY, S); subs.forEach(q => q()); return r; };
 /** a newer version of the shared island arrived */
 export const open = w => whole(JSON.parse(w)); let guard = null; export const guarded = f => { guard = f; };
-export const apply = (w, code) => { S = w; known(S); write(SHARED, { code, S }); subs.forEach(q => q()); };
-export const share = f => { remote = f; wait = false; if (!f) { const w = read(KEY); S = w ? whole(w) : fresh(); subs.forEach(q => q()); } };
+export const apply = (w, code) => { S = w; known(S); save(SHARED, S, code); subs.forEach(q => q()); };
+export const share = f => { remote = f; wait = false; if (!f) { const w = read(KEY); S = whole(w || fresh(), true); subs.forEach(q => q()); } };
 /** show the last shared island we saw while the phone connects. Nothing can change until it has. */
 export const peek = (code, f) => { const c = read(SHARED); wait = true; late = f; if (c && c.code === code) { S = whole(c.S); subs.forEach(q => q()); } };
 const log = (s, a, k) => { const n = (me.look && me.look.name) || 'Someone', l = s.log || (s.log = []), z = l[l.length - 1]; if (z && z.w === me.id && z.a === a && z.k === k && Date.now() - z.t < 6e5) { z.c = (z.c || 1) + 1; z.t = Date.now(); } else l.push({ w: me.id, n, a, k: k || '', t: Date.now() }); while (l.length > 40) l.shift(); };
@@ -34,15 +44,15 @@ const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.
 /** the first time something ever happens is kept as a memory */
 const mem = (s, k) => { if (!s.mem) s.mem = {}; if (s.mem[k]) return false; s.mem[k] = [Date.now(), (me.look && me.look.name) || '']; return true; };
 /** practice makes better. A good meal gives you a quarter more for a while */
-const gain = (s, k, n) => { if (!s.xp) s.xp = {}; const X = s.xp[me.id] || (s.xp[me.id] = {}), a = levelOf(X[k] || 0); X.n = (me.look && me.look.name) || ''; X[k] = (X[k] || 0) + Math.round(n * (me.fed && me.fed.t > Date.now() ? 1.25 : 1)); for (let l = a + 1; l <= levelOf(X[k]); l++) { s.coins += coinsAt(l); const t = trophyAt(k, l); if (t) add(s.bag, t, 1); } };
+const gain = (s, k, n) => { if (!s.xp) s.xp = {}; const X = s.xp[me.id] || (s.xp[me.id] = {}), a = paidTo(X, k); X.n = (me.look && me.look.name) || ''; X[k] = (X[k] || 0) + Math.round(n * (me.fed && me.fed.t > Date.now() ? 1.25 : 1)); for (let l = a + 1; l <= levelOf(X[k]); l++) { s.coins += coinsAt(l); const t = trophyAt(k, l); if (t) add(s.bag, t, 1); } (X.paid || (X.paid = {}))[k] = Math.max(a, levelOf(X[k])); };
 const did = (s, k, n = 1) => { if (WORTH[k]) gain(s, WORTH[k][0], WORTH[k][1] * n); if (!s.did[k]) mem(s, k); s.did[k] = (s.did[k] || 0) + n; const d = today(); if (s.today.day !== d) s.today = { day: d, n: {}, got: {} }; const m = s.today.n[me.id] || (s.today.n[me.id] = {}); m[k] = (m[k] || 0) + n; };
-export const bedsOwned = s => s.yard.filter(f => YARD[f.k]?.bed && f.k !== 'soil').length + (s.bag.bed4 || 0) + (s.bag.bed3 || 0);
+export const bedsOwned = s => s.yard.filter(f => YARD[f.k]?.bed && f.k !== 'soil').length + [s.box, ...Object.values(s.mine)].reduce((n, q) => n + (q.bag.bed4 || 0) + (q.bag.bed3 || 0), 0);
 export const can = (s, c) => Object.keys(c).every(k => (s[k] || 0) >= c[k]);
 const pay = (s, c) => { if (!can(s, c)) return false; for (const k in c) s[k] -= c[k]; return true; };
 export const Do = {
   plant: (id, k) => act(s => { if (s.plots[id] || !(s.seeds[k] > 0)) return false; if ((CROPS[k].isle || '') !== ((s.fields || []).find(f => f.id === id.slice(0, -1))?.m || '')) return false; add(s.seeds, k, -1); s.plots[id] = { k, t: Date.now(), w: {}, ...((q => q ? { in: 1, ...(q.m === 'green' ? { g: 1 } : {}) } : {})(s.furn.find(q => q.id === id.slice(0, -1)))) }; did(s, 'plant'); log(s, 'planted', k); return true; }),
   water: id => act(s => { const p = s.plots[id]; if (!p || p.w[me.id] || leftMs(p, Date.now()) <= 0) return false; p.w[me.id] = 1; did(s, 'water'); log(s, 'watered', p.k); return true; }),
-  pick: (id, full) => act(s => { const p = s.plots[id]; if (!p || stageOf(p, Date.now()) < 3) return false; const n = 1 + (Object.keys(p.w).filter(k => k !== 'rain').length > 1 ? 1 : 0) + (full && CROPS[p.k].moon ? 1 : 0) + (hash(p.t % 1e6 | 0, 17) < (lv(s, me.id, 'farm') - 1) * .05 ? 1 : 0), seed = p.k === 'star' ? 0 : hash(p.t % 1e6 | 0, 5) < .45 ? 1 : 0; got(s, p.k, n); if (seed) add(s.seeds, p.k, 1); delete s.plots[id]; did(s, 'harvest'); log(s, 'picked', p.k); return { k: p.k, n, seed }; }),
+  pick: (id, full) => act(s => { const p = s.plots[id]; if (!p || stageOf(p, Date.now()) < 3) return false; const n = 1 + (Object.keys(p.w).filter(k => k !== 'rain').length > 1 ? 1 : 0) + (full && CROPS[p.k].moon ? 1 : 0) + (hash(p.t % 1e6 | 0, 17) < (lv(s, me.id, 'farm') - 1) * .01 ? 1 : 0), seed = p.k === 'star' ? 0 : hash(p.t % 1e6 | 0, 5) < .45 ? 1 : 0; got(s, p.k, n); if (seed) add(s.seeds, p.k, 1); delete s.plots[id]; did(s, 'harvest'); log(s, 'picked', p.k); return { k: p.k, n, seed }; }),
   find: (day, id, k) => act(s => { if (s.found.day !== day) s.found = { day, ids: {} }; if (s.found.ids[id]) return false; s.found.ids[id] = 1; if (k !== 'wood' && k !== 'stone') got(s, k, 1); else s[k] = (s[k] || 0) + (k === 'wood' ? 2 : 1); did(s, 'find'); return true; }),
   /** a tree or rock comes down. key: on another island, id: in your own yard */
   chop: (key, id, k, tree, n, back, sap) => act(s => { const now = Date.now(), f = key ? null : s.yard.find(q => q.id === id); if (key ? s.cut?.[key] && (s.cut[key][1] || now - s.cut[key][0] < back) : !f || f.cut && now - f.cut < back) return false; if (key) (s.cut || (s.cut = {}))[key] = [now]; else f.cut = now; s[tree ? 'wood' : 'stone'] = (s[tree ? 'wood' : 'stone'] || 0) + n; const got2 = sap && hash(now % 1e6 | 0, 9) < .3 ? sap : 0; if (got2) add(s.bag, got2, 1); did(s, tree ? 'chop' : 'break'); log(s, tree ? 'chopped a tree' : 'broke a rock'); return { sap: got2 }; }),
@@ -56,8 +66,9 @@ export const Do = {
   sell: (k, n) => act(s => { n = Math.min(n, s.crops[k] || 0); if (!n) return false; const c = (CROPS[k] || EXTRA[k]).sell * n; add(s.crops, k, -n); s.coins += c; did(s, 'sell'); return c; }),
   buyFurn: (k, price) => act(s => { if (s.coins < price) return false; s.coins -= price; add(s.bag, k, 1); did(s, 'furn'); return true; }),
   place: (k, m, x, y, id = newId('f')) => act(s => { if (!(s.bag[k] > 0)) return false; add(s.bag, k, -1); s.furn.push({ id, k, m, x, y }); log(s, 'placed', k); return id; }),
-  move: (id, x, y) => act(s => { const f = s.furn.find(q => q.id === id); if (!f) return false; f.x = x; f.y = y; return true; }),
-  store: id => act(s => { const i = s.furn.findIndex(q => q.id === id); if (i < 0 || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; add(s.bag, s.furn[i].k, 1); s.furn.splice(i, 1); return true; }),
+  /** on: the table it stands on, h: how high. What stands on a table moves along with it */
+  move: (id, x, y, on, h) => act(s => { const f = s.furn.find(q => q.id === id); if (!f) return false; for (const q of s.furn) if (q.on === id) { q.x += x - f.x; q.y = y; } f.x = x; f.y = y; if (on && s.furn.some(q => q.id === on)) { f.on = on; f.h = h; delete f.r; } else { delete f.on; delete f.h; } return true; }),
+  store: id => act(s => { const i = s.furn.findIndex(q => q.id === id); if (i < 0 || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; add(s.bag, s.furn[i].k, 1); s.furn.splice(i, 1); for (const q of s.furn.filter(q => q.on === id)) { add(s.bag, q.k, 1); s.furn.splice(s.furn.indexOf(q), 1); } return true; }),
   buyBed: () => act(s => { if (!pay(s, bedCost(bedsOwned(s)))) return false; add(s.bag, 'bed4', 1); did(s, 'build'); return true; }),
   buyYard: (k, n = 1) => act(s => { const c = YARD[k].price * n; if (!YARD[k].price || s.coins < c) return false; s.coins -= c; add(s.bag, k, n); return true; }),
   yplace: (k, x, y, id = newId('y')) => act(s => { if (!(s.bag[k] > 0)) return false; add(s.bag, k, -1); s.yard.push({ id, k, x, y, ...(YARD[k].sap ? { t: Date.now() } : {}) }); did(s, YARD[k].sap ? 'grove' : 'yard'); log(s, 'placed', k); return id; }),
@@ -82,15 +93,20 @@ export const Do = {
   donate: ks => act(s => { if (!s.mus) s.mus = {}; let n = 0; for (const k of ks) { if (s.mus[k] || !(s.crops[k] > 0)) continue; add(s.crops, k, -1); s.mus[k] = { w: (me.look && me.look.name) || '', t: Date.now(), ...(s.rec[k] ? { cm: s.rec[k].cm } : {}) }; n++; log(s, 'gave the museum', k); } if (!n) return false; did(s, 'donate', n); return n; }),
   dig: (day, floor, i, k, last) => act(s => { if (!s.cave) s.cave = { depth: 1 }; const c = s.cave; if (c.day !== day) { c.day = day; c.dug = {}; } const id = floor + '.' + i; if (c.dug[id]) return false; c.dug[id] = 1; got(s, k); did(s, 'dig'); let deeper = 0; if (last && c.next === undefined) { c.next = day; deeper = 1; } return { deeper }; }),
   /** Bram digs a new level the night after the deepest one was cleared */
+  /** between your bag and the chest. p: seeds, crops or bag. n above 0 puts in, below 0 takes out */
+  chestMove: (p, k, n) => act(s => { const from = n > 0 ? s[p] : s.box[p], to = n > 0 ? s.box[p] : s[p], m = Math.min(Math.abs(n), from[k] || 0); if (!m) return false; add(from, k, -m); add(to, k, m); return m; }),
+  /** hand things over. to: who gets them, list: [[p, k, n]] */
+  give: (to, list) => act(s => { if (to === me.id || !list.length || list.some(([p, k, n]) => (s[p][k] || 0) < n)) return false; const t = pocket(s, to); for (const [p, k, n] of list) { add(s[p], k, -n); add(t[p], k, n); if (p === 'crops') s.book[k] = s.book[k] || 1; } return true; }),
+  movedSeen: () => act(s => { if (!s.moved) return false; delete s.moved; return true; }),
   deeper: day => act(s => { const c = s.cave; if (!c || c.next === undefined || c.next === day) return false; delete c.next; c.depth = Math.min(10, (c.depth || 1) + 1); return true; }),
   turn: (id, r, out) => act(s => { const f = (out ? s.yard : s.furn).find(q => q.id === id); if (!f) return false; if (r) f.r = r; else delete f.r; return true; }),
   letter: (id, k, n, coins) => act(s => { if (s.mail[id] || (s.crops[k] || 0) < n) return false; for (const q in s.mail) if (q.split('-')[0] !== id.split('-')[0]) delete s.mail[q]; s.mail[id] = 1; add(s.crops, k, -n); s.coins += coins; did(s, 'mail'); return true; }),
   gift: (who, k, night) => act(s => { const f = s.fr[who] || (s.fr[who] = { h: 0, d: 0 }); if (f.d === night || !(s.crops[k] > 0)) return false; add(s.crops, k, -1); f.d = night; f.h += 1; did(s, 'gift'); let g = null; if (f.h % 5 === 0) { add(s.bag, 'moonl', 1); g = 'moonl'; } else if (f.h % 3 === 0) { add(s.seeds, 'star', 1); g = 'star'; } else { const q = ['bell', 'lily'][f.h % 2]; add(s.seeds, q, 1); g = q; } return { h: f.h, g }; }),
-  fish: (k, cm = 0, bonus = 0) => act(s => { got(s, k); if (cm > (s.rec[k]?.cm || 0)) s.rec[k] = { cm, by: (me.look && me.look.name) || '' }; s.coins += bonus; gain(s, 'fish', 9 + Math.min(45, EXTRA[k].sell / 5) + Math.min(12, cm / 12)); did(s, 'fish'); log(s, 'caught', k); return true; }),
+  fish: (k, cm = 0, bonus = 0) => act(s => { got(s, k); if (cm > (s.rec[k]?.cm || 0)) s.rec[k] = { cm, by: (me.look && me.look.name) || '' }; s.coins += bonus; gain(s, 'fish', 9 + Math.min(45, EXTRA[k].sell / 2.75) + Math.min(12, cm / 12)); did(s, 'fish'); log(s, 'caught', k); return true; }),
   /** stars: how well it went, 1 to 3. Three stars earn a little tip */
   /** you helped someone cook: they keep the plates, you both learn */
-  helped: (k, stars = 1) => act(s => { gain(s, 'cook', (10 + Math.min(38, MEALS[k].sell / 9)) * (.65 + stars * .25)); did(s, 'team'); return true; }),
-  cook: (k, stars = 1, plates = 1) => act(s => { const m = MEALS[k], of = m.of; if ((m.lv || 1) > lv(s, me.id, 'cook') || Object.keys(of).some(q => (s.crops[q] || 0) < of[q])) return false; for (const q in of) add(s.crops, q, -of[q]); const first = !s.book[k]; got(s, k, plates); if (plates > 1) did(s, 'team'); if (!s.stars) s.stars = {}; const best = stars > (s.stars[k] || 0); if (best) s.stars[k] = stars; const tip = stars > 2 ? Math.max(5, Math.round(m.sell * .12)) : 0; s.coins += tip; gain(s, 'cook', (10 + Math.min(38, m.sell / 9)) * (.55 + stars * .25)); did(s, 'cook'); log(s, 'cooked', k); return { first, best, tip }; }),
+  helped: (k, stars = 1) => act(s => { gain(s, 'cook', (10 + Math.min(38, MEALS[k].sell / 5)) * (.65 + stars * .25)); did(s, 'team'); return true; }),
+  cook: (k, stars = 1, plates = 1) => act(s => { const m = MEALS[k], of = m.of; if (((m.lv || 1) > lv(s, me.id, 'cook') && !s.book[k]) || Object.keys(of).some(q => (s.crops[q] || 0) < of[q])) return false; for (const q in of) add(s.crops, q, -of[q]); const first = !s.book[k]; got(s, k, plates); if (plates > 1) did(s, 'team'); if (!s.stars) s.stars = {}; const best = stars > (s.stars[k] || 0); if (best) s.stars[k] = stars; const tip = stars > 2 ? Math.max(5, Math.round(m.sell * .12)) : 0; s.coins += tip; gain(s, 'cook', (10 + Math.min(38, m.sell / 5)) * (.55 + stars * .25)); did(s, 'cook'); log(s, 'cooked', k); return { first, best, tip }; }),
   eat: k => act(s => { if (!(s.crops[k] > 0)) return false; add(s.crops, k, -1); did(s, 'eat'); log(s, 'ate', k); return true; }),
   buyLook: (k, price) => act(s => { if (s.own[k] || s.coins < price) return false; s.coins -= price; s.own[k] = 1; did(s, 'furn'); return true; }),
   look: (what, room, i) => act(s => { s[what][room] = i; return true; }),
@@ -112,7 +128,7 @@ export const Do = {
   chest: (day, wear, coins, k) => act(s => { if (s.chest.day !== day) s.chest = { day, who: {} }; if (s.chest.who[me.id]) return false; s.chest.who[me.id] = 1; s.coins += coins; got(s, k, 1); const first = !s.own['p' + wear]; s.own['p' + wear] = 1; did(s, 'drift'); return { first }; }),
   /** any trade in town. key: something that can only be done once a day */
   deal: (day, key, d) => act(s => { if (s.town.day !== day) s.town = { day, done: {} }; if (key && s.town.done[key]) return false; if (s.coins + (d.c || 0) < 0) return false; for (const k in d.crop || {}) if ((s.crops[k] || 0) + d.crop[k] < 0) return false; if (key) s.town.done[key] = 1; s.coins += d.c || 0; for (const k in d.crop || {}) d.crop[k] > 0 ? got(s, k, d.crop[k]) : add(s.crops, k, d.crop[k]); for (const k in d.seed || {}) add(s.seeds, k, d.seed[k]); for (const k in d.bag || {}) add(s.bag, k, d.bag[k]); if (d.own) s.own[d.own] = 1; s.wood += d.wood || 0; s.stone += d.stone || 0; if (d.did) did(s, ...d.did); if (d.love) { const q = s.pets.find(w => w.id === d.love[0]); if (q) q.love += d.love[1]; } return true; }),
-  bug: k => act(s => { got(s, k); gain(s, 'bug', 9 + Math.min(40, EXTRA[k].sell / 4)); did(s, 'bug'); log(s, 'caught', k); return true; }),
+  bug: k => act(s => { got(s, k); gain(s, 'bug', 9 + Math.min(40, EXTRA[k].sell / 2.2)); did(s, 'bug'); log(s, 'caught', k); return true; }),
   dayDone: (coins, seed) => act(s => { if (s.today.day !== today() || s.today.got[me.id]) return false; s.today.got[me.id] = 1; s.coins += coins; add(s.seeds, seed, 1); did(s, 'days'); return true; }),
   first: k => S.mem?.[k] ? false : act(s => mem(s, k)),
   addDay: (d, n, k, l, id = newId('d')) => act(s => { if (!s.days) s.days = []; if (s.days.length >= 20) return false; s.days.push({ id, d, n: n.slice(0, 40), k, l: l ? { [me.id]: l.slice(0, 600) } : {} }); return id; }),
