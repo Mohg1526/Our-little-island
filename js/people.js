@@ -1,6 +1,6 @@
 // The two of you. Every look is drawn from the choices below.
 import { shortCurls } from './curly.js';
-import { HATS, TOPS, GEAR, EXTRA_MORE, SHOES, lift, tail } from './wear.js';
+import { HATS, TOPS, GEAR, EXTRA_MORE, SHOES, lift, tail, SNUG } from './wear.js';
 import { art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix } from './draw.js';
 export const SKIN = ['#fbd9bd', '#f3bf98', '#dda075', '#b9784f', '#8a5439', '#5f3a2b'];
 export const HAIR = ['#2e2430', '#5a3a30', '#94593a', '#c98448', '#efc56a', '#d9603f', '#c9c4d4', '#e58aa8', '#6f7fd0', '#4fa39a', '#a07c54', '#6e5040'];
@@ -115,7 +115,7 @@ function person(g, L, dir, pose, ph) {
     if (st === 16) for (const n of d === 2 ? [-1] : [-1, 1]) { const x = d === 2 ? -9 : n * 10; g.save(); g.translate(x, -33); g.scale(n, 1); cel(g, P('M-1 -2C6 -6 11 1 9.4 9C8.8 13 6.6 16.4 4.6 18.4C3.6 13 0 9 -1.6 3Z'), H, 1.3, 4); line(g, 'M3 0C6 4 6 10 5 14', H[1], .7); g.restore(); fill(g, ell(x + n * .6, -33, 1.9, 2.3), CLOTH[L.cloth]); }
     if (st === 4) { if (d === 2) { cel(g, P('M-8 -36C-15 -37 -18 -28 -16.5 -19C-16 -15 -14 -13 -13 -12.4C-11 -17 -10 -24 -7 -29Z'), H, 1.4, 5); fill(g, ell(-9.4, -34.4, 1.8, 2.4), CLOTH[L.cloth]); } else if (d === 0) cel(g, P('M7 -37C15 -38 17 -28 14.6 -18C12 -20 11 -26 8 -30Z'), H, 1.3, 4); } };
   /* hair is tucked under hats: above the edge of the hat no hair is drawn at all, and right below it hair can spread out again */
-  const tuck = f => { const bun = HT && HT.bun && (st === 3 || st === 14); if (HT && !HT.y && !bun && (st === 0 || st === 8)) { g.save(); g.clip(P('M-24 6L-24 -24L-12.8 -26C-14 -36 -9 -41.8 0 -41.8C9 -41.8 13 -36 12 -26L24 -24L24 6Z')); f(); return g.restore(); } if (!HT || !(HT.y || bun)) return f(); const x = dir === 2 ? -.8 : 0, y = HT.y || -39.4, w = HT.y ? HT.w : 14; g.save(); g.clip(P(`M${x - w} ${y}L${x + w} ${y}C${x + w + .6} ${y + 3} ${x + w + 3} ${y + 6} ${x + w + 9} ${y + 10}L24 6L-24 6L${x - w - 9} ${y + 10}C${x - w - 3} ${y + 6} ${x - w - .6} ${y + 3} ${x - w} ${y}Z`)); f(); g.restore(); };
+  const tuck = f => { const bun = HT && HT.bun && (st === 3 || st === 14); if (HT && !HT.y && !bun && (st === 0 || st === 8)) { g.save(); g.clip(P('M-24 6L-24 -24L-12.8 -26C-14 -36 -9 -41.8 0 -41.8C9 -41.8 13 -36 12 -26L24 -24L24 6Z')); f(); return g.restore(); } if (!HT || !(HT.y || bun)) return f(); const x = dir === 2 ? -.8 : 0, y = HT.y || -39.4, w = HT.y ? HT.w * (SNUG[hatN] || 1) : 14; g.save(); g.clip(P(`M${x - w} ${y}L${x + w} ${y}C${x + w + .6} ${y + 3} ${x + w + 3} ${y + 6} ${x + w + 9} ${y + 10}L24 6L-24 6L${x - w - 9} ${y + 10}C${x - w - 3} ${y + 6} ${x - w - .6} ${y + 3} ${x - w} ${y}Z`)); f(); g.restore(); };
   if (X2 && X2.back) { g.translate(0, Y); X2.back(g, dir, C); g.translate(0, -Y); }
   // ---- hair hanging behind the body
   if (dir !== 1) { g.translate(0, Y); headOn(); inHead = 1; tuck(() => cape(dir)); inHead = 0; headOff(); if (G && G.tail) tail(g, dir); g.translate(0, -Y); }
@@ -208,7 +208,7 @@ function person(g, L, dir, pose, ph) {
   if (X2 && X2.face) X2.face(g, dir, C);
   if (L.extra === 1 && dir !== 1) { if (dir === 0) { for (const n of [-1, 1]) line(g, ell(n * 4.2, -26.8, 3.1, 3), '#5a3a48', .8); line(g, 'M-1.2 -27.2Q0 -28 1.2 -27.2', '#5a3a48', .8); } else { line(g, ell(5, -26.8, 2.8, 3), '#5a3a48', .8); line(g, 'M2.2 -27.4L-1.6 -28', '#5a3a48', .8); } }
   if (L.extra === 2 && !(HT && HT.y)) { if (dir === 0) flower(g, 8, -35.4, 1.25); else if (dir === 2) flower(g, -2.4, -34.4, 1.2); else flower(g, -8, -35.4, 1.15); }
-  if (HT) { g.save(); if (!HT.y) g.translate(0, lift(st)); HT.f(g, dir, C, H); g.restore(); }
+  if (HT) { g.save(); if (!HT.y) g.translate(0, lift(st)); if (SNUG[hatN]) { const x = dir === 2 ? -.8 : 0; g.translate(x, 0); g.scale(SNUG[hatN], 1); g.translate(-x, 0); } HT.f(g, dir, C, H); g.restore(); }
   headOff(); if (EM && !EM.sit && dir === 0) armsAct(true); g.restore();
 }
 const cache = new Map();

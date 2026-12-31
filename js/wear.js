@@ -30,6 +30,8 @@ export const HATS = [['Nothing', 0],
   ['Big bow', 70, { f: (g, d, C) => { const x = d === 2 ? -3 : d === 1 ? -1 : 1, y = d === 1 ? -38 : -41.6; for (const n of [-1, 1]) cel(g, P(`M${x} ${y}C${x + n * 4} ${y - 6} ${x + n * 10} ${y - 6} ${x + n * 9.6} ${y}C${x + n * 10} ${y + 5} ${x + n * 4} ${y + 4.4} ${x} ${y}Z`), C, 1.1, 4); cel(g, ell(x, y, 2.4, 2.6), [C[0], C[1], C[3], C[4], C[4]], .7); } }],
   ['Headphones', 140, { f: (g, d, C) => { if (d === 2) { line(g, 'M-1.8 -28C-3.4 -37 -2.6 -42 -1 -43', DARK[2], 2.2); cel(g, ell(-1.6, -27, 3.8, 4.6), C, 1, 3); fill(g, ell(-1.6, -27, 1.6, 2.2), C[4]); } else { line(g, 'M-11.6 -29C-13 -46.6 13 -46.6 11.6 -29', DARK[2], 2.3); for (const n of [-1, 1]) cel(g, ell(n * 11.8, -27, 2.7, 4.6), C, .9, 3); } } }],
   ['Star antennae', 80, { f: (g, d) => { const x = o(d); line(g, `M${x - 10.8} -34C${x - 7} -43.4 ${x + 7} -43.4 ${x + 10.8} -34`, '#a88ce8', 1.6); for (const n of d === 2 ? [-.8, .6] : [-1, 1]) { line(g, `M${x + n * 4} -40.4Q${x + n * 5} -45 ${x + n * 7} -48.4`, '#a88ce8', 1); cel(g, star(x + n * 7.4, -50.4, 4), GOLD, .8, 2); } } }]];
+/** how much narrower each hat is worn, so it hugs the head and doesn't stick out at the sides */
+export const SNUG = { 1: .82, 2: .85, 3: .78, 4: .8, 5: .84, 6: .88, 7: .86, 8: .8, 9: .82, 10: .9, 11: .85, 12: .85, 13: .74, 16: .88 };
 /** things that sit on the hair have to go higher on tall hair */
 export const lift = st => ({ 15: -4.6, 8: -1, 11: -.6, 9: -1, 14: -1 }[st] || 0);
 export const EXTRA_MORE = [['Sunglasses', 70], ['Heart glasses', 90], ['Bow tie', 50], ['Pearls', 110], ['Backpack', 120], ['Fairy wings', 220], ['Angel wings', 260], ['Hero cape', 160], ['Satchel', 100]];
