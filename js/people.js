@@ -46,9 +46,10 @@ export const REACH = { hold: [0, -11.4], show: [13.6, -20.4], lift: [12, -29] };
 const palms = {}; export const palm = L => palms[L.skin] || (palms[L.skin] = art(8, 6, 3, g => cel(g, ell(0, 0, 2.3, 2.2), ramp(SKIN[L.skin]), .7)));
 // ---- tools, held by the grip. Up is away from the hand
 const WOOD = ramp('#b9794e'), IRON = ['#4c5878', '#8290b0', '#a8b6cc', '#d4deea', '#f4f8ff'];
-const TOOL = {
+export const TOOL = {
   axe: g => { cel(g, P('M-1.2 5L-.9 -14L.9 -14L1.2 5Z'), WOOD, .6); line(g, 'M-.3 3L-.2 -12', WOOD[3], .4); cel(g, P('M-1.6 -14.6L2 -14.6C4.6 -15.6 6.4 -17 7.4 -17.4C8.8 -13.6 8.6 -10 7 -7.2C5.4 -8.4 3.6 -9.4 2 -9.8L-1.6 -9.8Z'), IRON, .8, 2); line(g, 'M7.3 -17C8.4 -13.6 8.2 -10.4 6.9 -7.7', '#ffffff', .7); },
   pick: g => { cel(g, P('M-1.2 5L-.9 -15L.9 -15L1.2 5Z'), WOOD, .6); line(g, 'M-.3 3L-.2 -13', WOOD[3], .4); cel(g, P('M-9.4 -9.6C-6 -16.6 6 -16.6 9.4 -9.6C5 -13 2.4 -13 0 -13C-2.4 -13 -5 -13 -9.4 -9.6Z'), IRON, .7, 2); cel(g, rr(-1.8, -16.4, 3.6, 4, .7), WOOD, .5); },
+  hoe: g => { cel(g, P('M-1.1 6L-.8 -16L.8 -16L1.1 6Z'), WOOD, .6); line(g, 'M-.2 4L-.1 -13', WOOD[3], .4); cel(g, P('M-1.4 -17.4L3 -17.4C6.4 -17.4 8.4 -15 8.8 -11L5.6 -10.4C5 -13 3.6 -14.4 1.4 -14.4L-1.4 -14.4Z'), IRON, .7, 1.8); line(g, 'M5.8 -10.4L8.7 -11', '#ffffff', .8); },
   net: g => { cel(g, P('M-.9 5L-.8 -15L.8 -15L.9 5Z'), WOOD, .5); g.globalAlpha = .55; cel(g, P('M-5.4 -20C-5 -13 3 -11 9 -9C7 -15 5.6 -19 5.4 -21Z'), ['#b8c4d8', '#dce6f0', '#f4faff', '#ffffff', '#ffffff'], .6, 2); g.globalAlpha = .8; for (const q of ['M-3 -16.6L6.6 -12.6', 'M-1 -14.4L6 -18M-4.6 -18.6L3 -11.8M2 -20L8 -10.4']) line(g, q, '#b8c8dc', .4); g.globalAlpha = 1; line(g, ell(0, -20.6, 5.6, 2.6), '#c86c5c', 1.3); },
   spade: g => { cel(g, P('M-1 5L-.8 -11L.8 -11L1 5Z'), WOOD, .6); cel(g, rr(-3, 4.4, 6, 2, .9), WOOD, .4); cel(g, P('M-3.8 -11L3.8 -11L3.4 -16.6Q0 -21 -3.4 -16.6Z'), IRON, .8, 2); line(g, 'M0 -11.4L0 -16', IRON[1], .6); } };
 const CAN = ['#2c5478', '#4c88ac', '#6cb0cc', '#a0d8e4', '#e0f6f8'], canArt = g => { line(g, 'M-3 -1C-5 -5 4 -6 4 0', CAN[1], 1.4); cel(g, P('M-4 0L4.4 0L5 8L-4.6 8Z'), CAN, .9, 3); cel(g, P('M4 6L10.4 0L11.6 1.2L4.8 8Z'), CAN, .5); cel(g, ell(11.2, .2, 1.4, 2.4, -.8), CAN, .4); line(g, 'M-4.2 2.4L4.6 2.4', CAN[3], .6); };
@@ -59,9 +60,9 @@ const JOB = {
   spade: t => ({ a: t < .3 ? E3(.8, 1.3, t / .3) : t < .45 ? IN(1.3, .62, (t - .3) / .15) : t < .6 ? .62 : t < .8 ? E3(.62, 1.7, (t - .6) / .2) : E3(1.7, .8, (t - .8) / .2), k: t < .6 ? -.1 : t < .8 ? E3(-.1, .5, (t - .6) / .2) : E3(.5, -.1, (t - .8) / .2), l: t < .3 ? .02 : t < .45 ? IN(.02, .22, (t - .3) / .15) : t < .6 ? .22 : E3(.22, .02, (t - .6) / .4), c: t < .3 ? 0 : t < .45 ? IN(0, 2, (t - .3) / .15) : t < .6 ? 2 : E3(2, 0, (t - .6) / .4) }),
   can: t => ({ a: t < .16 ? E3(.6, 1.35, t / .16) : t > .88 ? E3(1.35, .6, (t - .88) / .12) : 1.35, k: t < .1 ? 0 : t < .24 ? E3(0, .62, (t - .1) / .14) : t > .84 ? E3(.62, 0, (t - .84) / .12) : .62 + Math.sin(t * 38) * .05, l: t < .16 ? E3(0, .08, t / .16) : t > .88 ? E3(.08, 0, (t - .88) / .12) : .08, c: 0 }),
   hand: t => ({ a: t < .35 ? E3(.2, .85, t / .35) : t < .55 ? .85 : t < .8 ? E3(.85, 1.9, (t - .55) / .25) : E3(1.9, .2, (t - .8) / .2), k: 0, l: t < .35 ? E3(0, .42, t / .35) : t < .55 ? .42 : E3(.42, 0, (t - .55) / .25), c: t < .35 ? E3(0, 4.4, t / .35) : t < .55 ? 4.4 + Math.sin(t * 60) * .4 : E3(4.4, 0, (t - .55) / .25) }) };
-JOB.pick = JOB.net = JOB.axe;
+JOB.pick = JOB.net = JOB.hoe = JOB.axe;
 /** at which moment of the swing the tool lands */
-export const LANDS = { axe: .62, pick: .62, net: .62, spade: .45 };
+export const LANDS = { axe: .62, pick: .62, net: .62, hoe: .62, spade: .45 };
 /** feelings and little acts, seen from the front. t runs 0 to 1. l, r: where the hands go. eyes and mouth: which face. y: off the ground, tilt: lean, hy/hx/ht: how the head moves, sit: on the ground */
 const W2 = t => Math.sin(t * 12.566), W1 = t => Math.sin(t * 6.283), W3 = t => Math.sin(t * 18.85), UP = t => Math.abs(Math.sin(t * 12.566));
 export const ACT = {
@@ -130,10 +131,14 @@ function person(g, L, dir, pose, ph) {
   if (of === 1) { const k = dir === 2; const sk = P(k ? 'M-4.4 -15C-6 -11 -7.8 -7 -8.4 -4.6C-4 -2.8 4 -2.8 8 -4.6C7.4 -7 6 -11 4.6 -15Z' : 'M-5.6 -15.4C-7.4 -11 -9.4 -7 -10 -4.6C-5 -2.4 5 -2.4 10 -4.6C9.4 -7 7.4 -11 5.6 -15.4Z'); cel(g, sk, C, 1.8, 8); inside(g, sk, () => { for (const x of [-5, -1.6, 2, 5.4]) { line(g, `M${x * .5} -13L${x * 1.2} -2`, C[1], .8); line(g, `M${x * .5 + .9} -12L${x * 1.2 + 1.3} -4`, C[3], .55); } line(g, k ? 'M-9 -5.2C-4 -3.4 4 -3.4 9 -5.2' : 'M-11 -5.4C-5 -3.2 5 -3.2 11 -5.4', '#fff3df', 1.1); line(g, k ? 'M-9 -7C-4 -5.4 4 -5.4 9 -7' : 'M-11 -7.4C-5 -5.2 5 -5.2 11 -7.4', C[3], .5); }); line(g, k ? 'M-4.4 -14.2Q0 -13.2 4.6 -14.2' : 'M-5.7 -14.4Q0 -13 5.7 -14.4', C[1], 1.1); for (const n of k ? [0] : [-3.4, 3.4]) line(g, `M${n} -20.4L${n * .9} -14.8`, C[2], 1.9); if (dir === 0) { fill(g, P('M-4 -20.6C-3 -17.6 -1 -17.4 0 -19C1 -17.4 3 -17.6 4 -20.6Z'), '#fffaf0'); fill(g, ell(0, -18.2, .8), C[2]); } }
   if (of === 2 && dir !== 1) { const x = dir === 2 ? 2 : 0; inside(g, body, () => { fill(g, P(`M${x - 2.4} -22L${x + 2.4} -22L${x + 3} -6L${x - 3} -6Z`), '#f6ead2'); line(g, `M${x - 2.6} -21L${x - 3} -6`, C[1], .9); line(g, `M${x + 2.6} -21L${x + 3} -6`, C[1], .9); for (const y of [-15.4, -12, -8.8]) line(g, `M${x - 1.6} ${y}Q${x} ${y + .6} ${x + 1.6} ${y}`, '#dccbb0', .5); if (!x) for (const n of [-1, 1]) { line(g, `M${n * 4} -10.8L${n * 6.6} -11.2`, C[0], .7); line(g, `M${n * 4} -10L${n * 6.4} -10.4`, C[3], .45); } line(g, 'M-8 -8.2L8 -8.2', C[1], .6); }); for (const n of x ? [1] : [-1, 1]) cel(g, P(`M${x + n * 1.4} -20.6L${x + n * 5} -20L${x + n * 3.4} -15.4L${x + n * 2.2} -16.6Z`), [C[0], C[1], C[3], C[4], C[4]], .5, 1.4); }
   if (of === 3) inside(g, body, () => { for (let y = -19; y < -9; y += 1.5) for (let x = -7.5; x < 8; x += 1.7) line(g, `M${x} ${y}l.5 .7l.5 -.7`, mix(C[1], C[2], .55), .45); line(g, 'M-8 -8.4L8 -8.4', C[1], 1.9); for (let x = -7; x < 8; x += 1.3) line(g, `M${x} -9.1L${x} -7.6`, C[3], .5); if (dir !== 1) line(g, 'M-3.6 -20Q0 -18 3.6 -20', C[3], 1.3); if (dir !== 1) { for (let i = -3; i < 4; i++) fill(g, ell(i * 2.6, -14.4, .8), C[4]); line(g, 'M-8 -16.6L8 -16.6', C[3], .8); line(g, 'M-8 -12.2L8 -12.2', C[3], .8); } });
-  const nearArm = () => { const a = J ? J.a : use ? 1.25 : sit ? .75 : -sw * .75; if (J && job !== 'hand') { const th = a + J.k; g.save(); g.translate(.2 + Math.sin(a) * 9, -17 + Math.cos(a) * 8.6); if (job === 'can') { g.rotate(J.k); canArt(g); } else { g.rotate(Math.PI - th); TOOL[job](g); } g.restore(); } arm(-.6, -17, -.6 + Math.sin(a) * 8.2, -17 + Math.cos(a) * 7.8, sleeve); };
+  /** a tool you carry rests against the shoulder */
+  const carry = (x, y, a) => { if (!L.tool || !TOOL[L.tool] || J || EM || hold || sit || use) return; g.save(); g.translate(x, y); g.rotate(a); g.scale(1 / BU.wide, 1 / BU.tall); TOOL[L.tool](g); g.restore(); };
+  if (dir === 1) carry(sx + 2, -11 + sw * 1.7, .28);
+  const nearArm = () => { if (L.tool && !J && !use && !sit) { const a = 1 + sw * .12; carry(-.4 + Math.sin(a) * 9, -17 + Math.cos(a) * 8.4, .3 + sw * .06); arm(-.6, -17, -.6 + Math.sin(a) * 8.2, -17 + Math.cos(a) * 7.8, sleeve); return; } const a = J ? J.a : use ? 1.25 : sit ? .75 : -sw * .75; if (J && job !== 'hand') { const th = a + J.k; g.save(); g.translate(.2 + Math.sin(a) * 9, -17 + Math.cos(a) * 8.6); if (job === 'can') { g.rotate(J.k); canArt(g); } else { g.rotate(Math.PI - th); TOOL[job](g); } g.restore(); } arm(-.6, -17, -.6 + Math.sin(a) * 8.2, -17 + Math.cos(a) * 7.8, sleeve); };
   if (dir === 2 && !(J && J.a > 1.6)) nearArm();
   // the head's shadow on the shoulders, and creases at the waist
   inside(g, body, () => { g.globalAlpha = .26; fill(g, ell(dir === 2 ? .8 : 0, -20.8, dir === 2 ? 6 : 7.4, dir === 1 ? 2 : 2.9), mix(C[0], '#3a1c50', .6)); g.globalAlpha = 1; });
+  if (dir === 0) carry(-(sx + 2.2), -10.6 - sw * 1.7, -.3);
   // ---- front or back arms
   /** hands for the feelings. High hands are drawn over the face */
   const rest = n => [n * (sx + 1.7), -10.2], handAt = ([x, y]) => y < -19 ? [x * (Math.abs(x) < 9 ? hx : 1), -20 + (y + 20) * hy + (EM.hy || 0)] : [x, y], armsAct = late => { for (const n of [-1, 1]) { const w = (n < 0 ? EM.l : EM.r) || rest(n), [x, y] = handAt(w); if ((w[1] < -18.4 && Math.abs(x) < 10) !== late) continue; if (EM.el) { arm(n * sx, -17, n * (sx + 3.4), -13.4, sleeve); } arm(EM.el ? n * (sx + 3) : n * sx, EM.el ? -13.6 : -17, dir === 1 ? -x : x, y, sleeve); } };
@@ -207,7 +212,7 @@ function person(g, L, dir, pose, ph) {
 const cache = new Map();
 /** a frame of someone. dir: 0 front, 1 back, 2 right, 3 left */
 export function frame(L, dir, pose = 'stand', n = 0) {
-  const k = [build.id, bodyOf(L), L.skin, L.hair, L.style, L.eyes, L.outfit, L.cloth, L.extra, L.hat || 0, L.shoe || 0, dir === 3 ? 2 : dir, pose, n].join(); let s = cache.get(k);
-  if (!s) { if (cache.size > 700) cache.clear(); const job = pose.startsWith('t_'), em = pose.startsWith('e_'); s = art(job ? 84 : em ? 60 : L.hat || L.extra > 2 || L.outfit > 3 ? 54 : 40, job || em ? 70 : L.hat ? 66 : 52, job ? 12 : 4, g => person(g, L, dir === 3 ? 2 : dir, pose, n / 8 * Math.PI * 2)); cache.set(k, s); }
+  const k = [build.id, L.tool || '', bodyOf(L), L.skin, L.hair, L.style, L.eyes, L.outfit, L.cloth, L.extra, L.hat || 0, L.shoe || 0, dir === 3 ? 2 : dir, pose, n].join(); let s = cache.get(k);
+  if (!s) { if (cache.size > 700) cache.clear(); const job = pose.startsWith('t_'), em = pose.startsWith('e_'); s = art(job || L.tool ? 84 : em ? 60 : L.hat || L.extra > 2 || L.outfit > 3 ? 54 : 40, job || em || L.tool ? 70 : L.hat ? 66 : 52, job ? 12 : 4, g => person(g, L, dir === 3 ? 2 : dir, pose, n / 8 * Math.PI * 2)); cache.set(k, s); }
   return s;
 }

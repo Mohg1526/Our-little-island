@@ -22,6 +22,7 @@ const small = (s, x) => ({ s, ...x });
 /** hw and d: half the width and the depth of the solid part. flat: you can walk over it */
 export const YARD = {
   bed4: { name: 'Garden bed', bed: 4, hw: 62, d: 26, cost: 1 }, bed3: { name: 'Small garden bed', bed: 3, hw: 47, d: 26 },
+  soil: { name: 'Soil', bed: 1, soil: 1, hw: 15, d: 24 },
   mail: { name: 'Mailbox', s: T.mailbox, hw: 6, d: 4, tag: 'mail', keep: 1 },
   aptree: { name: 'Apple tree', price: 90, s: T.tree('apple', 1), bare: T.tree('leafy', 1), hw: 7, d: 6, tag: 'apple' },
   pink: { name: 'Blossom tree', price: 70, s: T.tree('blossom', 2), hw: 7, d: 6 }, gold: { name: 'Autumn tree', price: 70, s: T.tree('autumn', 3), hw: 7, d: 6 }, green: { name: 'Leafy tree', price: 50, s: T.tree('leafy', 5), hw: 7, d: 6 },
@@ -41,9 +42,9 @@ export const YARD = {
   icelan: { name: 'Ice lantern', price: 55, isle: 'frost', s: WILD.icelan.s, hw: 6, d: 5, light: ['#9ce4ff', 48, -12] }, snowm: { name: 'Snowman', price: 75, isle: 'frost', s: WILD.snowm.s, hw: 11, d: 7 }, spruce: { name: 'Snowy pine', price: 100, isle: 'frost', s: WILD.sp1.s, hw: 7, d: 6 } };
 Object.assign(YARD, { gcrys: { name: 'Crystal cluster', price: 80, isle: 'gem', s: WILD.gcr.s, hw: 11, d: 6, light: ['#c4a4ff', 40, -10] }, gmush: { name: 'Glowing mushrooms', price: 65, isle: 'gem', s: WILD.gmu.s, hw: 10, d: 5, light: ['#7cf4e0', 40, -9] } });
 Object.assign(YARD, HOUSES, D_YARD);
-for (const k in YARD) { const o = YARD[k]; if (o.bed) o.s = T.bed(o.bed, 0); }
+for (const k in YARD) { const o = YARD[k]; if (o.bed) o.s = o.soil ? T.soil(0, 0) : T.bed(o.bed, 0); }
 /** what a new island starts with, and what is waiting in your bag */
 export const START_YARD = [['a', 'bed4', 240, 512], ['mail', 'mail', 456, 374], ['t1', 'aptree', 165, 312], ['t2', 'aptree', 100, 352]], START_BAG = { fence: 4, post: 2, bench: 1, fl1: 2, b2: 2 };
-export const solidAt = (f, x, y) => { const o = YARD[f.k]; if (!o || o.flat) return false; if (o.bed) return Math.abs(x - f.x) < o.hw + 5 && y > f.y - 17 && y < f.y + 14; if (!(y > f.y - (f.cut ? 4 : o.d) - 1 && y < f.y + 4)) return false; return o.posts ? o.posts.some(q => Math.abs(x - f.x - q) < o.hw + 4) : Math.abs(x - f.x) < o.hw + 5; };
+export const solidAt = (f, x, y) => { const o = YARD[f.k]; if (!o || o.flat || o.bed) return false; if (!(y > f.y - (f.cut ? 4 : o.d) - 1 && y < f.y + 4)) return false; return o.posts ? o.posts.some(q => Math.abs(x - f.x - q) < o.hw + 4) : Math.abs(x - f.x) < o.hw + 5; };
 /** the box a thing takes up when you place it: left, top, right, bottom */
-export const area = f => { const o = YARD[f.k]; if (o.bed) return [f.x - o.hw, f.y - 15, f.x + o.hw, f.y + 11]; if (o.flat) { const w = o.s.w * .36; return [f.x - w, f.y - o.s.up * .5, f.x + w, f.y]; } const w = o.wide || o.hw; return [f.x - w, f.y - o.d, f.x + w, f.y]; };
+export const area = f => { const o = YARD[f.k]; if (o.soil) return [f.x - 15, f.y - 14, f.x + 15, f.y + 10]; if (o.bed) return [f.x - o.hw, f.y - 15, f.x + o.hw, f.y + 11]; if (o.flat) { const w = o.s.w * .36; return [f.x - w, f.y - o.s.up * .5, f.x + w, f.y]; } const w = o.wide || o.hw; return [f.x - w, f.y - o.d, f.x + w, f.y]; };

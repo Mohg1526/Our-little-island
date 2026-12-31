@@ -36,7 +36,7 @@ const mem = (s, k) => { if (!s.mem) s.mem = {}; if (s.mem[k]) return false; s.me
 /** practice makes better. A good meal gives you a quarter more for a while */
 const gain = (s, k, n) => { if (!s.xp) s.xp = {}; const X = s.xp[me.id] || (s.xp[me.id] = {}), a = levelOf(X[k] || 0); X.n = (me.look && me.look.name) || ''; X[k] = (X[k] || 0) + Math.round(n * (me.fed && me.fed.t > Date.now() ? 1.25 : 1)); for (let l = a + 1; l <= levelOf(X[k]); l++) { s.coins += coinsAt(l); const t = trophyAt(k, l); if (t) add(s.bag, t, 1); } };
 const did = (s, k, n = 1) => { if (WORTH[k]) gain(s, WORTH[k][0], WORTH[k][1] * n); if (!s.did[k]) mem(s, k); s.did[k] = (s.did[k] || 0) + n; const d = today(); if (s.today.day !== d) s.today = { day: d, n: {}, got: {} }; const m = s.today.n[me.id] || (s.today.n[me.id] = {}); m[k] = (m[k] || 0) + n; };
-export const bedsOwned = s => s.yard.filter(f => YARD[f.k]?.bed).length + (s.bag.bed4 || 0) + (s.bag.bed3 || 0);
+export const bedsOwned = s => s.yard.filter(f => YARD[f.k]?.bed && f.k !== 'soil').length + (s.bag.bed4 || 0) + (s.bag.bed3 || 0);
 export const can = (s, c) => Object.keys(c).every(k => (s[k] || 0) >= c[k]);
 const pay = (s, c) => { if (!can(s, c)) return false; for (const k in c) s[k] -= c[k]; return true; };
 export const Do = {
@@ -62,7 +62,12 @@ export const Do = {
   buyYard: (k, n = 1) => act(s => { const c = YARD[k].price * n; if (!YARD[k].price || s.coins < c) return false; s.coins -= c; add(s.bag, k, n); return true; }),
   yplace: (k, x, y, id = newId('y')) => act(s => { if (!(s.bag[k] > 0)) return false; add(s.bag, k, -1); s.yard.push({ id, k, x, y, ...(YARD[k].sap ? { t: Date.now() } : {}) }); did(s, YARD[k].sap ? 'grove' : 'yard'); log(s, 'placed', k); return id; }),
   ymove: (id, x, y) => act(s => { const f = s.yard.find(q => q.id === id); if (!f) return false; f.x = x; f.y = y; return true; }),
-  ystore: id => act(s => { const i = s.yard.findIndex(q => q.id === id); if (i < 0 || YARD[s.yard[i].k].keep || s.pets.some(q => q.h === id) || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; add(s.bag, s.yard[i].k, 1); s.yard.splice(i, 1); return true; }),
+  ystore: id => act(s => { const i = s.yard.findIndex(q => q.id === id); if (i < 0 || YARD[s.yard[i].k].keep || s.pets.some(q => q.h === id) || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; if (s.yard[i].k !== 'soil') add(s.bag, s.yard[i].k, 1); s.yard.splice(i, 1); return true; }),
+  /** a new spot of soil, dug with the hoe. Up to 60 of them */
+  till: (x, y, id = newId('g')) => act(s => { const L = s.yard.filter(f => f.k === 'soil'); if (L.length >= 60 || L.some(f => f.x === x && f.y === y)) return false; s.yard.push({ id, k: 'soil', x, y }); did(s, 'till'); return id; }),
+  /** the shovel takes a plant out, or fills the spot in when nothing grows there */
+  unplant: id => act(s => { if (!s.plots[id]) return false; delete s.plots[id]; return true; }),
+  fillIn: id => act(s => { const i = s.yard.findIndex(f => f.id === id && f.k === 'soil'); if (i < 0) return false; delete s.plots[id + '0']; s.yard.splice(i, 1); return true; }),
   path: ch => act(s => { for (const k in ch) ch[k] ? s.paths[k] = ch[k] : delete s.paths[k]; return true; }),
   stairs: () => act(s => { if (s.up || !pay(s, STAIRS)) return false; s.up = 1; did(s, 'stairs'); log(s, 'built the bedroom'); return true; }),
   /** add a room to the house. It starts empty. x: where its door goes, on the new stretch of wall */
