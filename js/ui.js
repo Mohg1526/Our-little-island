@@ -28,5 +28,6 @@ let tt; export const toast = (s, ms = 2600) => { const t = $('toast'); t.innerHT
 
 // iPhones open a text magnifier when you hold a finger down, even where there is nothing to select. Games need holding, so it is turned off everywhere except where you type
 const typing = e => e.closest?.('input,textarea,.code,.letter');
-document.addEventListener('touchstart', e => { const q = e.target; if (!q.closest || typing(q) || q.closest('button,a,label,[data-do],[data-p]')) return; const s = q.closest('#sb,#shots,#tray'); if (q.tagName === 'CANVAS' || !s || document.getElementById('gm') && s.scrollHeight <= s.clientHeight + 2) if (e.cancelable) e.preventDefault(); }, { passive: false });
+// Only the drawn parts of the game: stopping the touch anywhere else would also stop the tap
+document.addEventListener('touchstart', e => { if (e.target.tagName === 'CANVAS' && (e.target.id === 'c' || e.target.id === 'gm') && e.cancelable) e.preventDefault(); }, { passive: false });
 for (const k of ['selectstart', 'contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(k, e => { if (!typing(e.target.nodeType === 1 ? e.target : e.target.parentElement || document.body)) e.preventDefault(); });

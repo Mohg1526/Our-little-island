@@ -550,7 +550,7 @@ addEventListener('resize', size); size();
 const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top)'; document.body.append(probe); let tall = '';
 const fill2 = () => { if (tall || navigator.standalone !== true || innerHeight <= innerWidth) return; const top = probe.offsetHeight, gap = screen.height - innerHeight; if (top > 0 && gap > 0 && gap <= 120) { tall = screen.height + 'px'; document.documentElement.style.setProperty('--h', tall); } }; // chosen once, never switched back, so it can't flicker
 /** phones hold on to old files for a while. If a newer version is out, fetch it all again and start over, but only on the title screen */
-const VERSION = '9'; { const e = $('ver'); if (e) e.textContent = 'Version ' + VERSION; }
+const VERSION = '10'; { const e = $('ver'); if (e) e.textContent = 'Version ' + VERSION; }
 (async () => { try { const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim(); if (!/^\d+$/.test(v) || +v <= +VERSION || sessionStorage.getItem('new' + v)) return; sessionStorage.setItem('new' + v, 1); const L = performance.getEntriesByType('resource').map(q => q.name.split('?')[0]).filter(n => n.startsWith(location.origin) && /\.(js|css)$/.test(n)); await Promise.all([...new Set([location.href.split('#')[0], ...L])].map(n => fetch(n, { cache: 'reload' }))); if (!playing) location.reload(); } catch { } })();
 let seen = ''; const fit = () => { upright(); fill2(); const k = M.clientWidth + 'x' + M.clientHeight + '@' + devicePixelRatio; if (k !== seen) { seen = k; size(); } if ((scrollX || scrollY) && document.activeElement?.matches?.("input,textarea") !== true) scrollTo(0, 0); };
 requestAnimationFrame(() => setTimeout(() => {
