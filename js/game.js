@@ -23,7 +23,7 @@ const inRoom = (m, x, y) => { const R = H.ROOMS[m]; if (R.door && Math.abs(x - R
 const blocked = (m, x, y) => m === 'out' ? World.blocked(x, y, S().beds) : inRoom(m, x, y);
 function walk(q, dx, dy, sp, dt) { const l = Math.hypot(dx, dy); if (l < .01) { q.go = 0; return; } const a = dx / l * sp * dt, b = dy / l * sp * dt, ox = q.x, oy = q.y, stuck = blocked(map, q.x, q.y); if (stuck || !blocked(map, q.x + a, q.y)) q.x += a; if (stuck || !blocked(map, q.x, q.y + b)) q.y += b; q.go = Math.hypot(q.x - ox, q.y - oy) > .04 ? 1 : 0; q.f += dt * 11; q.d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : dy < 0 ? 1 : 0; }
 const unstick = () => { if (!blocked(map, p.x, p.y)) return; for (let r = 4; r < 160; r += 4) for (let a = 0; a < 6.28; a += .4) if (!blocked(map, p.x + Math.cos(a) * r, p.y + Math.sin(a) * r)) { p.x += Math.cos(a) * r; p.y += Math.sin(a) * r; return; } };
-const warp = (m, x, y, d) => { if (next) return; next = { m, x, y, d }; joy = null; sit = null; snd.play('door'); };
+const warp = (m, x, y, d) => { if (next) return; next = { m, x, y, d }; joy = null; sit = null; for (const k in keys) keys[k] = 0; snd.play('door'); };
 const stand = () => { if (sit) { p.x = sit.x; p.y = sit.y; sit = null; } };
 
 // ---------------- what you can use from where you stand
