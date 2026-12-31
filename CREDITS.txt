@@ -1,0 +1,5 @@
+Our Little Island credits
+
+Sound effects: CC0 1.0, by Kenney (kenney.nl) and by OpenGameArt.org and Freesound authors, through the game-sound-effects package. Trimmed, levelled and looped.
+Font: Baloo 2 by Ek Type, SIL Open Font License, from Google Fonts.
+Pictures: drawn for this game.
