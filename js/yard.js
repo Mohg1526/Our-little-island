@@ -39,6 +39,7 @@ export const YARD = {
   jack: { name: 'Pumpkin lantern', price: 45, isle: 'amber', s: WILD.jack.s, hw: 13, d: 8, light: ['#ffb040', 46, -10] }, leafp: { name: 'Leaf pile', price: 16, isle: 'amber', s: WILD.leafp.s, hw: 14, d: 8 }, red: { name: 'Red maple', price: 95, isle: 'amber', s: WILD.au2.s, hw: 7, d: 6 },
   umb: { name: 'Beach umbrella', price: 70, isle: 'shell', s: WILD.umb.s, hw: 3, d: 3, wide: 16 }, castle: { name: 'Sandcastle', price: 40, isle: 'shell', s: WILD.castle.s, hw: 17, d: 9 }, palm: { name: 'Palm tree', price: 110, isle: 'shell', s: WILD.pal1.s, hw: 6, d: 5 },
   icelan: { name: 'Ice lantern', price: 55, isle: 'frost', s: WILD.icelan.s, hw: 6, d: 5, light: ['#9ce4ff', 48, -12] }, snowm: { name: 'Snowman', price: 75, isle: 'frost', s: WILD.snowm.s, hw: 11, d: 7 }, spruce: { name: 'Snowy pine', price: 100, isle: 'frost', s: WILD.sp1.s, hw: 7, d: 6 } };
+Object.assign(YARD, { gcrys: { name: 'Crystal cluster', price: 80, isle: 'gem', s: WILD.gcr.s, hw: 11, d: 6, light: ['#c4a4ff', 40, -10] }, gmush: { name: 'Glowing mushrooms', price: 65, isle: 'gem', s: WILD.gmu.s, hw: 10, d: 5, light: ['#7cf4e0', 40, -9] } });
 Object.assign(YARD, HOUSES, D_YARD);
 for (const k in YARD) { const o = YARD[k]; if (o.bed) o.s = T.bed(o.bed, 0); }
 /** what a new island starts with, and what is waiting in your bag */

@@ -4,9 +4,10 @@ import { WILD } from './wild.js';
 import { hit, land as homeLand } from './world.js';
 import { lantern } from './things.js';
 import { townOn, themeOn, theme } from './drifts.js';
-import { TOWN } from './townart.js';
+import { TOWN, folk } from './townart.js';
+import { FOLK } from './wild.js';
 import { YARD } from './yard.js';
-Object.assign(WILD, TOWN); WILD.t_fount = { get s() { return YARD.fount.s; }, hw: 27, d: 14 };
+Object.assign(WILD, TOWN); FOLK.gem = [folk('bram'), folk('bram', 'blink')]; WILD.t_fount = { get s() { return YARD.fount.s; }, hw: 27, d: 14 };
 const STD = [640, 760, 320, 370, 290, 222];
 /** how big an island is: width, height, middle, and half its size */
 export const dim = k => ISLES[k].dim || STD;
@@ -22,7 +23,11 @@ export const ISLES = {
   frost: { n: 'Frost Hollow', cost: 900, seed: 37, pond: [208, 306, 66, 36], balloon: [506, 506], gate: [-1, 446], road: [[20, 446], [180, 430], [250, 390]], hero: ['igloo', 432, 320], folk: [364, 352], trail: [[506, 518], [420, 440], [364, 370], [432, 336], [340, 400], [250, 390], [208, 356]], who: 'Olwyn the owl', crop: 'snowb', yard: ['icelan', 'snowm', 'spruce'], wants: ['cone', 'snowd', 'icec', 'soup', 'tea', 'smelt'],
     about: 'Soft snow all year. Ice crystals, snowdrops and snowberry seeds.', find: ['cone', 'snowd', 'icec', 'cone', 'snowd', 'cone', 'icec'], fixed: [['snowm', 302, 468], ['slog', 358, 478], ['icelan', 386, 330], ['crys', 130, 340], ['icelan', 494, 346]], trees: ['sp1', 'sp2'], bits: ['snr1', 'snr2', 'crys', 'snr1'],
     grass: ['#c0d2ec', '#d2e0f4', '#e4eefa', '#f6faff'], edge: '#ffffff', hang: ['#f0f6ff', '#c0d4f0', '#8ca4cc'], rock: ['#3a4474', '#4e5e8c', '#687ea6', '#889fbe', '#aac2d6', '#d4e8f2'], wat: ['#3f74a8', '#5490bc', '#74b0d0', '#a4d4e4'], deep: '#34649c', rim: '#e8f6ff', path: ['#a8bcdc', '#b8cae6', '#c8d8ee'], tuft: ['#a4bcdc', '#ffffff', '#8cacd0'], sky: 0, snow: 1,
-    says: ['Whoo goes there? Oh, it’s you! Come in, come in.', 'I read by the light of the ice. It’s very good for mysteries.', 'Snowberries only taste sweet if someone picks them for you.', 'On clear nights the sky here goes green and purple. I never sleep through it.', 'Mittens? With these wings? Don’t be silly. A scarf, though.'] } };
+    says: ['Whoo goes there? Oh, it’s you! Come in, come in.', 'I read by the light of the ice. It’s very good for mysteries.', 'Snowberries only taste sweet if someone picks them for you.', 'On clear nights the sky here goes green and purple. I never sleep through it.', 'Mittens? With these wings? Don’t be silly. A scarf, though.'] },
+  gem: { n: 'Glimmer Rock', cost: 700, seed: 53, pond: [470, 432, 56, 30], balloon: [150, 470], gate: [1, 392], road: [[620, 392], [500, 372], [400, 372], [322, 356]], hero: ['cavem', 320, 318], folk: [404, 344], trail: [[150, 484], [220, 430], [300, 380], [320, 340], [404, 356]], who: 'Bram the miner', crop: 'bell', yard: ['icelan', 'gcrys', 'gmush'], wants: ['g_quartz', 'g_rosequ', 'g_amber', 'g_leaff', 'g_amet', 'apple', 'soup'],
+    about: 'Crystals as tall as trees, and a deep cave full of gems and fossils.', find: ['stone', 'g_quartz', 'stone', 'stone', 'g_quartz', 'stone', 'g_rosequ'], fixed: [['cart', 244, 366], ['gcr', 206, 338], ['gmu', 430, 316]], trees: ['gt1', 'gt2', 'gt2'], bits: ['gcr', 'gmu', 'grk', 'gmu'],
+    grass: ['#7c86a4', '#8a96b2', '#98a6be', '#a8b6ca'], green: ['#6c9c9c', '#7cacaa', '#8cbcb6'], edge: '#ccd6e4', hang: ['#a8b8cc', '#7c88a8', '#5c6488'], rock: ['#38304e', '#4c4468', '#645c84', '#807aa0', '#9e9abc', '#c0bed8'], wat: ['#3c6cb0', '#5088c4', '#6ca8d8', '#9cd4ec'], deep: '#34589c', rim: '#b0b4d0', path: ['#7c7490', '#8c84a0', '#9c94b0'], tuft: ['#6cb0ac', '#b4c4dc', '#9c8cd0'], sky: 0,
+    says: ['Mind your head! I never mind mine, that’s why it’s this shape.', 'Every time the deepest level gets picked clean, I dig a new one overnight. Can’t help it.', 'Tap a sparkling rock three times. Tapping it four times is just showing off.', 'The fossils go to the Professor. Me, I like the shiny ones.', 'Ten levels down there’s something no book knows about. I saw it glitter once.'] } };
 const LAY = [['amber', [366, 352]], ['shell', [452, 446]], ['frost', [306, 466]]]; export let driftDay = 0;
 /** put today's island in place. Same day, same island, for everyone */
 /** some days a tiny shop floats by, with things you can’t get anywhere else */
@@ -77,7 +82,7 @@ export function ground(k) {
 }
 
 // ---- bridges. Each island has one spot at the edge of home, and one on its own edge.
-export const HEAD = { amber: [-1, 478], frost: [1, 352], shell: [1, 556] }, SPAN = 136;
+export const HEAD = { amber: [-1, 478], frost: [1, 352], shell: [1, 556], gem: [-1, 592] }, SPAN = 136;
 const DK = {}; /** a bridge deck seen from home ('out') or from its island: dir (which way it leads), e (where the ground ends), end, y */
 export const deck = (m, k) => DK[m + k] || (DK[m + k] = (() => { const [dir, y] = m === 'out' ? HEAD[k] : ISLES[k].gate, ok = m === 'out' ? homeLand : (a, b) => land(k, a, b); let e = 320 + (m === 'out' ? 80 : 0); while (ok(e, y - 8) && ok(e, y + 8) && ok(e, y)) e += dir; return { dir, y, e, end: e + dir * SPAN }; })());
 export const onDeck = (m, k, x, y) => { const d = deck(m, k), u = (x - d.e) * d.dir; return u > -46 && u < SPAN && Math.abs(y - d.y) < 9; };
