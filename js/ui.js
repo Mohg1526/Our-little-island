@@ -1,5 +1,6 @@
 // Panels, buttons and little pictures in them.
 import * as T from './things.js';
+import { ITEM, CARD } from './wild.js';
 import { FURN } from './home.js';
 import { YARD } from './yard.js';
 import { CROPS, EXTRA, FISH, MEALS } from './data.js';
@@ -8,7 +9,7 @@ export const $ = i => document.getElementById(i);
 export const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const pics = {};
 const bag = c => T.crop(c);
-export const pic = (k, h = 44) => { let u = pics[k]; if (!u) { const s = k === 'coin' ? null : k.startsWith('seed:') ? T.packet(k.slice(5)) : k === 'wood' || k === 'stone' || k === 'shell' ? T.pickup[k]   : k === 'apple' ? T.appleS : FISH[k] || MEALS[k] ? foodPic(k) : CROPS[k] ? bag(k) : (FURN[k] || YARD[k]).s; u = pics[k] = [s.c.toDataURL(), s.c.width, s.c.height]; } const z = Math.min(h / u[2], h * 1.25 / u[1]), q = z > 1 ? Math.max(1, Math.floor(z * 2) / 2) : z; return `<img alt="" src="${u[0]}" style="width:${u[1] * q}px;height:${u[2] * q}px">`; };
+export const pic = (k, h = 44) => { let u = pics[k]; if (!u) { const s = k === 'coin' ? null : ITEM[k] ? ITEM[k] : k.startsWith('isle:') ? CARD[k.slice(5)] : k.startsWith('seed:') ? T.packet(k.slice(5)) : k === 'wood' || k === 'stone' || k === 'shell' ? T.pickup[k]   : k === 'apple' ? T.appleS : FISH[k] || MEALS[k] ? foodPic(k) : CROPS[k] ? bag(k) : (FURN[k] || YARD[k]).s; u = pics[k] = [s.c.toDataURL(), s.c.width, s.c.height]; } const z = Math.min(h / u[2], h * 1.25 / u[1]), q = z > 1 ? Math.max(1, Math.floor(z * 2) / 2) : z; return `<img alt="" src="${u[0]}" style="width:${u[1] * q}px;height:${u[2] * q}px">`; };
 export const coin = n => `<b class="coin">${n}</b>`;
 export const nameOf = k => (CROPS[k] || EXTRA[k] || {}).n || (FURN[k] || YARD[k] || {}).name || k;
 let clicks = {}, closing = null;

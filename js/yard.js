@@ -1,6 +1,7 @@
 // Everything you can put outside: what it looks like, what it costs and which part is solid.
 import { art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix, hash, crown, LEAF } from './draw.js';
 import * as T from './things.js';
+import { WILD } from './wild.js';
 const W = ramp('#b9794e'), WD = ramp('#8f5a40'), WL = ramp('#d9a066'), ST = ramp('#b5aeb8'), CR = ramp('#f4e6cc');
 const bloom = (g, x, y, c, k = 1) => { for (let i = 0; i < 5; i++) fill(g, ell(x + Math.cos(i * 1.257 - 1.57) * 2 * k, y + Math.sin(i * 1.257 - 1.57) * 2 * k, 1.5 * k), i > 2 ? mix(c, '#7a5aa0', .16) : c); fill(g, ell(x, y, 1.1 * k), c === '#ffd663' ? '#e88a3c' : '#f5b740'); };
 const patch = c => art(46, 24, 6, g => { for (let i = 0; i < 16; i++) { const x = (hash(i, 1) - .5) * 34, y = -4 + (hash(i, 2) - .5) * 10; line(g, `M${x} ${y}q1 -4 ${(hash(i, 3) - .5) * 6} -7`, i % 2 ? '#5f9e5a' : '#7cb868', 1.4); } [[-15, -9], [-5, -12], [6, -11], [16, -9], [-11, -4], [0, -5], [11, -4], [-3, 0], [6, 1]].forEach(([x, y], i) => bloom(g, x, y, i % 4 === 3 ? '#fff9ee' : c, 1.15)); }, { dark: .62 });
@@ -31,7 +32,11 @@ export const YARD = {
   b1: { name: 'Pink bush', price: 14, s: T.bush('#ff9ab4', 1), hw: 14, d: 8 }, b2: { name: 'White bush', price: 14, s: T.bush('#fff6ea', 2), hw: 14, d: 8 }, b3: { name: 'Purple bush', price: 14, s: T.bush('#b79ae8', 3), hw: 14, d: 8 }, b4: { name: 'Green bush', price: 10, s: T.bush(0, 4), hw: 14, d: 8 },
   topi: { name: 'Topiary', price: 32, s: topiary, hw: 8, d: 6 }, barrel: { name: 'Flower barrel', price: 26, s: barrel, hw: 11, d: 7 }, crates: { name: 'Fruit crates', price: 22, s: T.crates, hw: 15, d: 9 },
   scare: { name: 'Scarecrow', price: 38, s: T.scarecrow, hw: 7, d: 5 }, gnome: { name: 'Garden gnome', price: 28, s: gnome, hw: 7, d: 5 }, mush: { name: 'Mushrooms', price: 12, s: mush, hw: 11, d: 5 }, bath: { name: 'Bird bath', price: 42, s: bath, hw: 8, d: 5 }, house: { name: 'Bird house', price: 30, s: birdhouse, hw: 4, d: 3 },
-  rock1: { name: 'Big stone', price: 6, s: T.stone(1), hw: 9, d: 7 }, rock2: { name: 'Small stone', price: 4, s: T.stone(0), hw: 8, d: 5 } };
+  rock1: { name: 'Big stone', price: 6, s: T.stone(1), hw: 9, d: 7 }, rock2: { name: 'Small stone', price: 4, s: T.stone(0), hw: 8, d: 5 },
+  // only sold on the other islands
+  jack: { name: 'Pumpkin lantern', price: 45, isle: 'amber', s: WILD.jack.s, hw: 13, d: 8, light: ['#ffb040', 46, -10] }, leafp: { name: 'Leaf pile', price: 16, isle: 'amber', s: WILD.leafp.s, hw: 14, d: 8 }, red: { name: 'Red maple', price: 95, isle: 'amber', s: WILD.au2.s, hw: 7, d: 6 },
+  umb: { name: 'Beach umbrella', price: 70, isle: 'shell', s: WILD.umb.s, hw: 3, d: 3, wide: 16 }, castle: { name: 'Sandcastle', price: 40, isle: 'shell', s: WILD.castle.s, hw: 17, d: 9 }, palm: { name: 'Palm tree', price: 110, isle: 'shell', s: WILD.pal1.s, hw: 6, d: 5 },
+  icelan: { name: 'Ice lantern', price: 55, isle: 'frost', s: WILD.icelan.s, hw: 6, d: 5, light: ['#9ce4ff', 48, -12] }, snowm: { name: 'Snowman', price: 75, isle: 'frost', s: WILD.snowm.s, hw: 11, d: 7 }, spruce: { name: 'Snowy pine', price: 100, isle: 'frost', s: WILD.sp1.s, hw: 7, d: 6 } };
 for (const k in YARD) { const o = YARD[k]; if (o.bed) o.s = T.bed(o.bed, 0); }
 /** what a new island starts with, and what is waiting in your bag */
 export const START_YARD = [['a', 'bed4', 240, 512], ['mail', 'mail', 456, 374], ['t1', 'aptree', 165, 312], ['t2', 'aptree', 100, 352]], START_BAG = { fence: 4, post: 2, bench: 1, fl1: 2, b2: 2 };
