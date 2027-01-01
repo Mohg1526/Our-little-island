@@ -25,11 +25,12 @@ const FOUND = { ore: { n: 'Star ore', sell: 10, mon: 1 }, starp: { n: 'Star piec
 export const EXTRA = { apple: { n: 'Apple', sell: 7 }, shell: { n: 'Shell', sell: 18 }, ...FOUND, ...FISH, ...MEALS, ...BUGS };
 export { FISH, MEALS, BUGS, GEMS };
 /** every fish can go on the grill. Hidden from lists on purpose, so they are not recipes or book pages, but looking one up by name works */
-for (const k in FISH) { const q = { n: 'Grilled ' + FISH[k].n.toLowerCase(), of: { [k]: 1 }, grill: k, get sell() { return Math.max(1, Math.round(FISH[k].sell * 1.2)); } }; for (const o of [MEALS, EXTRA]) Object.defineProperty(o, 'gr_' + k, { value: q }); }
+for (const k in FISH) { const q = { n: 'Grilled ' + FISH[k].n.toLowerCase(), of: { [k]: 1 }, grill: k, get sell() { return Math.max(1, Math.round(FISH[k].sell * 1.1)); } }; for (const o of [MEALS, EXTRA]) Object.defineProperty(o, 'gr_' + k, { value: q }); }
 export const grilled = s => Object.keys(s.crops).filter(k => k.startsWith('gr_') && EXTRA[k]);
 /** it rains for about three hours now and then, the same for everyone */
 export const rainAt = t => hash(Math.floor(t / 10800e3), 77) < .2;
-export const fishFor = (night, rain, r, isle) => { const a = Object.entries(FISH).filter(([, f]) => (f.isle === isle || f.isle === '*') && (!f.night || night) && (!f.rain || rain)); let q = r * a.reduce((n, [, f]) => n + f.w, 0); for (const [k, f] of a) if ((q -= f.w) <= 0) return k; return a[0][0]; };
+/** last: what you caught just now. The same fish again is a lot less likely. On the daily islands, fish from the open sky swim along */
+export const fishFor = (night, rain, r, isle, last = []) => { const a = Object.entries(FISH).filter(([, f]) => (f.isle === isle || f.isle === '*' || f.isle === '~' && FISH['f' + isle]) && (!f.night || night) && (!f.rain || rain)).map(([k, f]) => [k, { w: f.w * [1, .3, .12][Math.min(2, last.filter(q => q === k).length)] }]); let q = r * a.reduce((n, [, f]) => n + f.w, 0); for (const [k, f] of a) if ((q -= f.w) <= 0) return k; return a[0][0]; };
 export const STAIRS = { coins: 220, wood: 12, stone: 8 };
 /** what each of the four building steps of a bridge needs. You can bring it bit by bit */
 export const BRIDGE = { amber: [{ wood: 10, stone: 6 }, { wood: 14, acorn: 6 }, { wood: 10, nut: 8, coins: 200 }, { stone: 10, shroom: 3, corn: 3 }], shell: [{ wood: 12, stone: 10 }, { wood: 18, shell: 6 }, { wood: 14, starf: 6, coins: 350 }, { stone: 12, coral: 4, melon: 2 }], frost: [{ wood: 14, stone: 14 }, { wood: 20, cone: 8 }, { wood: 16, snowd: 6, coins: 500 }, { stone: 16, icec: 4, snowb: 4 }], gem: [{ wood: 14, stone: 18 }, { wood: 20, g_quartz: 5 }, { wood: 16, g_rosequ: 4, coins: 450 }, { stone: 20, g_amet: 3, g_leaff: 2 }] };

@@ -37,6 +37,8 @@ const whole = (w, alone) => { const s = { ...fresh(), ...upgrade(w) }; for (cons
   if (!w.grow) { s.grow = {}; const off = (m, x, y) => MOVED[m] && [[-18, 0], [18, 0], [0, -14], [0, 16]].some(([a, b]) => !onIsle(m, x + a, y + b, 0)); s.fields = (s.fields || []).filter(f => { if (!off(f.m, f.x, f.y)) return true; const p = s.plots[f.id + '0']; if (p) { s.box.seeds[p.k] = (s.box.seeds[p.k] || 0) + 1; delete s.plots[f.id + '0']; } return false; }); for (const k in s.build || {}) if (off(s.build[k].m, s.build[k].x, s.build[k].y)) delete s.build[k]; }
   // the animal village
   if (!s.isles.vil) s.isles = { ...s.isles, vil: 1 }; if (!s.vyard || !s.vyard.some(f => f.k === 'vcafe')) s.vyard = [...(s.vyard || []), ...VSTART.filter(q => !(s.vyard || []).some(f => f.id === q[0])).map(([id, k, x, y]) => ({ id, k, x, y }))]; if (!s.vpaths) s.vpaths = {};
+  // the docks are yours now: move them, turn them, put them away
+  if (!w.docks) { s.docks = 1; s.yard = [...s.yard, { id: 'dock0', k: 'dock', x: 575, y: 368 }]; s.vyard = [...s.vyard, { id: 'dock1', k: 'dock', x: 742, y: 378 }]; } if (!s.pool) s.pool = {}; if (!s.vpool) s.vpool = {};
   // fences and gates are on the same squares as the paths now
   if (!w.lined) { s.lined = 1; s.bag = { ...s.bag }; s.yard = lineUp(s.yard, s.bag); s.vyard = lineUp(s.vyard, s.bag); }
   return s; };
@@ -100,7 +102,7 @@ export const Do = {
   vOrder: (i, who, d, seat) => act(s => { const v = vil(s), q = v.q || (v.q = []); if (i - (v.last || 0) < 6 || q.some(o => o.s === seat || o.who === who)) return false; v.last = i; q.push({ i, who, d, s: seat, t: Date.now() }); return true; }),
   vClear: i => act(s => { const v = vil(s), n = (v.q || []).length; v.q = (v.q || []).filter(o => o.i !== i); return v.q.length < n; }),
   vSwap: (i, d) => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.e || !(s.crops[d] > 0)) return false; o.d = d; return true; }),
-  vServe: (i, day, pay) => act(s => { const v = vil(s), o = (v.q || []).find(q => q.i === i); if (!o || o.e || !(s.crops[o.d] > 0)) return false; add(s.crops, o.d, -1); o.e = Date.now(); if (v.day !== day) { v.day = day; v.n = 0; } v.n++; v.pts = (v.pts || 0) + 1; const less = v.n > 10; if (less) pay = Math.max(1, Math.round(pay / 6)); s.coins += pay; if (!v.seen) v.seen = {}; v.seen[o.who] = (v.seen[o.who] || 0) + 1; fond(s, o.who, 1); gain(s, 'cook', 9); did(s, 'served'); return { pay, less }; }),
+  vServe: (i, day, pay) => act(s => { const v = vil(s), o = (v.q || []).find(q => q.i === i); if (!o || o.e || !(s.crops[o.d] > 0)) return false; add(s.crops, o.d, -1); o.e = Date.now(); if (v.day !== day) { v.day = day; v.n = 0; } v.n++; v.pts = (v.pts || 0) + 1; const less = v.n > 6; if (less) pay = Math.max(1, Math.round(pay / 6)); s.coins += pay; if (!v.seen) v.seen = {}; v.seen[o.who] = (v.seen[o.who] || 0) + 1; fond(s, o.who, 1); gain(s, 'cook', 9); did(s, 'served'); return { pay, less }; }),
   pantry: q => act(s => { let c = 0; for (const k in q) c += PANTRY[k] * q[k]; if (!c || s.coins < c) return false; s.coins -= c; for (const k in q) got(s, k, q[k]); return true; }),
   vBuy: (k, c) => act(s => { const v = vil(s); if (v.free) { if (s.coins < c.coins || s.wood < c.wood || s.stone < c.stone) return false; s.coins -= c.coins; s.wood -= c.wood; s.stone -= c.stone; } v.free = 1; add(s.bag, k, 1); return true; }),
   vIn: (k, h) => act(s => { const v = vil(s); if (!s.vyard.some(f => f.id === h) || Object.values(v.folk).some(q => q.h === h) || (s.pals || []).some(q => q.h === h)) return false; const p = (s.pals || []).find(q => q.id === k); if (p) { p.h = h; return true; } if (v.folk[k]) return false; v.folk[k] = { h, f: 0, t: Date.now() }; log(s, 'moved in', k); return true; }),
@@ -161,6 +163,13 @@ export const Do = {
   /** the shovel takes a plant out, or fills the spot in when nothing grows there */
   unplant: id => act(s => { if (!s.plots[id]) return false; delete s.plots[id]; return true; }),
   fillIn: id => act(s => { const j = (s.fields || []).findIndex(f => f.id === id); if (j >= 0) { delete s.plots[id + '0']; s.fields.splice(j, 1); return true; } const i = s.yard.findIndex(f => f.id === id && f.k === 'soil'); if (i < 0) return false; delete s.plots[id + '0']; s.yard.splice(i, 1); return true; }),
+  /** something from the water that isn't a fish */
+  loot: q => act(s => { s.coins += q.coins || 0; s.wood += q.wood || 0; s.stone += q.stone || 0; for (const k in q.crops || {}) got(s, k, q.crops[k]); for (const k in q.bag || {}) { add(s.bag, k, q.bag[k]); if (k.startsWith('d_duck')) { if (!s.ducks) s.ducks = {}; s.ducks[k] = 1; } } for (const k in q.seeds || {}) add(s.seeds, k, q.seeds[k]); did(s, 'loot'); return true; }),
+  /** party decorations: where you moved them, or 0 when they are put away */
+  fest: (kind, i, at) => act(s => { if (!s.fest || s.fest.kind !== kind) s.fest = { kind, at: {} }; if (i === 'all') s.fest.at = {}; else s.fest.at[i] = at; return true; }),
+  shore: (ch, m) => act(s => { const k = m === 'vil' ? 'vshore' : 'shore', P = { ...(s[k] || {}) }; for (const q in ch) P[q] = ch[q]; s[k] = P; return true; }),
+  /** dig water (1), fill it in (2), or leave a square as the island made it (0) */
+  pool: (ch, m) => act(s => { const k = m === 'vil' ? 'vpool' : 'pool', P = { ...s[k] }, W = m === 'vil' ? s.vpaths : s.paths; for (const q in ch) { if (ch[q]) P[q] = ch[q]; else delete P[q]; if (ch[q] === 1) delete W[q]; } s[k] = P; return true; }),
   path: (ch, m) => act(s => { const P = m === 'vil' ? s.vpaths : s.paths; for (const k in ch) ch[k] ? P[k] = ch[k] : delete P[k]; return true; }),
   stairs: () => act(s => { if (s.up || !pay(s, STAIRS)) return false; s.up = 1; did(s, 'stairs'); log(s, 'built the bedroom'); return true; }),
   /** add a room to the house. It starts empty. x: where its door goes, on the new stretch of wall */
@@ -210,7 +219,7 @@ export const Do = {
   /** stars: how well it went, 1 to 3. Three stars earn a little tip */
   /** you helped someone cook: they keep the plates, you both learn */
   helped: (k, stars = 1) => act(s => { gain(s, 'cook', (10 + Math.min(38, MEALS[k].sell / 3.2)) * (.65 + stars * .25)); did(s, 'team'); return true; }),
-  cook: (k, stars = 1, plates = 1, free = 0) => act(s => { const m = MEALS[k], of = free ? {} : m.of; if (!free && ((m.lv || 1) > lv(s, me.id, 'cook') && !s.book[k]) || Object.keys(of).some(q => (s.crops[q] || 0) < of[q])) return false; for (const q in of) add(s.crops, q, -of[q]); const first = !s.book[k]; got(s, k, plates); if (plates > 1) did(s, 'team'); if (!s.stars) s.stars = {}; const best = stars > (s.stars[k] || 0); if (best) s.stars[k] = stars; const tip = stars > 2 && !free ? Math.max(5, Math.round(m.sell * .12)) : 0; s.coins += tip; gain(s, 'cook', (10 + Math.min(38, m.sell / 3.2)) * (.55 + stars * .25)); did(s, 'cook'); log(s, 'cooked', k); return { first, best, tip }; }),
+  cook: (k, stars = 1, plates = 1, free = 0) => act(s => { const m = MEALS[k], of = free ? {} : m.of; if (!free && ((m.lv || 1) > lv(s, me.id, 'cook') && !s.book[k]) || Object.keys(of).some(q => (s.crops[q] || 0) < of[q])) return false; for (const q in of) add(s.crops, q, -of[q]); const first = !s.book[k]; got(s, k, plates); if (plates > 1) did(s, 'team'); if (!s.stars) s.stars = {}; const best = stars > (s.stars[k] || 0); if (best) s.stars[k] = stars; const tip = stars > 2 && !free ? Math.max(1, Math.round(m.sell * .08)) : 0; s.coins += tip; gain(s, 'cook', (10 + Math.min(38, m.sell / 3.2)) * (.55 + stars * .25)); did(s, 'cook'); log(s, 'cooked', k); return { first, best, tip }; }),
   eat: k => act(s => { if (!(s.crops[k] > 0)) return false; add(s.crops, k, -1); did(s, 'eat'); log(s, 'ate', k); return true; }),
   buyLook: (k, price) => act(s => { if (s.own[k] || s.coins < price) return false; s.coins -= price; s.own[k] = 1; did(s, 'furn'); return true; }),
   look: (what, room, i) => act(s => { s[what][room] = i; return true; }),

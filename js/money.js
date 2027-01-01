@@ -1,5 +1,5 @@
 /** what things cost and what they sell for. Everything is tuned here, in one place */
-import { CROPS, EXTRA, GOALS, PLANS, BIGGER, STAIRS, BRIDGE, GROW } from './data.js';
+import { CROPS, EXTRA, FISH, MEALS, GOALS, PLANS, BIGGER, STAIRS, BRIDGE, GROW } from './data.js';
 import { FURN } from './home.js';
 import { YARD } from './yard.js';
 import { SHOP } from './people.js';
@@ -10,6 +10,7 @@ import './more.js';
 import './fences.js';
 import './homes.js';
 import './craft.js';
+import './ducks.js';
 import './lumber.js';
 import './drifts.js';
 import './pets.js';
@@ -21,6 +22,9 @@ const once = new Set(), scale = (o, k, n, f = tidy) => { if (!o || !(o[k] > 0) |
 const plain = n => Math.max(1, Math.round(n));
 for (const o of Object.values(CROPS)) { if (o.seed) o.seed = plain(o.seed * SEED); o.sell = plain(o.sell * EARN); }
 for (const o of Object.values(EXTRA)) scale(o, 'sell', EARN, plain);
+/* fish are quick to catch, so they don't pay much. Cooking makes things a little more valuable, never a lot */
+for (const o of Object.values(FISH)) o.sell = plain(o.sell * (o.leg ? .32 : .55));
+for (const o of Object.values(MEALS)) { const in_ = Object.entries(o.of).reduce((n, [k, c]) => n + c * ((CROPS[k] || EXTRA[k])?.sell || 1), 0); o.sell = plain(Math.min(o.sell, Math.max(o.sell * .5, in_ * 1.12 + 2))); }
 for (const o of Object.values(FURN)) scale(o, 'price', COST);
 for (const o of Object.values(YARD)) scale(o, 'price', o.tag === 'pet' ? COST : OUT);
 for (const q of SHOP) scale(q, 3, COST);
