@@ -10,10 +10,11 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0
 const pics = {};
 const bag = c => T.crop(c);
 /** the drawing of a thing */
-export const picOf = k => k === 'coin' ? null : k.startsWith('w:') ? WILD[k.slice(2)].s : ITEM[k] ? ITEM[k] : k.startsWith('isle:') ? CARD[k.slice(5)] : k.startsWith('seed:') ? T.packet(k.slice(5)) : k === 'wood' || k === 'stone' || k === 'shell' ? T.pickup[k]   : k === 'apple' ? T.appleS : FISH[k] || MEALS[k] ? foodPic(k) : CROPS[k] ? bag(k) : (FURN[k] || YARD[k]).s;
+export const picOf = k => k === 'coin' ? null : k.startsWith('y:') ? (FURN[k.slice(2)] || YARD[k.slice(2)]).s : k.startsWith('w:') ? WILD[k.slice(2)].s : ITEM[k] ? ITEM[k] : k.startsWith('isle:') ? CARD[k.slice(5)] : k.startsWith('seed:') ? T.packet(k.slice(5)) : k === 'wood' || k === 'stone' || k === 'shell' ? T.pickup[k]   : k === 'apple' ? T.appleS : FISH[k] || MEALS[k] ? foodPic(k) : CROPS[k] ? bag(k) : (FURN[k] || YARD[k]).s;
 export const pic = (k, h = 44) => { let u = pics[k]; if (!u) { const s = picOf(k); u = pics[k] = [s.c.toDataURL(), s.c.width, s.c.height]; } const z = Math.min(h / u[2], h * 1.25 / u[1]), q = z > 1 ? Math.max(1, Math.floor(z * 2) / 2) : z; return `<img alt="" src="${u[0]}" style="width:${u[1] * q}px;height:${u[2] * q}px">`; };
 export const coin = n => `<b class="coin">${n}</b>`;
-export const nameOf = k => (CROPS[k] || EXTRA[k] || {}).n || (FURN[k] || YARD[k] || {}).name || k;
+/** two things to place have the same short name as something to eat. placeKey(k) means the one you place */ export const placeKey = k => k === 'jam' || k === 'fcandy' ? 'y:' + k : k;
+export const nameOf = k => k.startsWith('y:') ? (YARD[k.slice(2)] || FURN[k.slice(2)]).name : (CROPS[k] || EXTRA[k] || {}).n || (FURN[k] || YARD[k] || {}).name || k;
 let clicks = {}, closing = null;
 /** open a panel. on: what each data-do button runs */
 export function sheet(title, html, on = {}, done) { clicks = on; closing = done || null; $('st').textContent = title; $('sb').innerHTML = html; $('sheet').hidden = false; $('shade').hidden = false; $('sb').scrollTop = 0; }

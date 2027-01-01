@@ -3,10 +3,10 @@ import { CROPS, EXTRA, MEALS } from './data.js';
 import { YARD } from './yard.js';
 import { FURN } from './home.js';
 import { art, cel, fill, line, rr, P, ell } from './draw.js';
-import { $, esc, pic, nameOf, sheet, refresh, shut, toast } from './ui.js';
+import { $, esc, pic, nameOf, sheet, refresh, shut, toast, placeKey } from './ui.js';
 const btn = (t, d, on = true, c = '') => `<button class="btn ${c}" data-do="${d}" ${on ? '' : 'disabled'}>${t}</button>`;
 const GROUPS = [['Seeds', 'seeds', () => true], ['Food', 'crops', k => k in MEALS || k in CROPS || k === 'apple'], ['Finds and catches', 'crops', k => !(k in MEALS || k in CROPS || k === 'apple')], ['Things to place', 'bag', () => true]];
-const face = (p, k) => p === 'seeds' ? 'seed:' + k : k, title = (p, k) => p === 'seeds' ? nameOf(k) + ' seed' : p === 'bag' ? (YARD[k] || FURN[k])?.name || k : nameOf(k);
+const face = (p, k) => p === 'seeds' ? 'seed:' + k : p === 'bag' ? placeKey(k) : k, title = (p, k) => p === 'seeds' ? nameOf(k) + ' seed' : p === 'bag' ? (YARD[k] || FURN[k])?.name || k : nameOf(k);
 const real = (p, k) => p === 'seeds' ? CROPS[k] : p === 'bag' ? YARD[k] || FURN[k] : CROPS[k] || EXTRA[k];
 /** the present: the box and its lid */
 const PART = []; const part = i => PART[i] || (PART[i] = art(96, [56, 44][i], 6, i ? g => { cel(g, rr(-40, -14, 80, 15, 3), '#f490a4', 2, 5); fill(g, rr(-7, -13, 14, 13, 0), '#fff0c8'); for (const n of [-1, 1]) { cel(g, P(`M0 -14C${n * 6} -36 ${n * 32} -38 ${n * 28} -22C${n * 26} -12 ${n * 10} -12 0 -14Z`), '#ffe08c', 1.6, 5); fill(g, ell(n * 17, -23, 5, 4, n * .4), '#d8a848'); } cel(g, ell(0, -16, 6, 5.400), '#ffd45c', 1.300, 3); } : g => { const b = P('M-36 -46L36 -46L33 0L-33 0Z'); cel(g, b, '#ec7088', 2.200, 8); for (let i = 0; i < 12; i++) fill(g, ell(-29 + i % 6 * 11.600, -34 + (i / 6 | 0) * 20 + i % 2 * 5, 2.200), '#ffd0d8'); fill(g, P('M-7 -45L7 -45L6.500 -1L-6.5 -1Z'), '#fff0c8'); line(g, 'M-7 -44L-6.500 -2M7 -44L6.5 -2', '#e0c080', 1); }, { q: 4 }).c.toDataURL());
