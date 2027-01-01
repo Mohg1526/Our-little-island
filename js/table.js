@@ -3,6 +3,8 @@ import { Z, art, cel, fill, line, ell, put, box, hash, disc } from './draw.js';
 import { biteOf, bitten } from './feel.js';
 import { MEALS } from './data.js';
 import { topOf } from './home.js';
+import { YARD } from './yard.js';
+import { turnSeat } from './turned.js';
 import { edible } from './petlife.js';
 import { esc, nameOf, pic, sheet, shut, toast } from './ui.js';
 const EATS = 9000, TABLE = f => /^(dine|tea|c_table|games)$|_table$/.test(f.k) ? topOf(f) : null;
@@ -10,7 +12,7 @@ const dish = art(26, 12, 5, g => { cel(g, ell(0, 0, 9.4, 3.8), '#ffffff', 1, 2);
 export function tables(c) { // c: S, Do, p, map, snd, job, mode, yard, sitting, busy
   const S = c.S, P2 = () => S().plates || [];
   /** the tables around here, and where a plate can stand on each */
-  const near = () => { const L = []; if (c.outside()) { for (const f of c.yard()) if (f.k === 'o_ptable') L.push({ f, at: [[-19, 24], [0, 25], [19, 24]] }); else if (f.k === 'o_stump') L.push({ f, at: [[-6, 15], [6, 15]] }); return L; } for (const f of S().furn) { if (f.m !== c.map()) continue; const q = TABLE(f); if (!q) continue; const taken = S().furn.filter(o => o.on === f.id).map(o => o.x - f.x), X = q[1] >= 20 ? [-q[1] * .64, 0, q[1] * .64] : [-q[1] * .5, q[1] * .5]; L.push({ f, at: X.map(x => [Math.round(x), q[0] + 1]), no: X.map(x => taken.some(t => Math.abs(t - x) < 11)) }); } return L; };
+  const near = () => { const L = []; if (c.outside()) { for (const f of c.yard()) if (f.k === 'o_ptable') L.push({ f, at: [[-19, 24], [0, 25], [19, 24]] }); else if (f.k === 'o_stump') L.push({ f, at: [[-6, 15], [6, 15]] }); for (const q of L) if (q.f.r) q.at = q.at.map(([x, h]) => { const [a, b] = turnSeat(q.f.k, [x, 0], q.f.r, YARD[q.f.k].hw); return [Math.round(a), Math.round(h - b)]; }); return L; } for (const f of S().furn) { if (f.m !== c.map()) continue; const q = TABLE(f); if (!q) continue; const taken = S().furn.filter(o => o.on === f.id).map(o => o.x - f.x), X = q[1] >= 20 ? [-q[1] * .64, 0, q[1] * .64] : [-q[1] * .5, q[1] * .5]; L.push({ f, at: X.map(x => [Math.round(x), q[0] + 1]), no: X.map(x => taken.some(t => Math.abs(t - x) < 11)) }); } return L; };
   const free = t => t.at.map((_, i) => i).filter(i => !t.no?.[i] && !P2().some(q => q.t === t.f.id && q.i === i)), on = id => P2().some(q => q.t === id);
   const where = q => { const t = near().find(z => z.f.id === q.t); if (!t || !t.at[q.i]) return null; return [t.f.x + t.at[q.i][0], t.f.y - t.at[q.i][1], t.f.y]; }, fresh = q => !q.e || Date.now() - q.e > EATS + 2500;
   const foods = () => Object.keys(S().crops).filter(k => S().crops[k] > 0 && edible(k)).sort((a, b) => !!MEALS[b] - !!MEALS[a] || (MEALS[b]?.sell || 0) - (MEALS[a]?.sell || 0));
