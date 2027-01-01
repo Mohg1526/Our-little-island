@@ -85,7 +85,10 @@ const both = s => yards(s).flat(), vil = s => s.vil || (s.vil = { lvl: 0, folk: 
 /** hands out every prize there are enough stars for. Clothes belong to both, the rest goes in your bag */
 const igWon = (s, q, goals, prize) => { const won = []; if (!q.w) q.w = {}; goals.forEach((g, i) => { if (q.n >= g && !q.w[i]) { const [t, k, n] = prize[i]; q.w[i] = 1; if (t === 'own') s.own[k] = 1; else add(s[t], k, n); won.push(i); } }); return won; };
 /** hearts for somebody in the village. Some levels come with a present */
-const fond = (s, k, n) => { const f = vil(s).folk[k]; if (!f) return {}; const a = rankOf2(f.f || 0); f.f = (f.f || 0) + n; const b = rankOf2(f.f); if (b <= a) return {}; const what = ['', 'o_tul3', 'o_tul2', 'o_birdc', 'o_theart'][b]; if (what && YARD[what]) add(s.bag, what, 1); return { up: b, what }; }, rankOf2 = f => [5, 14, 28, 50].filter(n => f >= n).length;
+/** your own friendship with a neighbor: f how close, g, fd, bd, tea and ch the last day of a gift, a favor, a birthday wish, a tea and a hug. Everybody starts with what you two had together before */
+export const myBond = f => f?.me?.[me.id] || f || {};
+const bond = f => { const M = f.me || (f.me = {}); return M[me.id] || (M[me.id] = Object.fromEntries(['f', 'g', 'fd', 'bd', 'tea', 'ch'].filter(q => f[q]).map(q => [q, f[q]]))); };
+const fond = (s, k, n) => { const f0 = vil(s).folk[k]; if (!f0) return {}; const f = bond(f0), a = rankOf2(f.f || 0); f.f = (f.f || 0) + n; const b = rankOf2(f.f); if (b <= a) return {}; const what = ['', 'o_tul3', 'o_tul2', 'o_birdc', 'o_theart'][b]; if (what && YARD[what]) add(s.bag, what, 1); return { up: b, what }; }, rankOf2 = f => [5, 14, 28, 50].filter(n => f >= n).length;
 const gear = s => { const A = s.arms || (s.arms = {}); return A[me.id] || (A[me.id] = { w: { stick: 1 }, on: 'stick', pick: 0, lamp: 0, mail: 0, pot: 2, mpot: 0, bomb: 0 }); };
 const gain = (s, k, n) => { if (!s.xp) s.xp = {}; const X = s.xp[me.id] || (s.xp[me.id] = {}), a = paidTo(X, k); X.n = (me.look && me.look.name) || ''; X[k] = (X[k] || 0) + Math.round(n * (me.fed && me.fed.t > Date.now() ? 1.25 : 1)); for (let l = a + 1; l <= levelOf(X[k]); l++) { s.coins += coinsAt(l); const t = trophyAt(k, l); if (t) add(s.bag, t, 1); } (X.paid || (X.paid = {}))[k] = Math.max(a, levelOf(X[k])); };
 const did = (s, k, n = 1) => { if (WORTH[k]) gain(s, WORTH[k][0], WORTH[k][1] * n); if (!s.did[k]) mem(s, k); s.did[k] = (s.did[k] || 0) + n; const d = today(); if (s.today.day !== d) s.today = { day: d, n: {}, got: {} }; const m = s.today.n[me.id] || (s.today.n[me.id] = {}); m[k] = (m[k] || 0) + n; };
@@ -134,7 +137,7 @@ export const Do = {
   vSocial: slot => act(s => { const v = vil(s); if ((v.soc || 0) >= slot) return false; const from = v.soc ? Math.max(v.soc + 1, slot - 5) : slot; for (let i = from; i <= slot; i++) socialStep(v, i); v.soc = slot; return true; }),
   vBond: (what, key, ...a) => act(s => { const r = BOND[what](vil(s), key, ...(what === 'mend' ? [a[1], a[0], a[2]] : what === 'dated' ? [a[1], a[0]] : a)); if (r && what !== 'dated') for (const k of key.split('|')) fond(s, k, 1); return r; }),
   vLunch: (key, slot) => act(s => { const r = vil(s).rel?.[key]; if (!r) return false; delete r.eat; r.f = Math.min(100, r.f + 8); void slot; return true; }),
-  vCheer: (k, day) => act(s => { const f = vil(s).folk[k]; if (!f || f.ch === day) return false; f.ch = day; fond(s, k, 2); return true; }),
+  vCheer: (k, day) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).ch === day) return false; bond(f).ch = day; fond(s, k, 2); return true; }),
   vWedGo: key => act(s => { const r = vil(s).rel?.[key]; if (r?.s !== 'engaged' || r.w) return false; r.w = Date.now(); return true; }),
   vWed: (key, slot) => act(s => { if (!BOND.wed(vil(s), key, slot)) return false; const pay = 60; s.coins += pay; got(s, 'cake'); for (const k of key.split('|')) fond(s, k, 3); did(s, 'wedding'); return { pay }; }),
   vClear: i => act(s => { const v = vil(s), n = (v.q || []).length, o = (v.q || []).find(q => q.i === i); /* what was already on a tray goes in the bag */ if (o && !o.e) for (const q of o.it || []) if (q.c && !q.f) got(s, q.k); v.q = (v.q || []).filter(o => o.i !== i); return v.q.length < n; }),
@@ -150,11 +153,11 @@ export const Do = {
   unhide: id => act(s => { const n = (s.hid || []).length; s.hid = (s.hid || []).filter(q => q.id !== id || q.r); return s.hid.length < n; }),
   /** a big moment: only the first phone that sees it takes the picture */
   moment: key => act(s => { const M = s.moms || (s.moms = {}); if (M[key]) return false; M[key] = Date.now(); const K = Object.keys(M); if (K.length > 80) delete M[K[0]]; return true; }),
-  vTea: (k, day, treat) => act(s => { const f = vil(s).folk[k]; if (!f || f.tea === day) return false; f.tea = day; got(s, treat); did(s, 'tea'); fond(s, k, 1); return true; }),
+  vTea: (k, day, treat) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).tea === day) return false; bond(f).tea = day; got(s, treat); did(s, 'tea'); fond(s, k, 1); return true; }),
   /** a married couple moves into one house, and the other one is free again */
   vMove: (a, b) => act(s => { const v = vil(s), A = v.folk[a], B = v.folk[b]; if (!A || !B || A.h === B.h) return false; B.h = A.h; log(s, 'moved in', b); return true; }),
   // birthdays and festivals in the village
-  vBirth: (k, day) => act(s => { const f = vil(s).folk[k]; if (!f || f.bd === day) return false; f.bd = day; fond(s, k, 4); got(s, 'cupc'); return true; }),
+  vBirth: (k, day) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).bd === day) return false; bond(f).bd = day; fond(s, k, 4); got(s, 'cupc'); return true; }),
   vContest: (day, dish, pts, place, pay) => act(s => { const v = vil(s); if (v.fest?.day !== day) v.fest = { day, who: {} }; if (!v.fest.who) v.fest.who = {}; if (v.fest.who[me.id]) return false; add(s.crops, dish, -1); v.fest.who[me.id] = { dish, pts, place, pay }; s.coins += pay; did(s, 'contest'); return true; }),
   /** a day in town: how you did, and what you won. gifts: the prize for your first win, and for more */
   vEvent: (day, r, gifts) => act(s => { const v = vil(s); if (v.ev?.day !== day) v.ev = { day, who: {} }; if (!v.ev.who) v.ev.who = {}; if (v.ev.who[me.id]) return false; v.ev.who[me.id] = r; s.coins += r.pay; did(s, 'contest'); let n = 0, g = ''; if (r.place === 1) { const W = v.evw || (v.evw = {}); n = W[r.k] = (W[r.k] || 0) + 1; g = gifts[n] || ''; if (g) add(s.bag, g, 1); } return { n, g }; }),
@@ -189,9 +192,9 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   vIn: (k, h) => act(s => { const v = vil(s); if (!s.vyard.some(f => f.id === h) || Object.values(v.folk).some(q => q.h === h) || (s.pals || []).some(q => q.h === h)) return false; const p = (s.pals || []).find(q => q.id === k); if (p) { p.h = h; return true; } if (v.folk[k]) return false; v.folk[k] = { h, f: 0, t: Date.now(), ...(v.away?.[k] || {}), h }; if (v.away) delete v.away[k]; log(s, 'moved in', k); return true; }),
   vOut: k => act(s => { const v = vil(s); if (!v.folk[k]) return false; if (v.folk[k].pet) (s.petBox || (s.petBox = [])).push({ ...v.folk[k].pet, h: '' }); delete v.folk[k]; if (v.help) delete v.help[k]; for (const q in v.rel || {}) if (q.split('|').includes(k)) delete v.rel[q]; v.news = (v.news || []).filter(n => n.a !== k && n.b !== k && n.x !== k); return true; }),
   /** something you made by hand, for a neighbor. They always love it */
-  vGiftToy: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || f.g === day || !(s.bag[item] > 0)) return false; f.g = day; if (f.bd === day) n *= 2; add(s.bag, item, -1); f.toy = item; return fond(s, k, n); }),
-  vGift: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || f.g === day || !(s.crops[item] > 0)) return false; f.g = day; if (f.bd === day) n *= 2; add(s.crops, item, -1); return fond(s, k, n); }),
-  vFavor: (k, day, item, n, pay) => act(s => { const f = vil(s).folk[k]; if (!f || f.fd === day || !(s.crops[item] >= n)) return false; f.fd = day; add(s.crops, item, -n); s.coins += pay; did(s, 'favor'); return fond(s, k, 2); }),
+  vGiftToy: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).g === day || !(s.bag[item] > 0)) return false; const b = bond(f); b.g = day; if (b.bd === day) n *= 2; add(s.bag, item, -1); f.toy = item; return fond(s, k, n); }),
+  vGift: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).g === day || !(s.crops[item] > 0)) return false; const b = bond(f); b.g = day; if (b.bd === day) n *= 2; add(s.crops, item, -1); return fond(s, k, n); }),
+  vFavor: (k, day, item, n, pay) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).fd === day || !(s.crops[item] >= n)) return false; bond(f).fd = day; add(s.crops, item, -n); s.coins += pay; did(s, 'favor'); return fond(s, k, 2); }),
   // ---- the cave: what you carry down there. Everybody has their own
   firstArms: () => act(s => { if (s.arms?.[me.id]) return false; gear(s); return true; }),
   holdArm: k => act(s => { const g = gear(s); if (!g.w[k]) return false; g.on = k; return true; }),
