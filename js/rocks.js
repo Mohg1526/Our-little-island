@@ -1,0 +1,12 @@
+// Stepping stones: single rocks for the ground. You put every one of them exactly where you want it.
+import { art, cel, fill, line, ell, P, ramp, mix, hash } from './draw.js';
+/** [name, color, what is special] */
+export const ROCKS = [['Gray stone', '#c4bcc4'], ['Sandstone', '#e0c49c'], ['Mossy stone', '#b0b0a4', 'moss'], ['Dark stone', '#7c7890'], ['White marble', '#f0ecec', 'vein'], ['Pink stone', '#f0bcc4'], ['Heart stone', '#e8a0b0', 'heart'], ['Wood slice', '#d8a870', 'wood'], ['Flower stone', '#c8c4cc', 'flower']];
+const made = {}, blob = n => { const q = [], a = 11 + hash(n, 3) * 2, b = 6.6 + hash(n, 4) * 1.2; for (let i = 0; i < 8; i++) { const t = i / 8 * 6.283 + n, k = .9 + hash(i, n + 7) * .2; q.push([Math.cos(t) * a * k, Math.sin(t) * b * k]); } const mid = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2].join(' '); return 'M' + mid(q[7], q[0]) + q.map((v, i) => `Q${v[0]} ${v[1]} ${mid(v, q[(i + 1) % 8])}`).join('') + 'Z'; };
+/** every stone has one of four shapes, which goes with where it lies */
+export const rockPic = (k, n = 0) => { const id = k + '.' + n % 4; if (made[id]) return made[id]; const [, c, sp] = ROCKS[k] || ROCKS[0], C = ramp(c); n %= 4; return made[id] = art(34, 15, 13, g => { const s = P(sp === 'heart' ? 'M0 7.500C-15 -1 -12 -9 -5.500 -8C-2 -7.500 0 -5 0 -5C0 -5 2 -7.5 5.5 -8C12 -9 15 -1 0 7.5Z' : sp === 'wood' ? `M-12 0A12 7.400 0 1 0 12 0A12 7.4 0 1 0 -12 0Z` : blob(n)); g.save(); g.translate(0, 1.800); fill(g, s, sp === 'wood' ? '#7c5038' : mix(c, '#3c2c48', .5)); g.restore(); cel(g, s, C, 1.100, 2.400);
+  if (sp === 'wood') { for (const r of [.74, .48, .22]) line(g, ell(0, 0, 12 * r, 7.4 * r), C[1], .9); return; } if (sp === 'heart') return line(g, 'M-7 -4.500Q-5 -6 -3 -4.800', '#fff4f4', 1.100);
+  line(g, `M${-6 + n} -3.400Q${-2 + n} -5 ${3 + n} -4`, mix(c, '#ffffff', .6), 1); if (sp !== 'vein') line(g, n % 2 ? 'M3 -1l-2.500 2l2 1.800' : 'M-5 1l3 1l-.500 2', C[1], .8); else line(g, 'M-7 1Q-2 -2 1 1T8 -1', '#c8c0cc', .8);
+  if (sp === 'moss') for (const [x, y, r] of [[-7, 1.500, 3.400], [6 - n, -2.500, 2.800], [2, 3.600, 2.400]]) { fill(g, ell(x, y, r, r * .6), '#7cac54'); fill(g, ell(x - .5, y - .5, r * .6, r * .32), '#a0cc70'); }
+  if (sp === 'flower') for (let i = 0; i < 6; i++) { const a = i * 1.047 + n; fill(g, ell(Math.cos(a) * 4.400, Math.sin(a) * 2.800, 2.100, 1.400), ['#f8c0d0', '#fff0b8', '#c8d8f8', '#dcc8f4'][n]); if (i === 5) fill(g, ell(0, 0, 1.900, 1.200), '#ffd45c'); } }, { q: 4 }); };
+export const shapeAt = (x, y) => Math.floor(hash(Math.round(x), Math.round(y)) * 4);
