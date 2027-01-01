@@ -121,13 +121,33 @@ export const Do = {
   /** from your bag onto your tray */
   vTray: (i, n, k, rank, free) => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.e || !(s.crops[k] > 0)) return false; if (!o.it) o.it = [{ k: o.d }]; const q = o.it[n]; if (!q || q.c) return false; add(s.crops, k, -1); q.k = k; q.c = me.id; q.r = rank; if (free) q.f = 1; else delete q.f; return true; }),
   vServe: (i, day, pay) => act(s => { const v = vil(s), o = (v.q || []).find(q => q.i === i); if (!o || o.e || !(o.it || []).length || o.it.some(q => !q.c)) return false; o.e = Date.now(); if (v.day !== day) { v.day = day; v.n = 0; } v.n++; v.pts = (v.pts || 0) + 1; const less = v.n > 6; if (less) pay = Math.max(1, Math.round(pay / 6)); s.coins += pay; if (!v.seen) v.seen = {}; v.seen[o.who] = (v.seen[o.who] || 0) + 1; fond(s, o.who, 1); gain(s, 'cook', 9); did(s, 'served'); return { pay, less }; }),
+  // the diary and the hidden notes
+  diary: (day, x, m) => act(s => { const A = s.diary || (s.diary = []), q = A.find(z => z.d === day && z.w === me.id), v = String(x).slice(0, 400); if (q) { q.x = v; q.m = m; } else A.push({ d: day, w: me.id, n: (me.look?.name || '').slice(0, 12), x: v, m, t: Date.now() }); if (A.length > 150) A.splice(0, A.length - 150); return true; }),
+  hide: (m, x0, y0, x) => act(s => { const A = s.hid || (s.hid = []); A.push({ id: newId('h'), w: me.id, n: (me.look?.name || '').slice(0, 12), m, x0, y0, x: String(x).slice(0, 160), t: Date.now() }); const old = A.filter(q => q.r); if (old.length > 30) s.hid = A.filter(q => q !== old[0]); return true; }),
+  found: id => act(s => { const q = (s.hid || []).find(z => z.id === id); if (!q || q.r || q.w === me.id) return false; q.r = Date.now(); did(s, 'note'); return true; }),
+  unhide: id => act(s => { const n = (s.hid || []).length; s.hid = (s.hid || []).filter(q => q.id !== id || q.r); return s.hid.length < n; }),
+  /** a big moment: only the first phone that sees it takes the picture */
+  moment: key => act(s => { const M = s.moms || (s.moms = {}); if (M[key]) return false; M[key] = Date.now(); const K = Object.keys(M); if (K.length > 80) delete M[K[0]]; return true; }),
+  vTea: (k, day, treat) => act(s => { const f = vil(s).folk[k]; if (!f || f.tea === day) return false; f.tea = day; got(s, treat); did(s, 'tea'); fond(s, k, 1); return true; }),
+  /** a married couple moves into one house, and the other one is free again */
+  vMove: (a, b) => act(s => { const v = vil(s), A = v.folk[a], B = v.folk[b]; if (!A || !B || A.h === B.h) return false; B.h = A.h; log(s, 'moved in', b); return true; }),
+  // birthdays and festivals in the village
+  vBirth: (k, day) => act(s => { const f = vil(s).folk[k]; if (!f || f.bd === day) return false; f.bd = day; fond(s, k, 4); got(s, 'cupc'); return true; }),
+  vContest: (day, dish, pts, place, pay) => act(s => { const v = vil(s); if (v.fest?.day !== day) v.fest = { day, who: {} }; if (!v.fest.who) v.fest.who = {}; if (v.fest.who[me.id]) return false; add(s.crops, dish, -1); v.fest.who[me.id] = { dish, pts, place, pay }; s.coins += pay; did(s, 'contest'); return true; }),
+  vLamp: (day, i) => act(s => { const v = vil(s); if (v.fest?.day !== day) v.fest = { day, who: {} }; if (!v.fest.who) v.fest.who = {}; if (v.fest.who[me.id]) return false; v.fest.who[me.id] = { lamp: i }; s.coins += 20; return true; }),
+  // helpers at the café, its menu and its tables
+  vHire: (k, job, room = 9) => act(s => { const v = vil(s), H = v.help || (v.help = {}); for (const q in H) if (!v.folk[q]) delete H[q]; if (!job) { if (!H[k]) return false; delete H[k]; return true; } if (!v.folk[k] || !H[k] && Object.keys(H).length >= room) return false; H[k] = job; return true; }),
+  vHelp: (i, n, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i), q = o && !o.e && (o.it || [])[n]; if (!q || q.c) return false; q.c = 'h:' + k; q.r = 2; q.f = 1; return true; }),
+  vCarry: (i, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.e) return false; for (const q of o.it || []) if (q.c) q.c = 'h:' + k; return true; }),
+  vMenu: k => act(s => { const v = vil(s); if (k) v.menu = k; else delete v.menu; return true; }),
+  vLook: (a, i) => act(s => { const v = vil(s); v.look = { ...v.look, [a]: i }; return true; }),
   /** everything a recipe is missing, straight from the café's shelf */
   buyFor: (q, cost) => act(s => { if (s.coins < cost) return false; s.coins -= cost; for (const k in q) got(s, k, q[k]); return true; }),
   pantry: q => act(s => { let c = 0; for (const k in q) c += PANTRY[k] * q[k]; if (!c || s.coins < c) return false; s.coins -= c; for (const k in q) got(s, k, q[k]); return true; }),
   vBuy: (k, c) => act(s => { const v = vil(s); if (v.free) { if (s.coins < c.coins || s.wood < c.wood || s.stone < c.stone) return false; s.coins -= c.coins; s.wood -= c.wood; s.stone -= c.stone; } v.free = 1; add(s.bag, k, 1); return true; }),
   vIn: (k, h) => act(s => { const v = vil(s); if (!s.vyard.some(f => f.id === h) || Object.values(v.folk).some(q => q.h === h) || (s.pals || []).some(q => q.h === h)) return false; const p = (s.pals || []).find(q => q.id === k); if (p) { p.h = h; return true; } if (v.folk[k]) return false; v.folk[k] = { h, f: 0, t: Date.now() }; log(s, 'moved in', k); return true; }),
-  vOut: k => act(s => { const v = vil(s); if (!v.folk[k]) return false; if (v.folk[k].pet) (s.petBox || (s.petBox = [])).push({ ...v.folk[k].pet, h: '' }); delete v.folk[k]; for (const q in v.rel || {}) if (q.split('|').includes(k)) delete v.rel[q]; v.news = (v.news || []).filter(n => n.a !== k && n.b !== k && n.x !== k); return true; }),
-  vGift: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || f.g === day || !(s.crops[item] > 0)) return false; f.g = day; add(s.crops, item, -1); return fond(s, k, n); }),
+  vOut: k => act(s => { const v = vil(s); if (!v.folk[k]) return false; if (v.folk[k].pet) (s.petBox || (s.petBox = [])).push({ ...v.folk[k].pet, h: '' }); delete v.folk[k]; if (v.help) delete v.help[k]; for (const q in v.rel || {}) if (q.split('|').includes(k)) delete v.rel[q]; v.news = (v.news || []).filter(n => n.a !== k && n.b !== k && n.x !== k); return true; }),
+  vGift: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || f.g === day || !(s.crops[item] > 0)) return false; f.g = day; if (f.bd === day) n *= 2; add(s.crops, item, -1); return fond(s, k, n); }),
   vFavor: (k, day, item, n, pay) => act(s => { const f = vil(s).folk[k]; if (!f || f.fd === day || !(s.crops[item] >= n)) return false; f.fd = day; add(s.crops, item, -n); s.coins += pay; did(s, 'favor'); return fond(s, k, 2); }),
   // ---- the cave: what you carry down there. Everybody has their own
   firstArms: () => act(s => { if (s.arms?.[me.id]) return false; gear(s); return true; }),
