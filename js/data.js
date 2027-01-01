@@ -1,4 +1,5 @@
 // Numbers and names: what grows, what it costs, what the goals are.
+import { ISLE_CROPS } from './islecrops.js';
 import { START_YARD, START_BAG } from './yard.js';
 import { FISH, MEALS } from './food.js';
 import { hash } from './draw.js';
@@ -17,7 +18,9 @@ export const CROPS = {
   ember: { n: 'Ember flower', h: 4, seed: 18, sell: 54, isle: 'amber' }, grape: { n: 'Harvest grape', h: 18, seed: 58, sell: 176, isle: 'amber' },
   hibi: { n: 'Hibiscus', h: 6, seed: 24, sell: 72, isle: 'shell' }, pine: { n: 'Pineapple', h: 24, seed: 70, sell: 215, isle: 'shell' },
   mint: { n: 'Snow mint', h: 3, seed: 15, sell: 45, isle: 'frost' }, frostr: { n: 'Frost rose', h: 20, seed: 66, sell: 198, isle: 'frost' },
-  gcap: { n: 'Glowcap', h: 5, seed: 22, sell: 66, isle: 'gem', glow: '#7cf0d0' }, cryb: { n: 'Crystal berry', h: 12, seed: 44, sell: 134, isle: 'gem' }, lotus: { n: 'Opal lotus', h: 30, seed: 84, sell: 262, isle: 'gem', glow: '#e8c0ff' } };
+  gcap: { n: 'Glowcap', h: 5, seed: 22, sell: 66, isle: 'gem', glow: '#7cf0d0' }, cryb: { n: 'Crystal berry', h: 12, seed: 44, sell: 134, isle: 'gem' }, lotus: { n: 'Opal lotus', h: 30, seed: 84, sell: 262, isle: 'gem', glow: '#e8c0ff' },
+  // won in the games of the daily islands
+  ...ISLE_CROPS };
 export const seedsOf = isle => Object.keys(CROPS).filter(k => CROPS[k].isle === isle);
 /** things for the pantry. You can buy them any time */
 export const PANTRY = { egg: 3, flour: 3, milk: 3, cheese: 4, rice: 3, beans: 3, cocoa: 3, tealf: 3, lemf: 3 };
@@ -26,7 +29,7 @@ export const EXTRA = { apple: { n: 'Apple', sell: 7 }, shell: { n: 'Shell', sell
 export { FISH, MEALS, BUGS, GEMS };
 /** every fish can go on the grill. Hidden from lists on purpose, so they are not recipes or book pages, but looking one up by name works */
 for (const k in FISH) { const q = { n: 'Grilled ' + FISH[k].n.toLowerCase(), of: { [k]: 1 }, grill: k, get sell() { return Math.max(1, Math.round(FISH[k].sell * 1.1)); } }; for (const o of [MEALS, EXTRA]) Object.defineProperty(o, 'gr_' + k, { value: q }); }
-export const grilled = s => Object.keys(s.crops).filter(k => k.startsWith('gr_') && EXTRA[k]);
+export const grilled = s => Object.keys(s.crops).filter(k => (k.startsWith('gr_') || k.startsWith('dx_')) && EXTRA[k]);
 /** it rains for about three hours now and then, the same for everyone */
 export const rainAt = t => hash(Math.floor(t / 10800e3), 77) < .2;
 /** last: what you caught just now. The same fish again is a lot less likely. On the daily islands, fish from the open sky swim along */

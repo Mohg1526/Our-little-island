@@ -12,7 +12,7 @@ import { $, esc, pic, coin, nameOf, sheet, refresh, shut, toast } from './ui.js'
 const HR = 3600e3, LAST = 20 * HR, TREAT = 10, TRUST = 3, im = new WeakMap();
 const img = (s, h = 56) => { let u = im.get(s); if (!u) im.set(s, u = s.c.toDataURL()); return `<img alt="" src="${u}" style="height:${h}px;width:auto">`; };
 const btn = (t, d, ok = true, c = '') => `<button class="btn ${c}" data-do="${d}" ${ok ? '' : 'disabled'}>${t}</button>`;
-export const edible = k => !!(CROPS[k] || FISH[k] || MEALS[k] && !DRINKS[k] || ['apple', 'egg', 'cheese', 'honey', 'nut', 'acorn', 'shroom', 'i0berri', 'i1berri', 'i0citru', 'i1citru', 'i0jungl', 'i0bambo', 'i0honey', 'i0candy', 'i0jello', 'i1glow'].includes(k));
+export const edible = k => !!(CROPS[k] || FISH[k] || MEALS[k] && !DRINKS[k] && !(MEALS[k].kind === 1) || ['apple', 'egg', 'cheese', 'honey', 'nut', 'acorn', 'shroom', 'i0berri', 'i1berri', 'i0citru', 'i1citru', 'i0jungl', 'i0bambo', 'i0honey', 'i0candy', 'i0jello', 'i1glow'].includes(k));
 const loves = (l, k) => { const f = kindOf(l).food; return f === 'any' ? !!MEALS[k] || k === 'berry' : f === 'fish' ? !!FISH[k] : f === 'meal' ? !!MEALS[k] : f === 'shoot' ? k === 'i0bambo' || k === 'corn' : f === 'shroom' ? k === 'shroom' || k === 'i1glow' || k === 'radish' : k === f; };
 const favName = l => { const f = kindOf(l).food; return f === 'any' ? 'strawberries and home cooking' : f === 'fish' ? 'any kind of fish' : f === 'meal' ? 'home cooked meals' : f === 'shoot' ? 'bamboo shoots and corn' : f === 'shroom' ? 'mushrooms and radishes' : f === 'btea' ? 'moonbell tea' : f === 'corn' ? 'corn' : f === 'radish' ? 'radishes' : nameOf(f).toLowerCase() + (/[sn]$/.test(nameOf(f)) ? '' : 's').replace('ys', 'ies'); };
 export function life(c) {

@@ -25,7 +25,7 @@ const fish = o => g => { g.translate(0, -9); if (o.leg) return legend(g, o); if 
 const plate = (g, c = '#ffffff') => { cel(g, ell(0, -4, 14, 4.8), c, 1, 5); line(g, ell(0, -4.6, 10, 3), '#c8d4e0', .7); }, bowl = (g, c, in1) => { cel(g, P('M-12 -10C-11 1 11 1 12 -10Z'), c, 1.5, 5); cel(g, ell(0, -10, 12.4, 3.8), c, .8); fill(g, ell(0, -9.8, 10, 2.7), in1); };
 const steam = g => { line(g, 'M-3 -17q-2 -2 0 -4M3 -17q2 -2 0 -4', '#f4ecec', 1.1); };
 const drip = (g, pts) => { for (const [x, y, h] of pts) { cel(g, rr(x - 1.3, y, 2.6, h, 1.3), '#f4b030', .5); fill(g, ell(x - .4, y + h - 1.4, .5), '#fff0b0'); } };
-const MD = { ...DRINK_ART,
+export const MD = { ...DRINK_ART,
   flap: g => { plate(g); for (let i = 0; i < 3; i++) { cel(g, ell(0, -6 - i * 3.4, 10.4 - i * .5, 3.8), '#e0a050', .9, 2); fill(g, ell(0, -6.8 - i * 3.4, 9 - i * .5, 2.7), '#f4c880'); } cel(g, rr(-2.4, -17, 4.8, 3, .8), '#fff0a0', .6); line(g, 'M5 -13Q8 -10 8 -5M-6 -12.600Q-8 -9 -7 -5', '#c8782c', 1.5); },
   omel: g => { plate(g); cel(g, P('M-12 -5C-12 -14 12 -15 12 -6C8 -2 -8 -2 -12 -5Z'), '#ffd85c', 1.5, 4); line(g, 'M-9 -5Q0 -2.400 10 -5.6', '#f4a03c', 1.3); for (const [x, y] of [[-5, -9], [0, -10.6], [5, -9.4]]) fill(g, ell(x, y, 1, .7), '#5cac50'); steam(g); },
   fries: g => { for (let i = 0; i < 9; i++) { g.save(); g.translate(-7 + i * 1.8, -8); g.rotate((i - 4) * .07); cel(g, rr(-1.1, -12 - (i * 5 % 3) * 1.6, 2.2, 13, .5), i % 2 ? '#ffd468' : '#f4bc4c', .5); g.restore(); } cel(g, P('M-9.4 -11Q0 -7.400 9.4 -11L7 0L-7 0Z'), '#e8504c', 1.4, 4); fill(g, ell(0, -4.8, 3), '#fff4dc'); },
