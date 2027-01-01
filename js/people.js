@@ -110,6 +110,8 @@ export const ACT = {
   sit: t => ({ sit: 1, y: -4.5, eyes: 'open', mouth: 'smile', ht: W1(t) * .03 }),
   // eating: bring it up, bite, chew, chew
   eat: t => { const b = t < .3, k = t < .18 ? t / .18 : t < .3 ? 1 : Math.max(0, 1 - (t - .3) / .15); return { l: [-2.6, -15.4 - k * 4.6], r: [2.6, -15.4 - k * 4.6], eyes: b ? 'shut' : 'happy', mouth: b ? 'yawn' : Math.sin(t * 50) > 0 ? 'chew' : 'small', hy: b ? k * .8 : 0, puff: t > .3 ? 1 : 0 }; },
+  // sitting at a table: fork down, fork up, bite, chew
+  dine: t => { const k = t < .2 ? 0 : t < .42 ? (1 - Math.cos((t - .2) / .22 * 3.14)) / 2 : t < .54 ? 1 : Math.max(0, 1 - (t - .54) / .16), bite = t > .36 && t < .54; return { sit: 1, l: [-5.4, -11.2], r: [5.6 - k * 3.4, -11 - k * 9.4 + (t < .2 ? Math.sin(t / .2 * 9.42) * .7 : 0)], eyes: bite ? 'shut' : t > .54 ? 'happy' : 'down', mouth: bite ? 'yawn' : t > .54 ? (Math.sin(t * 60) > 0 ? 'chew' : 'small') : 'smile', hy: bite ? .7 : 0, ht: t > .56 ? Math.sin(t * 25) * .03 : 0, puff: t > .54 && t < .96 ? 1 : 0 }; },
   yum: t => ({ l: [-5.6, -20.6], r: [5.6, -20.6], eyes: 'happy', mouth: 'big', tilt: W2(t) * .05, y: UP(t) * 1.6, red: 1 }),
   chop: t => ({ l: [-4.4, -11.6], r: [4.6, -11.4 - Math.max(0, W2(t)) * 6.4], eyes: 'open', mouth: 'small' }),
   stir: t => ({ l: [-6.4, -11], r: [1.5 + Math.cos(t * 12.566) * 3.4, -13 + Math.sin(t * 12.566) * 1.3], eyes: 'open', mouth: 'smile', tilt: Math.cos(t * 12.566) * .025 }),
@@ -132,7 +134,7 @@ for (const [k, f] of Object.entries({
   cheers: t => { const o = ACT.jump(t); return { ...o, out: [o.r[0], o.r[1]], in: [Math.min(10.4, o.r[0]), o.r[1]] }; },
   goof: t => ({ out: [9.4, -24 - W2(t) * .8], in: [9.4, -24 + W2(t) * .8], fing: 2, eyes: 'wink', mouth: 'tongue', ht: W2(t) * .12 }) })) for (const s of [1, -1]) ACT[k + (s > 0 ? 'L' : 'R')] = t => { const q = f(t), m = ([x, y], n) => [x * n, y]; return { ...q, l: m(s > 0 ? q.out : q.in, -1), r: m(s > 0 ? q.in : q.out, 1), ht: (q.ht || 0) * s, hx: (q.hx || 0) * s, tilt: (q.tilt || 0) * s, fing: q.fing === 1 ? -s : q.fing }; };
 /** how long one round of each takes, in seconds */
-export const ACT_T = { smile: 2.4, peace: 1.8, silly: 1.3, star: 1.4, strong: 1.2, jump: 1.25, dream: 2.6, wave: 1.3, laugh: 1.2, cry: 1.6, clap: .9, shock: 1.9, sleepy: 3.4, angry: 1.4, shy: 2.2, kiss: 1.9, cheer: 1.1, think: 2.6, no: 1.3, bow: 1.9, love: 1.6, spin: 1, dance: 1.1, sit: 3, eat: 1.15, yum: 1, chop: .7, stir: 1.5, flip: 1.5, bake: 2 };
+export const ACT_T = { smile: 2.4, peace: 1.8, silly: 1.3, star: 1.4, strong: 1.2, jump: 1.25, dream: 2.6, wave: 1.3, laugh: 1.2, cry: 1.6, clap: .9, shock: 1.9, sleepy: 3.4, angry: 1.4, shy: 2.2, kiss: 1.9, cheer: 1.1, think: 2.6, no: 1.3, bow: 1.9, love: 1.6, spin: 1, dance: 1.1, sit: 3, eat: 1.15, dine: 1.7, yum: 1, chop: .7, stir: 1.5, flip: 1.5, bake: 2 };
 /** how people are built. head, wide, tall: sizes. arm: how thick. face: which kind of face */
 export const BUILDS = { now: { head: 1, wide: 1, tall: 1, arm: 1, face: 'big' }, tall: { head: .8, wide: .9, tall: 1.2, arm: .78, face: 'small' }, round: { head: 1.02, wide: .84, tall: .84, arm: .8, face: 'dot' }, mid: { head: .88, wide: .87, tall: 1.12, arm: .8, face: 'big' } };
 export const build = { is: BUILDS.tall, id: 'tall' };

@@ -1,5 +1,5 @@
 /** what things cost and what they sell for. Everything is tuned here, in one place */
-import { CROPS, EXTRA, GOALS, PLANS, BIGGER, STAIRS, BRIDGE } from './data.js';
+import { CROPS, EXTRA, GOALS, PLANS, BIGGER, STAIRS, BRIDGE, GROW } from './data.js';
 import { FURN } from './home.js';
 import { YARD } from './yard.js';
 import { SHOP } from './people.js';
@@ -9,11 +9,12 @@ import './decor.js';
 import './more.js';
 import './fences.js';
 import './homes.js';
+import './craft.js';
 import './lumber.js';
 import './drifts.js';
 import './pets.js';
 
-const EARN = .36, SEED = .5, COST = 3, HOUSE = 3.6, OUT = 2.5;
+const EARN = .36, SEED = .5, COST = 3, HOUSE = 4.2, OUT = 2.5;
 /** a tidy price: 5s, then 10s, then 50s */
 export const tidy = n => { const q = n < 20 ? 1 : n < 200 ? 5 : n < 1000 ? 10 : 50; return Math.max(1, Math.round(n / q) * q); };
 const once = new Set(), scale = (o, k, n, f = tidy) => { if (!o || !(o[k] > 0) || once.has(o)) return; once.add(o); o[k] = f(o[k] * n); };
@@ -25,5 +26,8 @@ for (const o of Object.values(YARD)) scale(o, 'price', o.tag === 'pet' ? COST : 
 for (const q of SHOP) scale(q, 3, COST);
 for (const o of Object.values(ISLES)) scale(o, 'cost', COST);
 for (const o of [STAIRS, ...PLANS.map(q => q.c), ...Object.values(BIGGER).flat()]) scale(o, 'coins', HOUSE);
-for (const o of Object.values(BRIDGE).flat()) scale(o, 'coins', COST);
+for (const o of Object.values(BRIDGE).flat()) scale(o, 'coins', 3.6);
+/* building takes time: more wood and stone for rooms, bridges and bigger islands */
+const more = (o, n) => { for (const k of ['wood', 'stone']) if (o[k]) o[k] = Math.round(o[k] * n); };
+for (const o of Object.values(BRIDGE).flat()) more(o, 1.6); for (const q of PLANS) more(q.c, 1.8); more(STAIRS, 1.4); for (const o of Object.values(BIGGER).flat()) more(o, 1.8); for (const o of Object.values(GROW).flat()) { more(o, 1.3); o.coins = tidy(o.coins * 1.25); }
 for (const q of GOALS) scale(q, 3, .5, plain);

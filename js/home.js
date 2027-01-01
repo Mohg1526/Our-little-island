@@ -105,9 +105,9 @@ const F = {}; let bare = false; /** true while a table is drawn without the thin
 export const isBare = () => bare;
 const add = (id, name, price, w, up, fw, fh, f, o = {}) => { let s, b, m; F[id] = { id, name, price, w, up, fw, fh, get s() { return s || (s = art(w, up, 4, f, { q: 4 })); }, get clear() { if (!b) { bare = true; try { b = art(w, up, 4, f, { q: 4 }); } finally { bare = false; } } return b; }, get mini() { const k = o.desk ? 1 : .62; return m || (m = art(Math.ceil(w * k), Math.ceil(up * k), 3, g => { g.scale(k, k); f(g); }, { q: 5 })); }, ...o }; };
 /** tables you can put things on: how high the top is, how far it reaches to each side, how deep it is */
-const TOPS2 = { tea: [16, 16, 3], dine: [23, 26, 4], night: [22, 9, 1], desk: [27, 28, 1], desk2: [25, 26, 1], island: [29, 29, 2], games: [18, 15, 3], chest: [27, 15, 1], piano: [48, 28, 1], m_washer: [35, 12, 1] };
+const TOPS2 = { c_table: [22, 26, 4], tea: [16, 16, 3], dine: [23, 26, 4], night: [22, 9, 1], desk: [27, 28, 1], desk2: [25, 26, 1], island: [29, 29, 2], games: [18, 15, 3], chest: [27, 15, 1], piano: [48, 28, 1], m_washer: [35, 12, 1] };
 export const topOf = f => { const o = F[f.k]; if (!o || f.r) return null; if (TOPS2[f.k]) return TOPS2[f.k]; if (/_table$/.test(f.k)) return o.fh === 17 ? [18.6, 19, 3] : [22.5, 27, 3]; if (/_desk$/.test(f.k)) return [28.5, 27, 1]; if (/_draw$/.test(f.k)) return [35.5, 21, 1]; return null; };
-const LITTLE = 'fern moonl globe starl bonsai lava candl paperl books m_snowg m_lava m_bonsai m_sunfl m_cherry m_books m_candl m_paperl m_radio m_cakes m_ducks m_disco m_monst m_plush m_plantb m_tele plush tele tank'.split(' ');
+const LITTLE = 'c_lamp c_candle fern moonl globe starl bonsai lava candl paperl books m_snowg m_lava m_bonsai m_sunfl m_cherry m_books m_candl m_paperl m_radio m_cakes m_ducks m_disco m_monst m_plush m_plantb m_tele plush tele tank'.split(' ');
 /** small enough to stand on a table */
 export const little = k => { const o = F[k]; return !!o && !o.hang && !o.rug && !o.bed && (!!o.desk || LITTLE.includes(k) || k.startsWith('tr_')); };
 const legs = (g, xs, h, r = WD) => { for (const x of xs) cel(g, rr(x - 1.8, -h, 3.6, h, 1), r, .8); };
