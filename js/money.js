@@ -3,7 +3,6 @@ import { CROPS, EXTRA, FISH, MEALS, GOALS, PLANS, BIGGER, STAIRS, BRIDGE, GROW }
 import { FURN } from './home.js';
 import { YARD } from './yard.js';
 import { SHOP } from './people.js';
-import { ISLES } from './isles.js';
 import './sets.js';
 import './decor.js';
 import './more.js';
@@ -29,7 +28,7 @@ for (const o of Object.values(MEALS)) { const in_ = Object.entries(o.of).reduce(
 for (const o of Object.values(FURN)) scale(o, 'price', COST);
 for (const o of Object.values(YARD)) scale(o, 'price', o.tag === 'pet' ? COST : OUT);
 for (const q of SHOP) scale(q, 3, COST);
-for (const o of Object.values(ISLES)) scale(o, 'cost', COST * 2);
+/* tickets cost what it says in isles.js: 300 to 900 */
 for (const o of [STAIRS, ...PLANS.map(q => q.c), ...Object.values(BIGGER).flat()]) scale(o, 'coins', BIG);
 for (const o of Object.values(BRIDGE).flat()) scale(o, 'coins', 8);
 /* building takes time: more wood and stone for rooms, bridges and bigger islands */
