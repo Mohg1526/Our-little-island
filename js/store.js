@@ -118,6 +118,11 @@ export const Do = {
   /* ---- the village. An order is { i: number, who, s: seat, t: when they came, a: when you took the order, e: when they got it, it: what they want }
      and each thing they want is { k: dish or drink, c: who has it on their tray, r: how well it was made, f: made with the café's food } */
   vOrder: (i, who, ks, seat) => act(s => { const v = vil(s), q = v.q || (v.q = []); if (i - (v.last || 0) < 6 || q.some(o => o.s === seat || o.who === who)) return false; v.last = i; q.push({ i, who, d: ks[0], it: ks.map(k => ({ k })), s: seat, t: Date.now() }); return true; }),
+  /* one of you orders at the café and the other one makes it. Kept apart from the neighbors' orders */
+  pOrder: (i, n, ks) => act(s => { const v = vil(s), Q = (v.pq || []).filter(o => o.who !== me.id); Q.push({ i, who: me.id, n, it: ks.map(k => ({ k })), t: Date.now() }); v.pq = Q; return true; }),
+  pTray: (i, n, k, rank, bag) => act(s => { const o = (vil(s).pq || []).find(q => q.i === i), q = o && o.it[n]; if (!q || o.e || q.c || !(s.crops[k] > 0)) return false; add(s.crops, k, -1); q.c = me.id; q.r = rank; if (bag) q.b = 1; return true; }),
+  pServe: i => act(s => { const o = (vil(s).pq || []).find(q => q.i === i); if (!o || o.e || o.it.some(q => !q.c)) return false; o.e = Date.now(); gain(s, 'cook', 14); did(s, 'served'); log(s, 'served a meal to ' + (o.n || 'a friend')); return true; }),
+  pClear: i => act(s => { const v = vil(s), o = (v.pq || []).find(q => q.i === i); if (!o) return false; if (!o.e) for (const q of o.it) if (q.c) got(s, q.k); v.pq = v.pq.filter(q => q !== o); return true; }),
   vTake: i => act(s => { const Q = vil(s).q || [], o = Q.find(q => q.i === i); if (!o || o.a) return false; for (const q of Q) if (q === o || o.dt && q.dt === o.dt) q.a = Date.now(); return true; }),
   /** two of them come to eat together, at one table */
   vDate: (i, key, ka, kb, seat) => act(s => { const v = vil(s), q = v.q || (v.q = []), [a, b] = key.split('|'); if (i - (v.last || 0) < 6 || q.some(o => o.s === seat || o.who === a || o.who === b || o.dt)) return false; v.last = i + 1; [[a, ka, -1], [b, kb, 1]].forEach(([who, ks, side], n) => q.push({ i: i + n * .5, who, d: ks[0], it: ks.map(k => ({ k })), s: seat, side, dt: key, t: Date.now() })); return true; }),
