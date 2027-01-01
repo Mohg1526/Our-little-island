@@ -1,4 +1,5 @@
 // Everything you can put outside: what it looks like, what it costs and which part is solid.
+import { bedBox } from './beds.js';
 import { art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix, hash, crown, LEAF } from './draw.js';
 import * as T from './things.js';
 import { WILD } from './wild.js';
@@ -22,7 +23,7 @@ const small = (s, x) => ({ s, ...x });
 /** hw and d: half the width and the depth of the solid part. flat: you can walk over it */
 let CH; const chestArt = () => CH || (CH = [0, 1].map(k => art(42, 38, 4, g => { const W = '#c08050', B = '#f0c050'; if (k) { cel(g, P('M-15.4 -15C-17 -32 17 -32 15.4 -15Z'), '#8a5a40', 1.6, 4); fill(g, P('M-12.4 -15C-13 -27.4 13 -27.4 12.4 -15Z'), '#5a3038'); fill(g, ell(0, -14.6, 12.4, 3.6), '#3c2430'); for (const [x, c] of [[-7, '#ee7a6c'], [0, '#8ccc68'], [7, '#ffd45c']]) cel(g, ell(x, -15, 4, 3.4), c, .7, 2); } cel(g, rr(-15.4, -14, 30.8, 15, 2.2), W, 1.8, 5); for (const y of [-9.6, -4.8]) line(g, `M-14 ${y}L14 ${y}`, '#a0643c', .8); if (!k) { cel(g, P('M-16.4 -13C-17.4 -27.6 17.4 -27.6 16.4 -13Z'), '#d49460', 1.8, 5); line(g, 'M-13.6 -19Q0 -23.4 13.6 -19', '#b87848', .8); line(g, 'M-16 -13L16 -13', '#7a4a38', 1.4); } for (const x of [-11.4, 11.4]) line(g, `M${x} ${k ? -13 : -21.6}L${x} .6`, B, 2.6); cel(g, P('M0 -4.4C-6.4 -8.4 -5.4 -14.6 -2 -13.8C-.8 -13.6 0 -12.2 0 -12.2C0 -12.2 .8 -13.6 2 -13.8C5.4 -14.6 6.4 -8.4 0 -4.4Z'), '#ee6a7c', .9, 2.4); })));
 export const YARD = {
-  bed4: { name: 'Garden bed', bed: 4, hw: 62, d: 26, cost: 1 }, bed3: { name: 'Small garden bed', bed: 3, hw: 47, d: 26 },
+  bed4: { name: 'Garden bed', bed: 4, hw: 62, d: 26, cost: 1 }, bed3: { name: 'Garden bed for 3', bed: 3, hw: 47, d: 26, cost: 1 }, bed2: { name: 'Garden bed for 2', bed: 2, hw: 32, d: 26, cost: 1 }, bed1: { name: 'Garden bed for 1', bed: 1, hw: 17, d: 26, cost: 1 },
   soil: { name: 'Soil', bed: 1, soil: 1, hw: 15, d: 24 },
   // the chest you both use. It opens by itself when someone looks inside
   share: { name: 'Our chest', get s() { return chestArt()[0]; }, get lid() { return chestArt()[1]; }, hw: 15, d: 9, tag: 'share', keep: 1 },
@@ -56,4 +57,4 @@ export const solidAt = (f, x, y) => { const o = YARD[f.k]; if (!o || o.flat || o
 /** the box a thing takes up when you place it: left, top, right, bottom */
 /** filled in by turned.js, which needs this file first */
 export const TURN = {};
-export const area = f => { const o = YARD[f.k]; if (o.dim && !o.flat) { const [w, d] = o.dim(f.r || 0); return [f.x - w, f.y - d, f.x + w, f.y]; } if (f.r && !o.bed && !o.soil && !o.dock && !o.wall && !o.cafe && !o.flat && TURN.size) { const [w, d] = TURN.size(f.k, o.wide || o.hw, o.d, f.r); return [f.x - w, f.y - d, f.x + w, f.y]; } if (o.cafe) return [f.x - 92, f.y - 36, f.x + 92, f.y + 98]; if (o.soil) return [f.x - 15, f.y - 14, f.x + 15, f.y + 10]; if (o.bed) return [f.x - o.hw, f.y - 15, f.x + o.hw, f.y + 11]; if (o.dock) return [f.x - o.hw, f.y - o.d, f.x + o.hw, f.y]; if (o.flat) { const w = o.s.w * .36; return [f.x - w, f.y - o.s.up * .5, f.x + w, f.y]; } const w = o.wide || o.hw; return [f.x - w, f.y - o.d, f.x + w, f.y]; };
+export const area = f => { const o = YARD[f.k]; if (o.dim && !o.flat) { const [w, d] = o.dim(f.r || 0); return [f.x - w, f.y - d, f.x + w, f.y]; } if (f.r && !o.bed && !o.soil && !o.dock && !o.wall && !o.cafe && !o.flat && TURN.size) { const [w, d] = TURN.size(f.k, o.wide || o.hw, o.d, f.r); return [f.x - w, f.y - d, f.x + w, f.y]; } if (o.cafe) return [f.x - 92, f.y - 36, f.x + 92, f.y + 98]; if (o.soil) return [f.x - 15, f.y - 14, f.x + 15, f.y + 10]; if (o.bed) { const [w, a, b] = bedBox(o.bed, f.r ? 1 : 0); return [f.x - w, f.y - a, f.x + w, f.y + b]; } if (o.dock) return [f.x - o.hw, f.y - o.d, f.x + o.hw, f.y]; if (o.flat) { const w = o.s.w * .36; return [f.x - w, f.y - o.s.up * .5, f.x + w, f.y]; } const w = o.wide || o.hw; return [f.x - w, f.y - o.d, f.x + w, f.y]; };
