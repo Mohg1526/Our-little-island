@@ -17,4 +17,6 @@ hangUp('cf_neon', 'Coffee neon sign', 180, 44, 44, g => { cel(g, rr(-20, -42, 40
 /** and what stands upstairs the first time */
 export const START2 = [...[[130, 190], [240, 190], [350, 190], [185, 252], [300, 252]].flatMap(([x, y]) => [{ k: 'cf_chair', m: 'cafe2', x, y: y - 14 }, { k: 'cf_table', m: 'cafe2', x, y }]), { k: 'cf_booth', m: 'cafe2', x: 420, y: 130 }];
 /** what stands there when you walk in for the first time. w: how wide the room is */
-export const START = w => [['cf_count', w / 2, 142], ['cf_menu', w / 2, 46], ...[[.22, 212], [.5, 212], [.78, 212], [.24, 266], [.76, 266]].flatMap(([a, y]) => [['cf_chair', Math.round(w * a), y - 14], ['cf_table', Math.round(w * a), y]])].map(([k, x, y]) => ({ k, x: Math.round(x), y }));
+/** the tiny café: the counter, and four small tables */
+export const START1 = [['cf_count', 112, 138], ['cf_menu', 112, 46], ...[[42, 186], [182, 186], [42, 228], [182, 228]].flatMap(([x, y]) => [['cf_chair', x, y - 14], ['cf_table', x, y]])].map(([k, x, y]) => ({ k, x, y }));
+export const START = w => w < 300 ? START1 : [['cf_count', w / 2, 142], ['cf_menu', w / 2, 46], ...[[.22, 212], [.5, 212], [.78, 212], [.24, 266], [.76, 266]].flatMap(([a, y]) => [['cf_chair', Math.round(w * a), y - 14], ['cf_table', Math.round(w * a), y]])].map(([k, x, y]) => ({ k, x: Math.round(x), y }));

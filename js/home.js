@@ -70,7 +70,7 @@ export const soonDoors = (s, m) => [...(m === 'home' && soon(s, 'bed') ? [[47, '
 export const has = (s, id) => id === 'home' ? true : soon(s, id) ? false : id === 'bed' ? !!s.up : id === 'cafe' ? cafeStage(s) > 2 : id === 'cafe2' ? cafeStage(s) > 4 : !!(s.house && s.house[id]);
 /** every new room and every bit of extra space adds a stretch of wall on the right. Doors stay where they were put */
 export const wide = (s, id) => BASE[id][0] + 80 * (PLANS.filter(q => q.from === id && s.house?.[q.id]).length + (s.size?.[id] || 0));
-export const fit = s => { for (const k in BASE) { ROOMS[k].w = wide(s, k); ROOMS[k].h = BASE[k][1] + 22 * (s.size?.[k] || 0); } const big = cafeStage(s) > 3; ROOMS.cafe.w = big ? 480 : 370; ROOMS.cafe2.w = 480; ROOMS.cafe2.h = 300; ROOMS.cafe.h = big ? 330 : 292; ROOMS.cafe.door = ROOMS.cafe.w / 2; };
+export const fit = s => { for (const k in BASE) { ROOMS[k].w = wide(s, k); ROOMS[k].h = BASE[k][1] + 22 * (s.size?.[k] || 0); } /* the café starts out tiny and grows */ const cs = cafeStage(s), big = cs > 4; [ROOMS.cafe.w, ROOMS.cafe.h] = big ? [480, 330] : cs > 3 ? [370, 292] : [224, 250]; ROOMS.cafe2.w = 480; ROOMS.cafe2.h = 300; ROOMS.cafe.door = ROOMS.cafe.w / 2; };
 const BACK = { up: 'down', down: 'up', flat: 'flat' };
 /** the doors in a room: [x, where it goes, how it looks] */
 export const doors = (s, m) => m === 'cafe' ? has(s, 'cafe2') ? [[47, 'cafe2', 'up']] : [] : m === 'cafe2' ? [[47, 'cafe', 'down']] : [...(m === 'home' ? (has(s, 'bed') ? [[47, 'bed', 'up']] : []) : m === 'bed' ? [[47, 'home', 'down']] : [[47, PLANS.find(q => q.id === m).from, BACK[PLANS.find(q => q.id === m).how]]]), ...PLANS.filter(q => q.from === m && has(s, q.id)).map(q => [s.house[q.id], q.id, q.how])];
