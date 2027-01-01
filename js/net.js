@@ -40,6 +40,7 @@ export const setPush = v => { if (!code || !db) return Promise.resolve(); const 
 store.guarded(() => { if (online || Date.now() - offAt < 6000) return true; hear.offline && hear.offline(); return false; });
 /** tell the others where you are, at most about eight times a second */
 /* 'b' changes now and then, so a dropped connection never leaves you invisible */
+export const uid2 = () => uid;
 export function here(p) { if (!code || !online || document.hidden) return; p.b = Math.floor(Date.now() / 12000); const s = JSON.stringify(p), t = Date.now(); if (s === last || t - sentAt < 125) return; last = s; sentAt = t; F.set(at('live/' + uid), p).catch(() => { }); }
 document.addEventListener('visibilitychange', () => { if (!code || !db) return; if (document.hidden) F.remove(at('live/' + uid)).catch(() => { }); else last = ''; });
 addEventListener('pagehide', () => { if (code && db) F.remove(at('live/' + uid)).catch(() => { }); });

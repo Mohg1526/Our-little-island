@@ -57,6 +57,7 @@ const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.
 /** the first time something ever happens is kept as a memory */
 const mem = (s, k) => { if (!s.mem) s.mem = {}; if (s.mem[k]) return false; s.mem[k] = [Date.now(), (me.look && me.look.name) || '']; return true; };
 /** practice makes better. A good meal gives you a quarter more for a while */
+const gear = s => { const A = s.arms || (s.arms = {}); return A[me.id] || (A[me.id] = { w: { stick: 1 }, on: 'stick', pick: 0, lamp: 0, mail: 0, pot: 2, mpot: 0, bomb: 0 }); };
 const gain = (s, k, n) => { if (!s.xp) s.xp = {}; const X = s.xp[me.id] || (s.xp[me.id] = {}), a = paidTo(X, k); X.n = (me.look && me.look.name) || ''; X[k] = (X[k] || 0) + Math.round(n * (me.fed && me.fed.t > Date.now() ? 1.25 : 1)); for (let l = a + 1; l <= levelOf(X[k]); l++) { s.coins += coinsAt(l); const t = trophyAt(k, l); if (t) add(s.bag, t, 1); } (X.paid || (X.paid = {}))[k] = Math.max(a, levelOf(X[k])); };
 const did = (s, k, n = 1) => { if (WORTH[k]) gain(s, WORTH[k][0], WORTH[k][1] * n); if (!s.did[k]) mem(s, k); s.did[k] = (s.did[k] || 0) + n; const d = today(); if (s.today.day !== d) s.today = { day: d, n: {}, got: {} }; const m = s.today.n[me.id] || (s.today.n[me.id] = {}); m[k] = (m[k] || 0) + n; };
 export const bedsOwned = s => s.yard.filter(f => YARD[f.k]?.bed && f.k !== 'soil').length + [s.box, ...Object.values(s.mine)].reduce((n, q) => n + (q.bag.bed4 || 0) + (q.bag.bed3 || 0), 0);
@@ -73,6 +74,19 @@ export const Do = {
   /** saplings that are old enough become real trees */
   ripen: grown => act(s => { let n = 0; for (const f of s.yard) { const o = grown(f.k); if (o && Date.now() - f.t > o.hours * 36e5) { f.k = o.grow; delete f.t; delete f.w; n++; log(s, 'grew a tree'); } } return n || false; }),
   nurse: (id, day) => act(s => { const f = s.yard.find(q => q.id === id); if (!f || !f.t || f.w?.[me.id] === day) return false; (f.w || (f.w = {}))[me.id] = day; f.t -= 5 * 36e5; did(s, 'water'); return true; }),
+  // ---- the cave: what you carry down there. Everybody has their own
+  firstArms: () => act(s => { if (s.arms?.[me.id]) return false; gear(s); return true; }),
+  holdArm: k => act(s => { const g = gear(s); if (!g.w[k]) return false; g.on = k; return true; }),
+  gotArm: k => act(s => { gear(s).w[k] = 1; log(s, 'found', 'w:' + k); return true; }),
+  buyArm: (k, c) => act(s => { const g = gear(s); if (g.w[k] || s.coins < c) return false; s.coins -= c; g.w[k] = 1; g.on = k; return true; }),
+  buyGear: (k, i, c) => act(s => { const g = gear(s); if ((g[k] || 0) !== i - 1 || s.coins < c) return false; s.coins -= c; g[k] = i; return true; }),
+  buyGood: (k, c) => act(s => { if (s.coins < c) return false; s.coins -= c; const g = gear(s); g[k] = (g[k] || 0) + 1; return true; }),
+  sip: k => act(s => { const g = gear(s); if (!(g[k] > 0)) return false; g[k]--; return true; }),
+  haul: q => act(s => { const g = gear(s); for (const k in q) { if (k === 'coin') s.coins += q[k]; else if (k === 'pot' || k === 'bomb' || k === 'mpot') g[k] = (g[k] || 0) + q[k]; else got(s, k, q[k]); } return true; }),
+  won: (day, l) => act(s => { const g = gear(s); if (!g.won || g.won.day !== day) g.won = { day, L: {} }; g.won.L[l] = 1; did(s, 'won'); return true; }),
+  deeperNow: l => act(s => { const c = s.cave || (s.cave = { depth: 1 }); if ((c.depth || 1) !== l || l >= 30) return false; c.depth = l + 1; delete c.next; return true; }),
+  /** a monster that became a friend. It moves into the village one day */
+  pal: (k, n) => act(s => { (s.pals || (s.pals = [])).push({ id: newId('p'), k, n, by: me.id, t: Date.now() }); return true; }),
   /** a hive fills up again in eight hours. More flowers around it, more honey */
   honey: (id, n) => act(s => { const h = s.hive || (s.hive = {}); if (Date.now() - (h[id] || 0) < 8 * 36e5) return false; h[id] = Date.now(); got(s, 'honey', n); gain(s, 'farm', 6); did(s, 'honey'); return n; }),
   shake: (day, n) => act(s => { if (s.apples[n] === day) return false; s.apples[n] = day; got(s, 'apple', 3); did(s, 'apple'); return true; }),
@@ -143,7 +157,7 @@ export const Do = {
   mound: (id, day, what, n) => act(s => { if (s.holes?.day !== day) s.holes = { day, ids: {} }; if (s.holes.ids[id]) return false; s.holes.ids[id] = 1; if (what === 'coins' || what === 'wood' || what === 'stone') s[what] = (s[what] || 0) + n; else if (what.startsWith('seed:')) add(s.seeds, what.slice(5), n); else got(s, what, n); did(s, 'find'); return true; }),
   /** one more step up in size, for the home island ('out') or one of the four */
   grow: k => act(s => { if (!s.grow) s.grow = {}; const n = s.grow[k] || 0, c = GROW[k === 'out' ? 'out' : 'isle'][n]; if (!c || (k !== 'out' && !s.isles[k]) || !pay(s, c)) return false; s.grow[k] = n + 1; did(s, 'bigger'); log(s, 'made an island bigger'); return n + 1; }),
-  deeper: day => act(s => { const c = s.cave; if (!c || c.next === undefined || c.next === day) return false; delete c.next; c.depth = Math.min(10, (c.depth || 1) + 1); return true; }),
+  deeper: day => act(s => { const c = s.cave; if (!c || c.next === undefined || c.next === day) return false; delete c.next; c.depth = Math.min(30, (c.depth || 1) + 1); return true; }),
   turn: (id, r, out) => act(s => { const f = (out ? s.yard : s.furn).find(q => q.id === id); if (!f) return false; if (r) f.r = r; else delete f.r; return true; }),
   letter: (id, k, n, coins) => act(s => { if (s.mail[id] || (s.crops[k] || 0) < n) return false; for (const q in s.mail) if (q.split('-')[0] !== id.split('-')[0]) delete s.mail[q]; s.mail[id] = 1; add(s.crops, k, -n); s.coins += coins; did(s, 'mail'); return true; }),
   gift: (who, k, night) => act(s => { const f = s.fr[who] || (s.fr[who] = { h: 0, d: 0 }); if (f.d === night || !(s.crops[k] > 0)) return false; add(s.crops, k, -1); f.d = night; f.h += 1; did(s, 'gift'); let g = null; if (f.h % 5 === 0) { add(s.bag, 'moonl', 1); g = 'moonl'; } else if (f.h % 3 === 0) { add(s.seeds, 'star', 1); g = 'star'; } else { const q = ['bell', 'lily'][f.h % 2]; add(s.seeds, q, 1); g = q; } return { h: f.h, g }; }),
