@@ -238,7 +238,7 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   /** how a pond looks. old: what it was called before, by its spot */
   pondLook: (m, old, q) => act(s => { s.looks = { ...(s.looks || {}) }; s.looks[m] = (s.looks[m] || []).filter(z => !old || z.x !== old.x || z.y !== old.y); s.looks[m].push(q); return true; }),
   bank: (ch, m) => act(s => { const P = { ...(s.bank?.[m] || {}) }; for (const q in ch) ch[q] ? P[q] = ch[q] : delete P[q]; s.bank = { ...(s.bank || {}), [m]: P }; return true; }),
-  gate: (id, on) => act(s => { const f = yards(s).flat().find(q => q.id === id); if (!f) return false; if (on) f.o = 1; else delete f.o; return true; }),
+  gate: (id, on) => act(s => { const f = yards(s).flat().find(q => q.id === id); if (!f) return false; if (on) f.o = +on; else delete f.o; return true; }),
   shore: (ch, m) => act(s => { const k = m === 'vil' ? 'vshore' : 'shore', P = { ...(s[k] || {}) }; for (const q in ch) P[q] = ch[q]; s[k] = P; return true; }),
   /** dig water (1), fill it in (2), or leave a square as the island made it (0) */
   pool: (ch, m) => act(s => { const k = m === 'vil' ? 'vpool' : 'pool', P = { ...s[k] }, W = m === 'vil' ? s.vpaths : s.paths; for (const q in ch) { if (ch[q]) P[q] = ch[q]; else delete P[q]; if (ch[q] === 1) delete W[q]; } s[k] = P; return true; }),
