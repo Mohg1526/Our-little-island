@@ -86,7 +86,13 @@ export const Do = {
   buyYard: (k, n = 1) => act(s => { const c = YARD[k].price * n; if (!YARD[k].price || s.coins < c) return false; s.coins -= c; add(s.bag, k, n); return true; }),
   yplace: (k, x, y, id = newId('y')) => act(s => { if (!(s.bag[k] > 0)) return false; add(s.bag, k, -1); s.yard.push({ id, k, x, y, ...(YARD[k].sap ? { t: Date.now() } : {}) }); did(s, YARD[k].sap ? 'grove' : 'yard'); log(s, 'placed', k); return id; }),
   ymove: (id, x, y) => act(s => { const f = s.yard.find(q => q.id === id); if (!f) return false; f.x = x; f.y = y; return true; }),
-  ystore: id => act(s => { const i = s.yard.findIndex(q => q.id === id); if (i < 0 || YARD[s.yard[i].k].keep || s.pets.some(q => q.h === id) || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; if (s.yard[i].k !== 'soil') add(s.bag, s.yard[i].k, 1); s.yard.splice(i, 1); return true; }),
+  /** turn a fence or an arch the other way */
+  yturn: (id, k, x, y) => act(s => { const f = s.yard.find(q => q.id === id); if (!f || !YARD[k]) return false; f.k = k; f.x = x; f.y = y; delete f.r; return true; }),
+  /** where Rusty and Barnaby stand */
+  stand: (who, x, y) => act(s => { (s.stand || (s.stand = {}))[who] = [x, y]; return true; }),
+  /** any fish, straight on the grill */
+  grill: k => act(s => { const n = 'gr_' + k; if (!(s.crops[k] > 0) || !MEALS[n]) return false; add(s.crops, k, -1); const first = !s.book[n]; got(s, n, 1); gain(s, 'cook', 8); did(s, 'cook'); log(s, 'cooked', n); return { first }; }),
+  ystore: id => act(s => { const i = s.yard.findIndex(q => q.id === id); if (i < 0 || YARD[s.yard[i].k].keep || s.pets.some(q => q.h === id) || Object.keys(s.plots).some(k => k.slice(0, -1) === id)) return false; if (s.yard[i].k !== 'soil') add(s.bag, YARD[s.yard[i].k].base || s.yard[i].k, 1); s.yard.splice(i, 1); return true; }),
   /** a new spot of soil, dug with the hoe. Up to 60 of them */
   till: (x, y, id = newId('g')) => act(s => { const L = s.yard.filter(f => f.k === 'soil'); if (L.length >= 60 || L.some(f => f.x === x && f.y === y)) return false; s.yard.push({ id, k: 'soil', x, y }); did(s, 'till'); return id; }),
   /** soil on another island. Only that island's own seeds grow there. Up to 24 spots each */

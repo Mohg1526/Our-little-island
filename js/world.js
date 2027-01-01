@@ -12,6 +12,8 @@ export const pond = (x, y) => ((x - 575) / 66) ** 2 + ((y - 305) / 35) ** 2 + (n
 
 // the trader's spot. Everything else outside is placed by the players (see yard.js)
 export const SHOP = [662, 482];
+/** Rusty stands wherever you put him */
+export const setShop = (x, y) => { SHOP[0] = x; SHOP[1] = y; const s = solids[solids.length - 1]; s[0] = x; s[1] = y; };
 const solids = [[HOME[0] - 46, HOME[1] - 2, 34, 24], [HOME[0] + 46, HOME[1] - 2, 34, 24], [HOME[0], HOME[1] - 12, 30, 16], [HOME[0] - 24, HOME[1] + 1, 8, 7], [HOME[0] + 24, HOME[1] + 1, 8, 7], [HOME[0], HOME[1] - 26, 60, 112], [HOME[0] - 90, HOME[1] + 1, 24, 18], [HOME[0] + 90, HOME[1] + 1, 24, 18], [SHOP[0], SHOP[1], 32, 14]];
 /** can something with this box stand here? left, top, right, bottom */
 export const roomFor = ([l, t, r, b]) => { for (const [x, y] of [[l, t], [r, t], [l, b], [r, b], [(l + r) / 2, b]]) if (!land(x, y + 5) || !land(x, y - 5) || pond(x, y) < 1.24) return false; if (l < 595 && r > 555 && b > 322 && t < 374) return false; if (r > 372 && l < 428 && b > 330 && t < 372) return false; if (l < SHOP[0] + 36 && r > SHOP[0] - 36 && b > SHOP[1] - 18 && t < SHOP[1] + 26) return false; return !solids.some(([x, y, w, d]) => l < x + w && r > x - w && t < y && b > y - d); };
@@ -59,4 +61,4 @@ export function ground() {
   return G = c;
 }
 /** things to find on the ground today */
-export const finds = day => { const o = []; for (let i = 0; o.length < 9 + size && i < 300; i++) { const x = X0 + 60 + hash(i, day) * (W - 120), y = 200 + hash(i, day + 1) * (H - 420); if (blocked(x, y, []) || blocked(x, y + 14, []) || (Math.abs(x - 400) < 130 && y < 356) || Math.hypot(SHOP[0] - x, SHOP[1] - y) < 60 || o.some(p => Math.hypot(p.x - x, p.y - y) < 60)) continue; o.push({ id: day + '-' + i, x, y, k: ['wood', 'wood', 'stone', 'wood', 'stone', 'shell', 'wood', 'stone', 'wood', 'shell', 'wood', 'stone'][o.length] }); } return o; };
+export const finds = (day, hidden = () => false, wave = 0) => { const o = []; for (let i = 0; o.length < 9 + size && i < 900; i++) { const x = X0 + 60 + hash(i, day + wave * 7) * (W - 120), y = 200 + hash(i, day + 1 + wave * 7) * (H - 420); if (hidden(x, y) || blocked(x, y, []) || blocked(x, y + 14, []) || (Math.abs(x - 400) < 130 && y < 356) || Math.hypot(SHOP[0] - x, SHOP[1] - y) < 60 || o.some(p => Math.hypot(p.x - x, p.y - y) < 60)) continue; o.push({ id: day + (wave ? 'w' + wave : '') + '-' + i, x, y, k: (wave ? ['wood', 'stone', 'wood', 'stone', 'wood', 'wood', 'stone', 'wood', 'stone', 'wood', 'stone', 'wood'] : ['wood', 'wood', 'stone', 'wood', 'stone', 'shell', 'wood', 'stone', 'wood', 'shell', 'wood', 'stone'])[o.length] }); } return o; };

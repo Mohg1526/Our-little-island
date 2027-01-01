@@ -20,6 +20,9 @@ export const seedsOf = isle => Object.keys(CROPS).filter(k => CROPS[k].isle === 
 const FOUND = { ...D_FOUND, ...GEMS, acorn: { n: 'Acorn', sell: 9, isle: 'amber' }, nut: { n: 'Chestnut', sell: 14, isle: 'amber' }, shroom: { n: 'Golden mushroom', sell: 26, isle: 'amber' }, starf: { n: 'Starfish', sell: 22, isle: 'shell' }, coral: { n: 'Coral', sell: 28, isle: 'shell' }, pearl: { n: 'Pearl', sell: 95, isle: 'shell' }, cone: { n: 'Pine cone', sell: 14, isle: 'frost' }, snowd: { n: 'Snowdrop', sell: 26, isle: 'frost' }, icec: { n: 'Ice crystal', sell: 42, isle: 'frost' } };
 export const EXTRA = { apple: { n: 'Apple', sell: 7 }, shell: { n: 'Shell', sell: 18 }, ...FOUND, ...FISH, ...MEALS, ...BUGS };
 export { FISH, MEALS, BUGS, GEMS };
+/** every fish can go on the grill. Hidden from lists on purpose, so they are not recipes or book pages, but looking one up by name works */
+for (const k in FISH) if (!FISH[k].leg) { const q = { n: 'Grilled ' + FISH[k].n.toLowerCase(), of: { [k]: 1 }, grill: k, get sell() { return Math.max(1, Math.round(FISH[k].sell * 1.2)); } }; for (const o of [MEALS, EXTRA]) Object.defineProperty(o, 'gr_' + k, { value: q }); }
+export const grilled = s => Object.keys(s.crops).filter(k => k.startsWith('gr_') && EXTRA[k]);
 /** it rains for about three hours now and then, the same for everyone */
 export const rainAt = t => hash(Math.floor(t / 10800e3), 77) < .2;
 export const fishFor = (night, rain, r, isle) => { const a = Object.entries(FISH).filter(([, f]) => (f.isle === isle || f.isle === '*') && (!f.night || night) && (!f.rain || rain)); let q = r * a.reduce((n, [, f]) => n + f.w, 0); for (const [k, f] of a) if ((q -= f.w) <= 0) return k; return a[0][0]; };
