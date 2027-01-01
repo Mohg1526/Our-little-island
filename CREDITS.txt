@@ -84,6 +84,48 @@ Changes: shortened, faded out, levelled and re-encoded.
 - "Move Forward"
 - "Ishikari Lore"
 
+Music by Komiku / Loyalty Freak Music
+CC0 1.0 (free for everybody), https://creativecommons.org/publicdomain/zero/1.0/
+From the albums Animal Summer Music Camp, Tale on the Late and Poupi's Incredible Adventures. Some titles are shortened.
+- "A Musical Adventure"
+- "Together to Play"
+- "Pick an Instrument"
+- "Play the Guitar for Me"
+- "Guitar Duet"
+- "Guitar and Flowers"
+- "Play the Mandolin for Me"
+- "Happy Mandolin"
+- "Play the Melodica for Me"
+- "Easy Nostalgia"
+- "Bass Players Are Beautiful"
+- "Play the Ukulele for Me"
+- "Ukulele"
+- "Adventure with You"
+- "Something to Learn"
+- "Love Music"
+- "So Much to Live"
+- "Sleepy Time"
+- "Remember the Time"
+- "The Road We Used to Travel"
+- "Friends"
+- "Village"
+- "The Wind"
+- "Tea with Granma"
+- "Quiet Saturday"
+- "Sunset on the Beach"
+- "The Beach"
+- "Merfolk Music Box"
+
+Music by Scott Buckley (scottbuckley.com.au)
+Released under CC-BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: shortened, faded out, levelled and re-encoded.
+- "Reverie"
+- "Childhood"
+- "Glow"
+- "Solace"
+- "Permafrost"
+
+Footsteps on stone, gravel, leaves, mud, sand and snow: made from "Different steps on wood, stone, leaves, gravel and mud" by TinyWorlds (OpenGameArt.org), CC0 1.0.
 Sound effects: CC0 1.0, by Kenney (kenney.nl) and by OpenGameArt.org and Freesound authors, through the game-sound-effects package. Trimmed, levelled and looped.
 Font: Baloo 2 by Ek Type, SIL Open Font License, from Google Fonts.
 Pictures: drawn for this game.
