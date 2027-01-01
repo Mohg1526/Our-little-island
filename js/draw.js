@@ -49,16 +49,18 @@ const material = (d, W, H, kind) => { const src = new Uint8ClampedArray(d), near
     else { const q = noise(x * .2 + 11, y * .24), z = hash(x >> 1, y); k = lum > .84 ? (q < .24 ? -.014 : 0) : (q > .68 ? .026 : q < .3 ? -.026 : 0) + (z > .965 ? -.025 : 0); }
     k *= .45 + big * .55; if (!k) continue; for (let j = 0; j < 3; j++) d[b + j] = src[b + j] * (1 + k * (k < 0 ? [1, 1.12, .92][j] : [1, .96, .8][j])); } };
 /** make a picture: w units wide, `up` above its foot point and `down` below. o.line=false leaves the outline off */
+/* houses tell here where their door is, so it can swing open later */
+export const mark = { door: null };
 export const art = (w, up, down, f, o = {}) => {
   const W = Math.ceil(w * Z) + 4, H = Math.ceil((up + down) * Z) + 4, S = o.q || 5, big = mk(W * S, H * S), g = big.getContext('2d', { willReadFrequently: true });
-  g.setTransform(S * Z, 0, 0, S * Z, W * S / 2, (up * Z + 2) * S); f(g);
+  g.setTransform(S * Z, 0, 0, S * Z, W * S / 2, (up * Z + 2) * S); const was = mark.door; mark.door = null; f(g); const dq = mark.door, door = dq && { x: (dq.m.e - W * S / 2) / (S * Z), y: (dq.m.f - (up * Z + 2) * S) / (S * Z), w: dq.w * dq.m.a / (S * Z), h: dq.h * dq.m.d / (S * Z) }; mark.door = was;
   const src = g.getImageData(0, 0, W * S, H * S).data, c = mk(W, H), q = c.getContext('2d'), I = q.createImageData(W, H), d = I.data, half = S >> 1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = ((y * S + half) * W * S + x * S + half) * 4, b = (y * W + x) * 4; if (src[a + 3] > 110) { d[b] = src[a]; d[b + 1] = src[a + 1]; d[b + 2] = src[a + 2]; d[b + 3] = 255; } }
   if (o.tex !== 0 && W > 34 && H > 26) material(d, W, H, o.tex);
   if (o.line !== false) { // a soft outline: a darker version of whatever it touches
     const k = o.dark || .42, add = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const b = (y * W + x) * 4; if (d[b + 3]) continue; for (const [i, j] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const n = (Y * W + X) * 4; if (d[n + 3]) { const q = j > 0 || i > 0 ? k + .13 : k; add.push([b, d[n] * q + 18, d[n + 1] * q + 6, d[n + 2] * q + 26]); break; } } }
     for (const [b, r, g2, b2] of add) { d[b] = r; d[b + 1] = g2; d[b + 2] = b2; d[b + 3] = 255; } }
-  q.putImageData(I, 0, 0); return { c, ax: W / 2, ay: up * Z + 2, w, up, down };
+  q.putImageData(I, 0, 0); return { c, ax: W / 2, ay: up * Z + 2, w, up, down, ...(door ? { door } : {}) };
 };
 /** draw a picture with its foot at world point x,y */
 export const put = (g, s, x, y) => g.drawImage(s.c, Math.round(x * Z - s.ax), Math.round(y * Z - s.ay));
