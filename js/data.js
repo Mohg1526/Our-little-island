@@ -8,6 +8,8 @@ import { D_FOUND, D_FISH } from './drifts.js';
 Object.assign(FISH, D_FISH);
 export const HOUR = 3600e3;
 export const CROPS = {
+  // for the kitchen: ready in minutes, and worth almost nothing if you sell them
+  lett: { n: 'Lettuce', h: .13, seed: 2, sell: 3, kit: 1 }, onion: { n: 'Onion', h: .22, seed: 2, sell: 3, kit: 1 }, tom: { n: 'Tomato', h: .35, seed: 2, sell: 3, kit: 1 }, pot: { n: 'Potato', h: .45, seed: 2, sell: 3, kit: 1 },
   radish: { n: 'Radish', h: 1, seed: 4, sell: 11 }, carrot: { n: 'Carrot', h: 3, seed: 9, sell: 25 }, berry: { n: 'Strawberry', h: 5, seed: 16, sell: 44 }, sun: { n: 'Sunflower', h: 8, seed: 24, sell: 68 }, pumpkin: { n: 'Pumpkin', h: 24, seed: 55, sell: 170 },
   bell: { n: 'Moonbell', h: 6, seed: 26, sell: 74, moon: 1 }, lily: { n: 'Dream lily', h: 12, seed: 48, sell: 140, moon: 1 }, star: { n: 'Starflower', h: 48, seed: 0, sell: 460, moon: 1 },
   corn: { n: 'Corn', h: 10, seed: 30, sell: 90, isle: 'amber' }, melon: { n: 'Melon', h: 16, seed: 52, sell: 156, isle: 'shell' }, snowb: { n: 'Snowberry', h: 7, seed: 26, sell: 80, isle: 'frost' },
@@ -17,7 +19,9 @@ export const CROPS = {
   mint: { n: 'Snow mint', h: 3, seed: 15, sell: 45, isle: 'frost' }, frostr: { n: 'Frost rose', h: 20, seed: 66, sell: 198, isle: 'frost' },
   gcap: { n: 'Glowcap', h: 5, seed: 22, sell: 66, isle: 'gem', glow: '#7cf0d0' }, cryb: { n: 'Crystal berry', h: 12, seed: 44, sell: 134, isle: 'gem' }, lotus: { n: 'Opal lotus', h: 30, seed: 84, sell: 262, isle: 'gem', glow: '#e8c0ff' } };
 export const seedsOf = isle => Object.keys(CROPS).filter(k => CROPS[k].isle === isle);
-const FOUND = { ...D_FOUND, ...GEMS, honey: { n: 'Honey', sell: 16 }, mfang: { n: 'Sharp fang', sell: 18, mon: 1 }, mooze: { n: 'Glowing ooze', sell: 15, mon: 1 }, msilk: { n: 'Spider silk', sell: 21, mon: 1 }, mbone: { n: 'Old bone', sell: 24, mon: 1 }, mecto: { n: 'Ghost dust', sell: 32, mon: 1 }, membr: { n: 'Ember heart', sell: 46, mon: 1 }, acorn: { n: 'Acorn', sell: 9, isle: 'amber' }, nut: { n: 'Chestnut', sell: 14, isle: 'amber' }, shroom: { n: 'Golden mushroom', sell: 26, isle: 'amber' }, starf: { n: 'Starfish', sell: 22, isle: 'shell' }, coral: { n: 'Coral', sell: 28, isle: 'shell' }, pearl: { n: 'Pearl', sell: 95, isle: 'shell' }, cone: { n: 'Pine cone', sell: 14, isle: 'frost' }, snowd: { n: 'Snowdrop', sell: 26, isle: 'frost' }, icec: { n: 'Ice crystal', sell: 42, isle: 'frost' } };
+/** things for the pantry. You can buy them any time */
+export const PANTRY = { egg: 3, flour: 3, milk: 3, cheese: 4, rice: 3 };
+const FOUND = { egg: { n: 'Egg', sell: 2, pan: 1 }, flour: { n: 'Flour', sell: 2, pan: 1 }, milk: { n: 'Milk', sell: 2, pan: 1 }, cheese: { n: 'Cheese', sell: 2, pan: 1 }, rice: { n: 'Rice', sell: 2, pan: 1 }, ...D_FOUND, ...GEMS, honey: { n: 'Honey', sell: 16 }, mfang: { n: 'Sharp fang', sell: 18, mon: 1 }, mooze: { n: 'Glowing ooze', sell: 15, mon: 1 }, msilk: { n: 'Spider silk', sell: 21, mon: 1 }, mbone: { n: 'Old bone', sell: 24, mon: 1 }, mecto: { n: 'Ghost dust', sell: 32, mon: 1 }, membr: { n: 'Ember heart', sell: 46, mon: 1 }, acorn: { n: 'Acorn', sell: 9, isle: 'amber' }, nut: { n: 'Chestnut', sell: 14, isle: 'amber' }, shroom: { n: 'Golden mushroom', sell: 26, isle: 'amber' }, starf: { n: 'Starfish', sell: 22, isle: 'shell' }, coral: { n: 'Coral', sell: 28, isle: 'shell' }, pearl: { n: 'Pearl', sell: 95, isle: 'shell' }, cone: { n: 'Pine cone', sell: 14, isle: 'frost' }, snowd: { n: 'Snowdrop', sell: 26, isle: 'frost' }, icec: { n: 'Ice crystal', sell: 42, isle: 'frost' } };
 export const EXTRA = { apple: { n: 'Apple', sell: 7 }, shell: { n: 'Shell', sell: 18 }, ...FOUND, ...FISH, ...MEALS, ...BUGS };
 export { FISH, MEALS, BUGS, GEMS };
 /** every fish can go on the grill. Hidden from lists on purpose, so they are not recipes or book pages, but looking one up by name works */
