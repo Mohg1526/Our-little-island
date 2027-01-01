@@ -6,12 +6,9 @@ import { foodPic } from './food.js';
 import { bitten } from './feel.js';
 import { screen, text, confetti, rain } from './arcade.js';
 import { addF } from './home.js';
+import { EVENTS, eventOn } from './when.js';
 import { esc, sheet, shut, toast, coin, pic } from './ui.js';
 const num = k => [...k].reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0, dateOf = d => new Date(Math.floor(d / 1e4), Math.floor(d / 100) % 100 - 1, d % 100, 12), dayOf = d => d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(), btn = (t, d, c = '', ok = true) => `<button class="btn ${c}" data-do="${d}" ${ok ? '' : 'disabled'}>${t}</button>`;
-/** what there is, how big the town has to be (see NEED in city.js), and how many houses that is */
-export const EVENTS = { dance: ['Dance contest', 1, 4, 'Look for the stage!'], pie: ['Pie eating contest', 2, 8, 'Look for the long table!'], fire: ['Fireworks night', 3, 13, 'Tonight, when it gets dark!'] };
-/** what is on today. Every kind you already have takes its turn */
-export const eventOn = (day, size) => { const d = dateOf(day), w = d.getDay(); if (w !== 0 && w !== 3) return ''; const L = Object.keys(EVENTS).filter(k => size >= EVENTS[k][1]); if (!L.length) return ''; const n = Math.floor((d.getTime() / 864e5 + 4) / 7) * 2 + (w === 3 ? 1 : 0); return L[n % L.length]; };
 const nextOn = (day, size) => { for (let i = 1; i < 15; i++) { const d = dateOf(day); d.setDate(d.getDate() + i); const k = eventOn(dayOf(d), size); if (k) return [k, i, d]; } return ['', 0]; };
 /* ---- what you can win */
 const G = ramp('#f0b83c'), WD = ramp('#8f5a40'), WL = ramp('#d9a066');

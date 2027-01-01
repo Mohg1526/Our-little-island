@@ -1,6 +1,7 @@
 // Birthdays of the villagers, and a festival every Saturday: one week a cooking contest, the next a lantern night.
 import { Z, art, cel, fill, line, inside, ell, rr, P, put, box, disc, hash, light } from './draw.js';
 import { VILLAGERS } from './critters.js';
+import { fest } from './when.js';
 import { foodPic, MEALS } from './food.js';
 import { DRINK } from './drinks.js';
 import { esc, sheet, shut, toast, coin, pic, nameOf } from './ui.js';
@@ -11,8 +12,7 @@ export const birthday = k => { const i = ORDER.indexOf(k); if (i < 0) return nul
 export const bornText = k => { const b = birthday(k); return b ? `${MONTH[b[0]]} ${b[1]}` : ''; }, isBirthday = (k, day) => { const b = birthday(k); return !!b && Math.floor(day / 100) % 100 === b[0] + 1 && day % 100 === b[1]; };
 /** days until somebody's birthday */
 export const untilB = (k, day) => { const b = birthday(k), n = dateOf(day); let d = new Date(n.getFullYear(), b[0], b[1], 12); if (d < n) d = new Date(n.getFullYear() + 1, b[0], b[1], 12); return Math.round((d - n) / 864e5); };
-/** what happens on a day: 'cook', 'lamp' or nothing */
-export const fest = day => { const d = dateOf(day); if (d.getDay() !== 6) return ''; return Math.floor(d.getTime() / 6048e5) % 2 ? 'cook' : 'lamp'; };
+export { fest };
 export const nextFest = day => { for (let i = 0; i < 15; i++) { const d = dateOf(day); d.setDate(d.getDate() + i); const f = fest(d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate()); if (f) return [f, i]; } return ['', 0]; };
 const btn = (t, d, ok = true, c = '') => `<button class="btn ${c}" data-do="${d}" ${ok ? '' : 'disabled'}>${t}</button>`, some = L => L[Math.random() * L.length | 0];
 const hat = art(18, 24, 2, g => { const p = P('M-6 0L0 -17L6 0Q0 2 -6 0Z'); cel(g, p, '#6cb8e4', 1.1, 3); inside(g, p, () => { for (const y of [-3, -8, -13]) line(g, `M-8 ${y}L8 ${y - 3}`, '#ffe08c', 1.6); }); cel(g, ell(0, -18, 2.6), '#f48ca0', .7, 1.6); }), bcake = art(34, 36, 4, g => { cel(g, ell(0, -2, 14, 3.800), '#ffffff', .8, 2); cel(g, rr(-11, -14, 22, 12, 2.4), '#f8d4a4', 1.3, 3.6); cel(g, P('M-11.6 -14Q-11 -18 0 -18Q11 -18 11.6 -14Q10 -9 7.800 -12Q5 -8 2.6 -12Q0 -8 -2.600 -12Q-5 -8 -7.8 -12Q-10 -9 -11.6 -14Z'), '#f8b0c4', .9, 2); for (const x of [-5, 0, 5]) { cel(g, rr(x - .9, -24, 1.800, 7, .5), '#8cc8f0', .4); fill(g, ell(x, -26, 1.1, 1.8), '#ffc040'); } });
