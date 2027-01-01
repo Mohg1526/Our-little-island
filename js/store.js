@@ -31,7 +31,7 @@ const bags = (s, was, alone) => { if (!s.box) s.box = {}; for (const p of PARTS)
   const to = alone ? pocket(s, me.id) : s.box, m = pocket(s, me.id); for (const p of PARTS) { pour(s[p], to[p]); s[p] = m[p]; }
   if (!s.yard.some(f => f.k === 'share')) { const [x, y] = CHEST.find(([x, y]) => !s.yard.some(f => Math.abs(f.x - x) < 34 && Math.abs(f.y - y) < 24)) || CHEST[0]; s.yard = [...s.yard, { id: 'share', k: 'share', x, y }]; } return s; };
 /* two things once shared a name with something else */
-const whole = (w, alone) => { const s = { ...fresh(), ...upgrade(w) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } if (!w.wallv) { s.furn = [...s.furn, ...WALLED()]; s.wallv = 1; }   // the islands grew: gardens and buildings on them move along to where the old part of the island is now
+const whole = (w, alone) => { const s = { ...fresh(), ...upgrade(w) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } if (!s.bedv) { s.furn = s.furn.map(f => /(^|_)bed$/.test(f.k) && !f.r && f.y > 170 && f.y < 181 ? { ...f, y: 153 } : f); s.bedv = 1; } if (!w.wallv) { s.furn = [...s.furn, ...WALLED()]; s.wallv = 1; }   // the islands grew: gardens and buildings on them move along to where the old part of the island is now
   if (!w.wide) { s.wide = 1; for (const f of s.fields || []) if (MOVED[f.m]) { f.x += MOVED[f.m][0]; f.y += MOVED[f.m][1]; } for (const k in s.build || {}) { const b = s.build[k]; if (MOVED[b.m]) { b.x += MOVED[b.m][0]; b.y += MOVED[b.m][1]; } } for (const k in s.cut || {}) if (MOVED[k.split(':')[0]]) delete s.cut[k]; }
   // things used to pay far too much. What was saved up back then is worth less now, once
   if (!w.cents) { s.cents = 1; if (s.coins > 200) s.coins = Math.max(200, Math.round(s.coins * .4)); }
@@ -258,6 +258,8 @@ export const Do = {
   /** take a catch out of its frame again */
   unmount: id => act(s => { const f = s.furn.find(q => q.id === id); if (!f?.p?.startsWith('c:')) return false; got2(s, f.p.split(':')[1]); delete f.p; return true; }),
   /** time with Biscuit. Each thing counts once a day for each of you */
+  /** which room he lives in. His bed comes along if it was left behind */
+  catRoom: m => act(s => { const q = s.cat || (s.cat = {}); if (q.room === m) return false; q.room = m; return true; }),
   cat: (what, day, n) => act(s => { const q = s.cat || (s.cat = {}); if (q.day !== day) { q.day = day; q.did = {}; } const k = me.id + what; if (q.did[k]) return true; q.did[k] = 1; q.love = (q.love || 0) + n; did(s, 'care'); return true; }),
   catFeed: k => act(s => { if (!(s.crops[k] > 0)) return false; add(s.crops, k, -1); const q = s.cat || (s.cat = {}), full = q.fed > Date.now() - 4 * 36e5; q.fed = Date.now(); if (!full) q.love = (q.love || 0) + 4; did(s, 'care'); return true; }),
   catWear: k => act(s => { (s.cat || (s.cat = {})).wear = k; return true; }),
