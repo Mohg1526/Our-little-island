@@ -1,4 +1,5 @@
 // Biscuit, the cat who comes with the house. He naps, wanders, plays, and lets you do all sorts of things with him.
+import { me } from './store.js';
 import { Z, art, cel, fill, line, ell, rr, bar, P, hash, put, flip, disc, box } from './draw.js';
 import { petArt, WEAR, FREE } from './pets.js';
 import { FISH, EXTRA } from './data.js';
@@ -33,7 +34,7 @@ export function kitty(c) { // c: S, Do, p, me, map(), N(), day(), now(), blocked
     L.push([s.bed ? s.y + 4 : s.y, () => { g.globalAlpha = .22; if (!s.bed) disc(g, '#3a2030', s.x, s.y, 8, .34); g.globalAlpha = 1; put(g, side, s.x, s.y - s.up); if (s.pose === 'sleep') c.zz(g, s.x + 2, s.y + 6); if (gift() && !A) c.arrow(g, s.x, s.y - 26); }]);
     if (A && A.k === 'yarn' && A.bx !== undefined) L.push([A.by + 1, () => { const d = Math.hypot(A.bx - A.x0, A.by - A.y0); line2(g, A.x0, A.y0, A.bx, A.by, d); put(g, yarn, A.bx, A.by - A.bz); }]); if (A && A.k === 'feather') L.push([s.y + 2, () => { const u = A.t; put(g, feather, s.x + s.dir * 11 + Math.sin(u * 6) * 5, s.y - 15 - Math.abs(Math.sin(u * 3.5)) * 12); }]); if (A && A.k === 'brush') L.push([s.y + 2, () => put(g, brush, s.x + Math.sin(A.t * 6) * 9, s.y - 12 + Math.cos(A.t * 6) * 2)]); if (A && A.k === 'treat' && A.x) L.push([s.y + 1, () => { if (A.t < 2.4) { const im2 = c.food(A.x), k = Math.max(.12, .42 * (1 - A.t / 3)); g.save(); g.translate((s.x + s.dir * 12) * Z, (s.y - 1) * Z); g.scale(k, k); g.imageSmoothingEnabled = true; g.drawImage(im2.c, -im2.ax, -im2.ay); g.restore(); g.imageSmoothingEnabled = false; } }]); }
   const line2 = (g, a, b, x, y, d) => { g.globalAlpha = .8; const n = Math.max(1, d / 2 | 0); for (let i = 0; i <= n; i++) { const u = i / n; box(g, '#f07c94', a + (x - a) * u, b + (y - b) * u + Math.sin(u * 12) * 1.6, 1, 1); } g.globalAlpha = 1; };
-  const gift = () => { const q = st(); return heartsOf(q.love || 0) >= 1 && q.g !== c.day() && (q.fed || 0) > Date.now() - 36 * 36e5; };
+  const gift = () => { const q = st(); return heartsOf(q.love || 0) >= 1 && q.gg?.[me.id] !== c.day() && (q.fed || 0) > Date.now() - 36 * 36e5; };
   const face = () => { c.face(s.x, s.y); };
   const act = (k, x = 0, y = 0) => { start(k, x, y, 'me'); c.emote(`cat|${k}|${typeof x === 'number' ? Math.round(x) : x}|${Math.round(y)}`); };
   const near = () => { if (!s || Math.hypot(c.p.x - s.x, c.p.y - s.y) > 80) { toast('Biscuit wandered off. Go find him!'); shut(); return false; } return true; };

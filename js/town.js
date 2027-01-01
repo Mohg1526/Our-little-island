@@ -1,4 +1,5 @@
 // Merryport's shops and games.
+import { own } from './store.js';
 import { Z, art, hash, put, flip, mk, mix, P, cel, fill, line, inside, ell, rr, disc, light, ramp } from './draw.js';
 import { frame, SHOP, ownKey } from './people.js';
 import { screen, text, FONT, confetti, rain, starsRow } from './arcade.js';
@@ -14,7 +15,7 @@ export const WHO = { bake: ['poppy', 'Poppy’s bakery', 'Fresh out of the oven!
 export const WALKERS = [['mayor', 'Mayor Bumble', ['Welcome to Merryport! We’re here every Saturday. Sometimes Tuesdays, if we get lost.', 'I cut a ribbon this morning. There was no reason. I just like it.']], ['dot', 'Dot', ['The pet show is my favorite. They’re ALL the best one.', 'If you wish for something at the fountain, you have to whisper.']], ['rowan', 'Rowan', ['Finn pays extra for fish. Don’t tell Rusty I said so.', 'I’ve won the star game twice. Nobody believes me.']], ['pip', 'Little Biscuit', ['I ate four buns. I regret nothing.', 'When I grow up I’m going to be a lighthouse.']], ['hazel', 'Hazel', ['Have you looked at the job board? Folks here pay well.', 'The band knows more than a hundred songs. I’ve counted.']]];
 const FORTUNES = ['Someone is thinking about you right now.', 'A small surprise is on its way.', 'Your next harvest will make you smile.', 'Today is a good day to hold hands.', 'A pet you haven’t met yet already likes you.', 'You will find something shiny by the water.', 'The best part of the week is still coming.', 'Rusty owes you a favor. He doesn’t know it yet.', 'Someone will save you the last slice of cake.', 'You’re doing better than you think.'];
 export function town(c) {
-  const S = c.S, day = c.day, T = () => S().town?.day === day() ? S().town.done : {}, me = k => c.me.id + k, deal = (k, d) => c.Do.deal(day(), k, d), some = (list, n, salt) => { const a = [...list]; return a.map((q, i) => [hash(day() % 99991, salt * 100 + i), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(q => q[1]); };
+  const S = c.S, day = c.day, T = () => own(S().town?.day === day() ? S().town.done : {}), me = k => c.me.id + k, deal = (k, d) => c.Do.deal(day(), k, d), some = (list, n, salt) => { const a = [...list]; return a.map((q, i) => [hash(day() % 99991, salt * 100 + i), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(q => q[1]); };
   let tm = 0; const stop = () => { clearInterval(tm); cancelAnimationFrame(tm); }, purse = () => `<p style="text-align:right;margin:8px 4px 0">${coin(S().coins)}</p>`, note = t => `<p class="note">“${t}”</p>`;
   const buy = (list, key, how, what) => list.map((q, i) => { const { k, p, n, s, own } = how(q); return row(k, n, s, own ? '<small>Yours</small>' : btn(coin(p), `${key},${i}`, S().coins >= p)); }).join('') || `<p style="margin:0 4px">${what}</p>`;
   const got = (r, t, again) => { if (!r) return; c.snd.play('coin'); if (t) toast(t); again(); };
