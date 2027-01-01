@@ -8,7 +8,7 @@ const WD = ramp('#8f5a40'), WL = ramp('#d9a066'), ST = ramp('#b8b0bc'), BR = ram
 const stake = (g, x, y) => { cel(g, rr(x - 1.700, y - 15, 3.400, 16, .8), WL, .9, 1.800); fill(g, rr(x - 1.700, y - 15, 3.4, 3.6, .6), '#f0605c'); };
 const post = (g, x, y0, y1) => cel(g, rr(x - 1.900, y1, 3.800, y0 - y1, .8), WL, 1, 2.200);
 /** how big the café is, 0 to 4. A bigger one counts from the day it is finished */
-export const cafeStage = s => Math.max(0, Math.min(4, (s.vil?.lvl ?? 0) - (waiting({ w: s.vil?.lw }) ? 1 : 0)));
+export const cafeStage = s => Math.max(0, Math.min(5, (s.vil?.lvl ?? 0) - (waiting({ w: s.vil?.lw }) ? 1 : 0)));
 /** the marked out ground with the first beams up. hw, d: how big it will be */
 const pics = {}; export const plotS = (hw, d) => pics[hw + '.' + d] || (pics[hw + '.' + d] = art(hw * 2 + 40, 92, 10, g => { const w = hw + 5; cel(g, P(`M${-w} ${-d - 4}Q0 ${-d - 9} ${w} ${-d - 4}L${w + 4} 0Q0 5 ${-w - 4} 0Z`), ['#8c5c48', '#a87858', '#bc8c68', '#cca07c', '#dcb894'], 1.400, 4); for (let i = 0; i < 26; i++) fill(g, ell(-w + hash(i, 3) * w * 2, -d + hash(i, 5) * (d + 1), 1.400 + hash(i, 6), .8), i % 2 ? '#a07050' : '#d8b08c');
   /* ropes at the back */ for (const s of [-1, 1]) line(g, `M${s * w} ${-d - 14}L${s * (w + 3)} -12`, '#f8f0e0', .9); line(g, `M${-w} ${-d - 14}Q0 ${-d - 10} ${w} ${-d - 14}`, '#f8f0e0', .9); stake(g, -w, -d - 2); stake(g, w, -d - 2);

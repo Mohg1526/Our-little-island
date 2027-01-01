@@ -121,7 +121,7 @@ export const Do = {
   vparty: (day, ks) => act(s => { const v = vil(s); if (v.party === day) return false; v.party = day; for (const k of ks) fond(s, k, 2); return true; }),
   /* ---- the village. An order is { i: number, who, s: seat, t: when they came, a: when you took the order, e: when they got it, it: what they want }
      and each thing they want is { k: dish or drink, c: who has it on their tray, r: how well it was made, f: made with the café's food } */
-  vOrder: (i, who, ks, seat) => act(s => { const v = vil(s), q = v.q || (v.q = []); if (i - (v.last || 0) < 6 || q.some(o => o.s === seat || o.who === who)) return false; v.last = i; q.push({ i, who, d: ks[0], it: ks.map(k => ({ k })), s: seat, t: Date.now() }); return true; }),
+  vOrder: (i, who, ks, seat) => act(s => { const v = vil(s), q = v.q || (v.q = []); if (i - (v.last || 0) < 6 || q.some(o => (o.s2 ?? o.s) === seat || o.who === who)) return false; v.last = i; q.push({ i, who, d: ks[0], it: ks.map(k => ({ k })), /* only ever up to 6, so an older copy of the game finds a table too */ s: seat % 7, ...(seat > 6 ? { s2: seat } : {}), t: Date.now() }); return true; }),
   /* one of you orders at the café and the other one makes it. Kept apart from the neighbors' orders */
   pOrder: (i, n, ks) => act(s => { const v = vil(s), Q = (v.pq || []).filter(o => o.who !== me.id); Q.push({ i, who: me.id, n, it: ks.map(k => ({ k })), t: Date.now() }); v.pq = Q; return true; }),
   pTray: (i, n, k, rank, bag) => act(s => { const o = (vil(s).pq || []).find(q => q.i === i), q = o && o.it[n]; if (!q || o.e || q.c || !(s.crops[k] > 0)) return false; add(s.crops, k, -1); q.c = me.id; q.r = rank; if (bag) q.b = 1; return true; }),
@@ -174,7 +174,7 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   vCarry: (i, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.e) return false; for (const q of o.it || []) if (q.c) q.c = 'h:' + k; return true; }),
   vMenu: k => act(s => { const v = vil(s); if (k) v.menu = k; else delete v.menu; return true; }),
   /** the room gets its first tables. L: what stands where */
-  cafeIn: (L, n) => act(s => { const v = vil(s); if ((v.inn || 0) >= n) return false; if (!v.inn) for (const q of L) s.furn.push({ id: newId('f'), m: 'cafe', ...q }); if (n > 1) { add(s.bag, 'cf_table', 2); add(s.bag, 'cf_chair', 2); } v.inn = n; return true; }),
+  cafeIn: (L, n) => act(s => { const v = vil(s); if ((v.inn || 0) >= n) return false; for (const q of L) s.furn.push({ id: newId('f'), m: 'cafe', ...q }); if (n === 2) { add(s.bag, 'cf_table', 2); add(s.bag, 'cf_chair', 2); } v.inn = n; return true; }),
   /** a bigger café: paid today, finished tomorrow */
   vGrowCafe: C => act(s => { const v = vil(s), n = (v.lvl ?? cafeLevel(v.pts || 0)) + 1, q = C[n]; if (!q || waiting({ w: v.lw }) || s.coins < q.coins || s.wood < q.wood || s.stone < q.stone) return false; s.coins -= q.coins; s.wood -= q.wood; s.stone -= q.stone; v.lvl = n; v.lw = tomorrow(); log(s, 'made the café bigger'); return true; }),
   vLook: (a, i) => act(s => { const v = vil(s); v.look = { ...v.look, [a]: i }; return true; }),
