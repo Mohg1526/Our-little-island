@@ -15,6 +15,8 @@ import './trophies.js';
 const BARE_W = 14, BARE_F = 10, KEY = 'our-little-island', ME = 'our-little-island-me';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 export let me = read(ME) || { id: 'p' + Math.random().toString(36).slice(2, 10), look: null };
+/* you said who you are on this new phone: from now on this phone is that person. See whoAmI in game.js */
+{ const b = read('our-little-island-be'); if (b && b.id) { me = { ...me, id: b.id, look: b.l || me.look, code: b.code }; try { localStorage.setItem(ME, JSON.stringify(me)); localStorage.removeItem('our-little-island-be'); } catch { } } }
 /* ---- bags. Each of you has your own: s.mine[who] = { seeds, crops, bag }. s.box is the chest you share.
    Everywhere in the game s.seeds, s.crops and s.bag mean the bag of whoever plays on this phone. They are only links to s.mine, and are left empty when the island is saved */
 const PARTS = ['seeds', 'crops', 'bag'], pour = (from, to) => { for (const k in from) if (from[k] > 0) to[k] = (to[k] || 0) + from[k]; };
@@ -121,6 +123,8 @@ export const Do = {
   /** from your bag onto your tray */
   vTray: (i, n, k, rank, free) => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.e || !(s.crops[k] > 0)) return false; if (!o.it) o.it = [{ k: o.d }]; const q = o.it[n]; if (!q || q.c) return false; add(s.crops, k, -1); q.k = k; q.c = me.id; q.r = rank; if (free) q.f = 1; else delete q.f; return true; }),
   vServe: (i, day, pay) => act(s => { const v = vil(s), o = (v.q || []).find(q => q.i === i); if (!o || o.e || !(o.it || []).length || o.it.some(q => !q.c)) return false; o.e = Date.now(); if (v.day !== day) { v.day = day; v.n = 0; } v.n++; v.pts = (v.pts || 0) + 1; const less = v.n > 6; if (less) pay = Math.max(1, Math.round(pay / 6)); s.coins += pay; if (!v.seen) v.seen = {}; v.seen[o.who] = (v.seen[o.who] || 0) + 1; fond(s, o.who, 1); gain(s, 'cook', 9); did(s, 'served'); return { pay, less }; }),
+  /** who lives here, so you can come back as yourself on another phone */
+  iam: () => act(s => { const W = s.who || (s.who = {}), l = JSON.stringify(me.look); if (!me.look || W[me.id] && W[me.id].l === l) return false; W[me.id] = { n: String(me.look.name || '').slice(0, 12), l }; return true; }),
   // the diary and the hidden notes
   diary: (day, x, m) => act(s => { const A = s.diary || (s.diary = []), q = A.find(z => z.d === day && z.w === me.id), v = String(x).slice(0, 400); if (q) { q.x = v; q.m = m; } else A.push({ d: day, w: me.id, n: (me.look?.name || '').slice(0, 12), x: v, m, t: Date.now() }); if (A.length > 150) A.splice(0, A.length - 150); return true; }),
   hide: (m, x0, y0, x) => act(s => { const A = s.hid || (s.hid = []); A.push({ id: newId('h'), w: me.id, n: (me.look?.name || '').slice(0, 12), m, x0, y0, x: String(x).slice(0, 160), t: Date.now() }); const old = A.filter(q => q.r); if (old.length > 30) s.hid = A.filter(q => q !== old[0]); return true; }),
