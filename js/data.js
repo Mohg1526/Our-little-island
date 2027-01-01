@@ -64,7 +64,8 @@ export const PLANS = [
 /** making an island bigger: the home island, and the four with a bridge */
 export const GROW = { out: [{ coins: 1500, wood: 40, stone: 30 }, { coins: 3500, wood: 80, stone: 60 }, { coins: 7500, wood: 150, stone: 120 }], isle: [{ coins: 1000, wood: 30, stone: 25 }, { coins: 2500, wood: 60, stone: 50 }, { coins: 5000, wood: 110, stone: 90 }] };
 export const BIGGER = [{ coins: 300, wood: 12, stone: 8 }, { coins: 800, wood: 25, stone: 20 }];
-export const growMs = p => (p.g ? .7 : 1) * CROPS[p.k].h * HOUR * (1 - .2 * Math.min(3, Object.keys(p.w || {}).length));
+/* b: how far the windmill was when it was planted */
+export const growMs = p => (p.g ? .7 : 1) * (1 - .05 * Math.min(5, p.b || 0)) * CROPS[p.k].h * HOUR * (1 - .2 * Math.min(3, Object.keys(p.w || {}).length));
 export const leftMs = (p, now) => Math.max(0, p.t + growMs(p) - now);
 export const stageOf = (p, now) => { const f = (now - p.t) / growMs(p); return f >= 1 ? 3 : f > .6 ? 2 : f > .22 ? 1 : 0; };
 export const when = ms => { const m = Math.ceil(ms / 60e3); return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${Math.floor(m / 1440)} day${m >= 2880 ? 's' : ''}${m % 1440 >= 60 ? ` ${Math.floor(m % 1440 / 60)} h` : ''}`; };

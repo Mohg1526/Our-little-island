@@ -13,7 +13,7 @@ import './places.js';
 Object.assign(WILD, TOWN); FOLK.gem = [folk('bram'), folk('bram', 'blink')]; WILD.t_fount = { get s() { return YARD.fount.s; }, hw: 27, d: 14 };
 const STD = [640, 760, 320, 370, 290, 222];
 /** how big an island is: width, height, middle, and half its size */
-export const dim = k => ISLES[k].dim || STD;
+export const dim = k => k === 'vil' ? vilDim() : ISLES[k].dim || STD; const vilDim = () => { const q = VIL[Math.min(4, grown.vil)]; return [q[0] + q[2] + 72, q[1] + q[3] + 172, ...q]; };
 export const ISLES = {
   amber: { n: 'Amber Woods', cost: 300, seed: 11, pond: [452, 292, 62, 34], balloon: [548, 462], gate: [1, 530], road: [[600, 530], [470, 512], [400, 440], [330, 400]], hero: ['stump', 205, 318], folk: [276, 346], trail: [[548, 474], [470, 420], [410, 392], [330, 400], [276, 362], [205, 334], [330, 400], [410, 368], [452, 340]], who: 'Old Mole', crop: 'corn', yard: ['jack', 'leafp', 'red'], wants: ['nut', 'acorn', 'shroom', 'pumpkin', 'berry', 'maple'],
     about: 'It’s always autumn here. Plant corn, ember flowers and grapes here.', find: ['acorn', 'nut', 'acorn', 'shroom', 'nut', 'wood', 'acorn'], fixed: [['log', 330, 474], ['jack', 356, 346], ['pumps', 146, 338], ['leafp', 384, 520]], trees: ['au1', 'au2', 'au3'], bits: ['leafp', 'pumps', 'log'],
@@ -35,7 +35,7 @@ export const ISLES = {
 const BIG = [1180, 1230, 590, 600, 505, 420];
 export const MOVED = { amber: [460, 190], shell: [60, 190], frost: [60, 190], gem: [460, 190] };
 /** how far each of the four islands has grown: 0 is how it starts, 3 is as big as it gets */
-const grown = { amber: 0, shell: 0, frost: 0, gem: 0 }, PART = [0, .38, .7, 1]; let whole = false;
+const grown = { amber: 0, shell: 0, frost: 0, gem: 0, vil: 0 }, /* the village: middle, half width and half height at every size. Each size has all of the ones before in it */ VIL = [[530, 500, 458, 348], [600, 560, 540, 400], [680, 620, 620, 450], [750, 670, 700, 500], [830, 740, 780, 560]], PART = [0, .38, .7, 1]; let whole = false;
 export const levelOf = k => whole || grown[k] === undefined ? 3 : grown[k];
 const between = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 /** the ground shape at a size: middle and half its width and height */
@@ -73,7 +73,7 @@ export const placeName = k => k === '~' ? 'Daily islands' : ISLES[k]?.n || theme
 const mini = {}; /** today's island, tiny, for the sky */
 export const tiny = () => { const t = ISLES.drift.theme; return mini[t.k] || (mini[t.k] = (() => { const s = art(70, 60, 20, g => { cel(g, new Path2D('M-30 0C-24 12 -10 16 0 19C10 16 24 12 30 0Z'), t.rock[3], 2, 6); cel(g, ell(0, -1, 32, 7), t.grass[2], 1.2, 4); }), q = s.c.getContext('2d'); q.imageSmoothingEnabled = true; for (const [n, x, y, z] of [['d0', -14, 1, .42], ['h', 9, 2, .32], ['d1', 23, 1, .4]]) { const o = WILD[n + t.k].s; q.drawImage(o.c, s.ax + x * Z - o.ax * z, s.ay + y * Z - o.ay * z, o.c.width * z, o.c.height * z); } return s; })()); };
 const q = k => ISLES[k];
-export const land = (k, x, y, l) => { const [CX, CY, RX, RY] = oval(k, l); return ((x - CX) / RX) ** 2 + ((y - CY) / RY) ** 2 + (noise(x * .012 + q(k).seed, y * .012) - .5) * .26 < 1 && !(q(k).notch && q(k).notch.some(([a, b, n]) => ((x - a) / n) ** 2 + ((y - b) / n) ** 2 + (noise(x * .03, y * .03 + 5) - .5) * .5 < 1)); };
+export const land = (k, x, y, l) => { if (k === 'vil') { const n = (noise(x * .012 + 71, y * .012) - .5) * .26; for (let i = Math.min(4, grown.vil); i >= 0; i--) { const [a, b, c, d] = VIL[i]; if (((x - a) / c) ** 2 + ((y - b) / d) ** 2 + n < 1) return true; } return false; } const [CX, CY, RX, RY] = oval(k, l); return ((x - CX) / RX) ** 2 + ((y - CY) / RY) ** 2 + (noise(x * .012 + q(k).seed, y * .012) - .5) * .26 < 1 && !(q(k).notch && q(k).notch.some(([a, b, n]) => ((x - a) / n) ** 2 + ((y - b) / n) ** 2 + (noise(x * .03, y * .03 + 5) - .5) * .5 < 1)); };
 /** every pond of an island */
 export const ponds = k => q(k).pond2 && fits(k, q(k).pond2[0], q(k).pond2[1], q(k).pond2[2] + 16, q(k).pond2[3] + 44) ? [q(k).pond, q(k).pond2] : [q(k).pond];
 const fits = (k, x, y, a, b) => land(k, x - a, y) && land(k, x + a, y) && land(k, x, y - b) && land(k, x, y + b) && land(k, x - a * .7, y + b * .7) && land(k, x + a * .7, y + b * .7);
