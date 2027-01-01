@@ -139,6 +139,10 @@ export const Do = {
   vBirth: (k, day) => act(s => { const f = vil(s).folk[k]; if (!f || f.bd === day) return false; f.bd = day; fond(s, k, 4); got(s, 'cupc'); return true; }),
   vContest: (day, dish, pts, place, pay) => act(s => { const v = vil(s); if (v.fest?.day !== day) v.fest = { day, who: {} }; if (!v.fest.who) v.fest.who = {}; if (v.fest.who[me.id]) return false; add(s.crops, dish, -1); v.fest.who[me.id] = { dish, pts, place, pay }; s.coins += pay; did(s, 'contest'); return true; }),
   vLamp: (day, i) => act(s => { const v = vil(s); if (v.fest?.day !== day) v.fest = { day, who: {} }; if (!v.fest.who) v.fest.who = {}; if (v.fest.who[me.id]) return false; v.fest.who[me.id] = { lamp: i }; s.coins += 20; return true; }),
+  /** open or close the café. Whoever is still waiting goes home, whoever is eating can finish */
+  vShut: on => act(s => { const v = vil(s); if (!!v.shut === !!on) return false; if (on) { v.shut = 1; for (const o of v.q || []) if (!o.e) for (const q of o.it || []) if (q.c && !q.f) got(s, q.k); v.q = (v.q || []).filter(o => o.e); } else { delete v.shut; v.last = Math.floor(Date.now() / 1000) - 4; } return true; }),
+  /** nobody was here for a while, so nobody kept waiting */
+  vLate: before => act(s => { const v = vil(s), n = (v.q || []).length; v.q = (v.q || []).filter(o => o.e ? Date.now() - o.e < 2e4 : (o.a || o.t) > before); return v.q.length < n; }),
   // helpers at the café, its menu and its tables
   vHire: (k, job, room = 9) => act(s => { const v = vil(s), H = v.help || (v.help = {}); for (const q in H) if (!v.folk[q]) delete H[q]; if (!job) { if (!H[k]) return false; delete H[k]; return true; } if (!v.folk[k] || !H[k] && Object.keys(H).length >= room) return false; H[k] = job; return true; }),
   vHelp: (i, n, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i), q = o && !o.e && (o.it || [])[n]; if (!q || q.c) return false; q.c = 'h:' + k; q.r = 2; q.f = 1; return true; }),
