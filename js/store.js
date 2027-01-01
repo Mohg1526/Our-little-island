@@ -173,6 +173,8 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   vHelp: (i, n, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i), q = o && !o.e && (o.it || [])[n]; if (!q || q.c) return false; q.c = 'h:' + k; q.r = 2; q.f = 1; return true; }),
   vCarry: (i, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.e) return false; for (const q of o.it || []) if (q.c) q.c = 'h:' + k; return true; }),
   vMenu: k => act(s => { const v = vil(s); if (k) v.menu = k; else delete v.menu; return true; }),
+  /** the room gets its first tables. L: what stands where */
+  cafeIn: (L, n) => act(s => { const v = vil(s); if ((v.inn || 0) >= n) return false; if (!v.inn) for (const q of L) s.furn.push({ id: newId('f'), m: 'cafe', ...q }); if (n > 1) { add(s.bag, 'cf_table', 2); add(s.bag, 'cf_chair', 2); } v.inn = n; return true; }),
   /** a bigger café: paid today, finished tomorrow */
   vGrowCafe: C => act(s => { const v = vil(s), n = (v.lvl ?? cafeLevel(v.pts || 0)) + 1, q = C[n]; if (!q || waiting({ w: v.lw }) || s.coins < q.coins || s.wood < q.wood || s.stone < q.stone) return false; s.coins -= q.coins; s.wood -= q.wood; s.stone -= q.stone; v.lvl = n; v.lw = tomorrow(); log(s, 'made the café bigger'); return true; }),
   vLook: (a, i) => act(s => { const v = vil(s); v.look = { ...v.look, [a]: i }; return true; }),

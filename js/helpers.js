@@ -14,7 +14,7 @@ export const cafeTable = tableOf;
 export function helpers(c, h) { // h: V, folk, st, nm, img, cafe, stage, orders, items, ready, chair, go, walkTo, serve, orderOf, rank
   const S = {}, V = h.V, team = () => V().help || {}, room = () => h.stage() >= 4 ? 2 : h.stage() >= SIZE_ONE ? 1 : 0, list = () => Object.keys(team()).filter(k => h.folk()[k]).sort();
   /** only one phone moves things along, so nothing happens twice */
-  const lead = () => !Object.values(c.others?.() || {}).some(o => o.m === 'vil' && o.i && o.i < c.me.id);
+  const lead = () => !Object.values(c.others?.() || {}).some(o => (o.m === 'vil' || o.m === 'cafe') && o.i && o.i < c.me.id);
   const post = k => { const f = h.cafe(), i = list().indexOf(k); return [f.x + 30 + i * 27, f.y + 16]; }, claimed = (key, k) => Object.entries(S).some(([q, z]) => q !== k && z.on === key);
   /** one helper, one step. Gives back true while they are at work */
   function tick(k, s, dt) { const job = team()[k]; if (!job || V().shut || !h.cafe() || room() <= list().indexOf(k) || h.orderOf(k)) { delete S[k]; return false; } const z = S[k] || (S[k] = { t: 0 }); s.hide = 0; s.sit = 0; s.sl = 'h'; s.there = 0; const Q = h.orders(), to = (x, y) => { const d = Math.hypot(s.x - x, s.y - y); return d < 1.6 || (d < 14 ? h.go(s, x, y, 48, dt) : h.walkTo(s, [x, y], 60, dt)); }, home = post(k); z.pic = null;
