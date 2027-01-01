@@ -71,7 +71,7 @@ export const leftMs = (p, now) => Math.max(0, p.t + growMs(p) - now);
 export const stageOf = (p, now) => { const f = (now - p.t) / growMs(p); return f >= 1 ? 3 : f > .6 ? 2 : f > .22 ? 1 : 0; };
 export const when = ms => { const m = Math.ceil(ms / 60e3); return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${Math.floor(m / 1440)} day${m >= 2880 ? 's' : ''}${m % 1440 >= 60 ? ` ${Math.floor(m % 1440 / 60)} h` : ''}`; };
 /** each new garden bed costs a bit more */
-export const bedCost = n => ({ coins: 200 * n, wood: 4 + n * 3, stone: n > 1 ? n * 3 : 0 });
+export const bedCost = n => ({ coins: 200 * n, wood: 8 + n * 7, stone: n > 1 ? n * 6 : 0 });
 /** older islands had fixed scenery. Keep their beds and plants, and start the rest plain */
 /** what everyone has in their bag on the first day */
 export const START_SEEDS = { radish: 4, carrot: 2 };
@@ -79,4 +79,4 @@ export { START_BAG };
 export const upgrade = s => { if (s.yard) return s; const f = fresh(), old = { b: ['bed4', 240, 566], c: ['bed3', 534, 528], d: ['bed3', 534, 582] }, n = { ...s, v: 2, yard: f.yard, paths: {}, bag: { ...s.bag } }; for (const k in old) if (s.beds?.[k]) n.yard.push({ id: k, k: old[k][0], x: old[k][1], y: old[k][2] }); for (const k in START_BAG) n.bag[k] = (n.bag[k] || 0) + START_BAG[k]; if (s.apples) n.apples = { t1: s.apples[1], t2: s.apples[2] }; if (n.goal > 9) n.goal += 3; else if (n.goal > 6) n.goal++; delete n.beds; return n; };
 
 /* the café: how big it is by how many guests it had, back when it grew by itself, and what every size costs now */
-export const cafeLevel = n => [6, 18, 45, 100].filter(q => n >= q).length, CAFEUP = [null, { coins: 600, wood: 16, stone: 8 }, { coins: 2200, wood: 36, stone: 24 }, { coins: 6000, wood: 70, stone: 50 }, { coins: 14000, wood: 120, stone: 90 }, { coins: 30000, wood: 200, stone: 150 }];
+export const cafeLevel = n => [6, 18, 45, 100].filter(q => n >= q).length, CAFEUP = [null, { coins: 600, wood: 40, stone: 20 }, { coins: 2200, wood: 90, stone: 60 }, { coins: 6000, wood: 175, stone: 125 }, { coins: 14000, wood: 300, stone: 225 }, { coins: 30000, wood: 500, stone: 375 }];

@@ -275,6 +275,7 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   buyBed: (n = 4) => act(s => { if (!pay(s, bedPrice(s, n))) return false; add(s.bag, 'bed' + n, 1); did(s, 'build'); return true; }),
   buyYard: (k, n = 1) => act(s => { const c = YARD[k].price * n; if (!YARD[k].price || s.coins < c) return false; s.coins -= c; add(s.bag, k, n); return true; }),
   yplace: (k, x, y, id = newId('y'), m = 'out', as = k) => act(s => { if (!(s.bag[k] > 0)) return false; const W = s.vil?.nw, z = YARD[k].biz && vil(s).biz?.[YARD[k].biz], site = YARD[k].house && W?.[k] > 0 || z && !z.b; if (z) z.b = 1; if (site && YARD[k].house) { W[k] = Math.min(W[k], s.bag[k]) - 1; if (!W[k]) delete W[k]; } add(s.bag, k, -1); yardOf(s, m).push({ id, k: as, x, y, ...(site ? { w: tomorrow() } : {}), ...(YARD[k].sap ? { t: Date.now() } : {}) }); did(s, YARD[k].sap ? 'grove' : 'yard'); log(s, 'placed', k); return id; }),
+  /** many things at once, like a whole fence */ moveMany: L => act(s => { const A = both(s); let n = 0; for (const [id, x, y] of L) { const f = A.find(q => q.id === id); if (f) { f.x = x; f.y = y; n++; } } return n || false; }),
   ymove: (id, x, y) => act(s => { const f = both(s).find(q => q.id === id); if (!f) return false; f.x = x; f.y = y; return true; }),
   /** turn a fence or an arch the other way */
   yturn: (id, k, x, y) => act(s => { const f = both(s).find(q => q.id === id); if (!f || !YARD[k]) return false; f.k = k; f.x = x; f.y = y; delete f.r; return true; }),
