@@ -118,12 +118,12 @@ export const mounds = (k, day, hidden = () => false) => { if (!q(k).places) retu
 export const want = (k, day) => { const a = q(k).wants, it = a[hash(day, q(k).seed + 3) * a.length | 0]; return { k: it, n: ['pumpkin', 'soup', 'tea', 'melon', 'icec', 'maple', 'ribbon', 'smelt', 'shroom'].includes(it) || /^(i1|f)./.test(it) && q(k).theme ? 1 : 2 + (hash(day, 4) * 2 | 0) }; };
 export const saying = (k, day) => q(k).says[hash(day, q(k).seed + 6) * q(k).says.length | 0];
 
-export let blades = [], blooms = [];
+export let blades = [], blooms = [], wild = [];
 const FEEL = { shell: 'sand', frost: 'snow', gem: 'stone' }, made = [], keyOf = k => k + q(k).seed + '.' + levelOf(k); let job = null, now = null;
 const store = e => { made.unshift(e); while (made.length > 2) made.pop(); return e; }, find = k => made.find(e => e.key === keyOf(k));
 /** painting a whole island takes a moment, so it can be done a little at a time while something else is on screen. True once it is ready */
 export function prepare(k, ms = 9) { if (find(k)) return true; if (!job || job.key !== keyOf(k)) job = { key: keyOf(k), g: paint(k) }; const t = performance.now(); for (;;) { const r = job.g.next(); if (r.done) { store(r.value); job = null; return true; } if (performance.now() - t > ms) return false; } }
-export function ground(k) { let e = find(k); if (!e) { prepare(k, 1e9); e = find(k); } if (now !== e) { now = e; blades = e.blades; blooms = e.blooms; } return e.c; }
+export function ground(k) { let e = find(k); if (!e) { prepare(k, 1e9); e = find(k); } if (now !== e) { now = e; blades = e.blades; blooms = e.blooms; wild = e.wild; } return e.c; }
 function* paint(k) {
   const key = keyOf(k), blades = [], blooms = [], [X0, Y0, X1, Y1] = bounds(k), W = X1 - X0, H = Y1 - Y0, [CX, CY, RX] = oval(k), I = q(k), w = W * Z, h = H * Z, c = mk(w, h), g = c.getContext('2d'), D = g.createImageData(w, h), d = D.data, ALL = ponds(k), kind = FEEL[k] || I.feel || 'grass';
   const top = turf(I.grass, kind, I.seed), green = I.green && turf([mix(I.green[0], '#4c8a58', .25), ...I.green, mix(I.green[2], '#ffffff', .2)].slice(0, 4), 'grass', I.seed), road = turf([mix(I.path[0], '#7a5468', .2), I.path[0], I.path[1], mix(I.path[2], '#fff4dc', .2)], I.snow ? 'snow' : 'dirt', I.seed), WAT = water(I.wat), ROCK = blend([mix(I.rock[0], '#241a3c', .3), ...I.rock], 14), RIM = rgb(I.rim);
@@ -144,10 +144,10 @@ function* paint(k) {
   for (let i = 0; i < (I.snow || kind === 'sand' ? 90 : kind === 'stone' ? 150 : 340) * many; i++) { const x = SX(hash(i, I.seed)), y = SY(hash(i, I.seed + 2)); if (ok(x, y)) blades.push([x, y, T[i % 3]]); }
   for (let i = 0; i < 42 * many; i++) { const x = SX(hash(i, I.seed + 8)), y = SY(hash(i, I.seed + 9)); if (ok(x, y)) all.push([y, S.pebble[i % 3], x]); }
   if (kind === 'grass' && k !== 'amber') for (let i = 0; i < 22 * many; i++) { const X = SX(hash(i, I.seed + 5)), Y = SY(hash(i, I.seed + 6)); for (let n = 0; n < 4; n++) { const x = X + (hash(i, n + 20) - .5) * 50, y = Y + (hash(i, n + 40) - .5) * 30; if (ok(x, y)) { all.push([y, S.daisy[i % 4], x]); if (n % 2 === 0) blooms.push([x, y, 6]); } } }
-  all.sort((a, b) => a[0] - b[0]).forEach(([y, s, x]) => put(g, s, x - X0, y - Y0));
+  const wild = []; all.sort((a, b) => a[0] - b[0]).forEach(([y, s, x]) => S.daisy.includes(s) ? wild.push([x, y, s]) : put(g, s, x - X0, y - Y0));
   if (k === 'amber') { const lf = ['#c9503a', '#e08a3c', '#f4c04c', '#a8563a'].flatMap(c2 => [0, 1].map(f => art(9, 5, 4, s => { s.rotate(f ? .7 : -.5); cel(s, new Path2D('M-3.4 .2C-1.6 -2.6 1.6 -2.4 3.4 0C1.4 1.8 -1.6 2 -3.4 .2Z'), c2, .7, 1.4); line(s, 'M-3 .2L3 0', ramp(c2)[1], .5); }, { line: false }))); for (let i = 0; i < 560 * many; i++) { const x = SX(hash(i, 91)), y = SY(hash(i, 92)); if (land(k, x, y + 6) && land(k, x, y - 6) && pond0(k, x, y) > 1.3 && noise(x * .03, y * .04) > .4) put(g, lf[i % 8], x - X0, y - Y0); } }
   if (k === 'shell') { const sh = ['#fff4e8', '#f4b8a8', '#d8c0e0'].map(c2 => art(9, 6, 3, s => { cel(s, new Path2D('M0 1.4C-3.6 .4 -3.4 -3.4 0 -3.8C3.4 -3.4 3.6 .4 0 1.4Z'), c2, .7, 1.4); for (const a of [-1.4, 0, 1.4]) line(s, `M0 1L${a} -3`, ramp(c2)[1], .4); }, { dark: .6 })); for (let i = 0; i < 70 * many; i++) { const x = SX(hash(i, 91)), y = SY(hash(i, 92)); if (ok(x, y)) put(g, sh[i % 3], x - X0, y - Y0); } }
-  return { key, c, blades, blooms };
+  return { key, c, blades, blooms, wild };
 }
 
 // ---- bridges. Each island has one spot at the edge of home, and one on its own edge.

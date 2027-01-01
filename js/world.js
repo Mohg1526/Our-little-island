@@ -43,7 +43,7 @@ export const mask = (w, h, land) => { const m = new Uint8Array(w * h); for (let 
 export const rim = (m, w, o) => !m[o - 3 * w] || !m[o - 3] || !m[o + 3] ? 1 : !m[o + 3 * w] ? 1 : !m[o + 9 * w] ? 3 : !m[o - 8 * w] || !m[o - 7] || !m[o + 7] ? 2 : 0;
 export const GRASS = ['#6aa858', '#82ba60', '#9aca6a', '#b6da7c'];
 /** grass that moves in the wind: [x, y, picture] */
-export const blades = [], blooms = [];
+export const blades = [], blooms = []; /** flowers in the grass: [x, y, picture]. You can take them away, see wildf.js */ export const wild = [];
 let G;
 export function ground() {
   if (G && shadeAt !== HOME + '' && !ground.hold) { G = null; blades.length = blooms.length = 0; } if (G) return G; shadeAt = HOME + ''; const [HX, HY] = HOME, w = W * Z, h = H * Z, c = mk(w, h), g = c.getContext('2d'), I = g.createImageData(w, h), d = I.data, bot = new Float32Array(w), m = mask(w, h, (x, y) => land(X0 + x, y));
@@ -62,7 +62,7 @@ export function ground() {
   for (let i = 0; i < 520 * more; i++) { const x = X0 + hash(i, 1) * W, y = SY(hash(i, 2)); if (ok(x, y) && noise(x * .024 + 31, y * .032) > .42) blades.push([x, y, T[i % 3]]); }
   for (let i = 0; i < 46 * more; i++) { const X = X0 + hash(i, 5) * W, Y = SY(hash(i, 6)), k = i % 4; for (let j = 0; j < 3 + hash(i, 7) * 5; j++) { const x = X + (hash(i, j + 20) - .5) * 56, y = Y + (hash(i, j + 40) - .5) * 34; if (ok(x, y) && k < 2 && j % 2 === 0) blooms.push([x, y, 6]); if (ok(x, y)) all.push([y, k < 2 ? S.daisy[(i + (j > 3)) % 4] : k === 2 ? S.clover : j % 2 ? S.leaf : S.clover, x]); } }
   for (let i = 0; i < 40 * more; i++) { const x = X0 + hash(i, 8) * W, y = SY(hash(i, 9)); if (ok(x, y)) all.push([y, S.pebble[i % 3], x]); }
-  all.sort((a, b) => a[0] - b[0]).forEach(([y, s, x]) => put(g, s, x - X0, y));
+  wild.length = 0; all.sort((a, b) => a[0] - b[0]).forEach(([y, s, x]) => S.daisy.includes(s) || s === S.clover || s === S.leaf ? wild.push([x, y, s]) : put(g, s, x - X0, y));
   for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283; let r = 20; while (r < 100 && pond0(575 + Math.cos(a) * r, 305 + Math.sin(a) * r * .55) < 1) r++; const x = 575 + Math.cos(a) * r, y = 305 + Math.sin(a) * r * .55; if (Math.abs(x - 575) < 18 && y > 305) continue; put(g, shore[i % 3], x - X0, y + 3); if (i % 4 === 0) put(g, T[i % 3], x + 6 - X0, y + 6); }
   return G = c;
 }
