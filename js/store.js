@@ -202,6 +202,7 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   pal: (k, n) => act(s => { (s.pals || (s.pals = [])).push({ id: newId('p'), k, n, by: me.id, t: Date.now() }); return true; }),
   /** a hive fills up again in eight hours. More flowers around it, more honey */
   honey: (id, n) => act(s => { const h = s.hive || (s.hive = {}); if (Date.now() - (h[id] || 0) < 8 * 36e5) return false; h[id] = Date.now(); got(s, 'honey', n); gain(s, 'farm', 6); did(s, 'honey'); return n; }),
+  shakeOff: (day, n, k, m) => act(s => { if (s.apples[n] === day) return false; s.apples[n] = day; if (k === 'stone' || k === 'wood') s[k] = (s[k] || 0) + m; else if (k) got(s, k, m); return true; }),
   shake: (day, n) => act(s => { if (s.apples[n] === day) return false; s.apples[n] = day; got(s, 'apple', 3); did(s, 'apple'); return true; }),
   buySeed: (k, n, half) => act(s => { const c = Math.ceil(CROPS[k].seed * (half ? .5 : 1)) * n; if (s.coins < c) return false; s.coins -= c; add(s.seeds, k, n); return true; }),
   freeSeed: () => act(s => { if (Object.keys(s.seeds).length || s.coins >= 4) return false; add(s.seeds, 'radish', 2); return true; }),
