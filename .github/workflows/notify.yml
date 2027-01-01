@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: '3-59/10 * * * *'
   workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test message to every phone (yes or no)
+        default: 'no'
 permissions:
   contents: read
   actions: write
@@ -33,6 +37,7 @@ jobs:
         run: node tools/notify.mjs
         env:
           ISLAND_CODE: ${{ secrets.ISLAND_CODE }}
+          TEST: ${{ inputs.test }}
       - if: always() && steps.send.outputs.changed
         uses: actions/cache/save@v4
         with:
