@@ -1,4 +1,5 @@
 // The shared island. Every change goes through act(), so the two-phone version can run the very same changes safely.
+import { step as socialStep, act as BOND } from './social.js';
 import { START_SEEDS, START_BAG, WALLED, MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER, GROW, PANTRY } from './data.js';
 import { YARD } from './yard.js';
 import { PIECES, halve, lineUp } from './fences.js';
@@ -106,7 +107,16 @@ export const Do = {
   /* ---- the village. An order is { i: number, who, s: seat, t: when they came, a: when you took the order, e: when they got it, it: what they want }
      and each thing they want is { k: dish or drink, c: who has it on their tray, r: how well it was made, f: made with the café's food } */
   vOrder: (i, who, ks, seat) => act(s => { const v = vil(s), q = v.q || (v.q = []); if (i - (v.last || 0) < 6 || q.some(o => o.s === seat || o.who === who)) return false; v.last = i; q.push({ i, who, d: ks[0], it: ks.map(k => ({ k })), s: seat, t: Date.now() }); return true; }),
-  vTake: i => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.a) return false; o.a = Date.now(); return true; }),
+  vTake: i => act(s => { const Q = vil(s).q || [], o = Q.find(q => q.i === i); if (!o || o.a) return false; for (const q of Q) if (q === o || o.dt && q.dt === o.dt) q.a = Date.now(); return true; }),
+  /** two of them come to eat together, at one table */
+  vDate: (i, key, ka, kb, seat) => act(s => { const v = vil(s), q = v.q || (v.q = []), [a, b] = key.split('|'); if (i - (v.last || 0) < 6 || q.some(o => o.s === seat || o.who === a || o.who === b || o.dt)) return false; v.last = i + 1; [[a, ka, -1], [b, kb, 1]].forEach(([who, ks, side], n) => q.push({ i: i + n * .5, who, d: ks[0], it: ks.map(k => ({ k })), s: seat, side, dt: key, t: Date.now() })); return true; }),
+  /** the stories of the village: once every half day, whoever is there first */
+  vSocial: slot => act(s => { const v = vil(s); if ((v.soc || 0) >= slot) return false; const from = v.soc ? Math.max(v.soc + 1, slot - 5) : slot; for (let i = from; i <= slot; i++) socialStep(v, i); v.soc = slot; return true; }),
+  vBond: (what, key, ...a) => act(s => { const r = BOND[what](vil(s), key, ...(what === 'mend' ? [a[1], a[0], a[2]] : what === 'dated' ? [a[1], a[0]] : a)); if (r && what !== 'dated') for (const k of key.split('|')) fond(s, k, 1); return r; }),
+  vLunch: (key, slot) => act(s => { const r = vil(s).rel?.[key]; if (!r) return false; delete r.eat; r.f = Math.min(100, r.f + 8); void slot; return true; }),
+  vCheer: (k, day) => act(s => { const f = vil(s).folk[k]; if (!f || f.ch === day) return false; f.ch = day; fond(s, k, 2); return true; }),
+  vWedGo: key => act(s => { const r = vil(s).rel?.[key]; if (r?.s !== 'engaged' || r.w) return false; r.w = Date.now(); return true; }),
+  vWed: (key, slot) => act(s => { if (!BOND.wed(vil(s), key, slot)) return false; const pay = 60; s.coins += pay; got(s, 'cake'); for (const k of key.split('|')) fond(s, k, 3); did(s, 'wedding'); return { pay }; }),
   vClear: i => act(s => { const v = vil(s), n = (v.q || []).length, o = (v.q || []).find(q => q.i === i); /* what was already on a tray goes in the bag */ if (o && !o.e) for (const q of o.it || []) if (q.c && !q.f) got(s, q.k); v.q = (v.q || []).filter(o => o.i !== i); return v.q.length < n; }),
   /** from your bag onto your tray */
   vTray: (i, n, k, rank, free) => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.e || !(s.crops[k] > 0)) return false; if (!o.it) o.it = [{ k: o.d }]; const q = o.it[n]; if (!q || q.c) return false; add(s.crops, k, -1); q.k = k; q.c = me.id; q.r = rank; if (free) q.f = 1; else delete q.f; return true; }),
@@ -116,7 +126,7 @@ export const Do = {
   pantry: q => act(s => { let c = 0; for (const k in q) c += PANTRY[k] * q[k]; if (!c || s.coins < c) return false; s.coins -= c; for (const k in q) got(s, k, q[k]); return true; }),
   vBuy: (k, c) => act(s => { const v = vil(s); if (v.free) { if (s.coins < c.coins || s.wood < c.wood || s.stone < c.stone) return false; s.coins -= c.coins; s.wood -= c.wood; s.stone -= c.stone; } v.free = 1; add(s.bag, k, 1); return true; }),
   vIn: (k, h) => act(s => { const v = vil(s); if (!s.vyard.some(f => f.id === h) || Object.values(v.folk).some(q => q.h === h) || (s.pals || []).some(q => q.h === h)) return false; const p = (s.pals || []).find(q => q.id === k); if (p) { p.h = h; return true; } if (v.folk[k]) return false; v.folk[k] = { h, f: 0, t: Date.now() }; log(s, 'moved in', k); return true; }),
-  vOut: k => act(s => { const v = vil(s); if (!v.folk[k]) return false; if (v.folk[k].pet) (s.petBox || (s.petBox = [])).push({ ...v.folk[k].pet, h: '' }); delete v.folk[k]; return true; }),
+  vOut: k => act(s => { const v = vil(s); if (!v.folk[k]) return false; if (v.folk[k].pet) (s.petBox || (s.petBox = [])).push({ ...v.folk[k].pet, h: '' }); delete v.folk[k]; for (const q in v.rel || {}) if (q.split('|').includes(k)) delete v.rel[q]; v.news = (v.news || []).filter(n => n.a !== k && n.b !== k && n.x !== k); return true; }),
   vGift: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || f.g === day || !(s.crops[item] > 0)) return false; f.g = day; add(s.crops, item, -1); return fond(s, k, n); }),
   vFavor: (k, day, item, n, pay) => act(s => { const f = vil(s).folk[k]; if (!f || f.fd === day || !(s.crops[item] >= n)) return false; f.fd = day; add(s.crops, item, -n); s.coins += pay; did(s, 'favor'); return fond(s, k, 2); }),
   // ---- the cave: what you carry down there. Everybody has their own
