@@ -34,4 +34,8 @@ for (const o of Object.values(BRIDGE).flat()) scale(o, 'coins', 3.6);
 /* building takes time: more wood and stone for rooms, bridges and bigger islands */
 const more = (o, n) => { for (const k of ['wood', 'stone']) if (o[k]) o[k] = Math.round(o[k] * n); };
 for (const o of Object.values(BRIDGE).flat()) more(o, 1.6); for (const q of PLANS) more(q.c, 1.8); more(STAIRS, 1.4); for (const o of Object.values(BIGGER).flat()) more(o, 1.8); for (const o of Object.values(GROW).flat()) { more(o, 1.3); o.coins = tidy(o.coins * 1.25); }
+/* a village house costs about as much as a room. was: the price before, which is what an old one is still worth */
+for (const o of Object.values(YARD)) if (o.house && o.vil && o.cost) { o.was = o.cost.coins; scale(o.cost, 'coins', HOUSE); more(o.cost, 1.8); }
+/** every house you already have makes the next one cost a tenth more, up to double */
+export const houseCost = (k, s) => { const n = (s.vyard || []).filter(f => YARD[f.k]?.house).length + Object.keys(s.bag).reduce((a, q) => a + (YARD[q]?.house ? s.bag[q] : 0), 0), c = YARD[k].cost; return { ...c, coins: tidy(c.coins * Math.min(2, 1 + Math.max(0, n - 1) * .1)) }; };
 for (const q of GOALS) scale(q, 3, .5, plain);

@@ -149,7 +149,7 @@ export const HEAD = { amber: [-1, 478], frost: [1, 352], shell: [1, 556], gem: [
 const DK = {}; /** a bridge deck seen from home ('out') or from its island: dir (which way it leads), e (where the ground ends), end, y */
 export const deck = (m, k) => DK[m + k] || (DK[m + k] = (() => { const [dir, y] = m === 'out' ? HEAD[k] : ISLES[k].gate, ok = m === 'out' ? homeLand : (a, b) => land(k, a, b); let e = m === 'out' ? 400 : Math.round(oval(k)[0]); while (ok(e, y - 8) && ok(e, y + 8) && ok(e, y)) e += dir; return { dir, y, e, end: e + dir * SPAN }; })());
 export const onDeck = (m, k, x, y) => { const d = deck(m, k), u = (x - d.e) * d.dir; return u > -46 && u < SPAN && Math.abs(y - d.y) < 9; };
-export const signAt = (k, m = 'out') => { const d = deck(m, k); return [d.e - d.dir * 17, d.y - 15]; };
+export const signAt = (k, m = 'out') => { const d = deck(m, k); return [d.e - d.dir * 25, d.y - 15]; };
 const N = 6, L = SPAN / N, WD = ramp('#8f5a40'), WL = ramp('#d9a066'), sag = u => Math.sin(u * Math.PI) * 5;
 const under = {}, front = {};
 /** the part you walk on, and the rail behind you */
