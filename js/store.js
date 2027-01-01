@@ -2,7 +2,7 @@
 import { step as socialStep, act as BOND } from './social.js';
 import { PROJ, bonus } from './project.js';
 import { tomorrow, waiting } from './sites.js';
-import { START_SEEDS, START_BAG, WALLED, MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER, GROW, PANTRY } from './data.js';
+import { START_SEEDS, START_BAG, WALLED, MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER, GROW, PANTRY, cafeLevel } from './data.js';
 import { YARD } from './yard.js';
 import { PIECES, halve, lineUp } from './fences.js';
 import { VSTART } from './homes.js';
@@ -37,7 +37,7 @@ const bags = (s, was, alone) => { if (!s.box) s.box = {}; for (const p of PARTS)
 const evenSoil = L => { const A = L.map(f => ({ ...f })), B = A.filter(f => YARD[f.k]?.bed), done = B.filter(f => f.k !== 'soil'), rest = B.filter(f => f.k === 'soil').sort((a, b) => a.y - b.y || a.x - b.x), hw = f => f.k === 'soil' ? 15 : YARD[f.k].hw;
   const side = f => done.filter(q => (q.m || '') === (f.m || '') && Math.abs(q.y - f.y) < 6 && Math.abs(q.x - f.x) < hw(q) + 24).sort((a, b) => (a.k === 'soil') - (b.k === 'soil'))[0], over = f => done.find(q => q.k === 'soil' && (q.m || '') === (f.m || '') && Math.abs(q.x - f.x) < 6 && Math.abs(q.y - f.y) > 15 && Math.abs(q.y - f.y) < 32);
   while (rest.length) { let i = rest.findIndex(f => side(f)?.k !== 'soil' && side(f)); if (i < 0) i = rest.findIndex(side); if (i < 0) i = rest.findIndex(over); const [f] = rest.splice(Math.max(0, i), 1), a = side(f), b = over(f); if (a) { f.y = a.y; if (a.k === 'soil') f.x = a.x + Math.sign(f.x - a.x) * 30; } else if (b && Math.abs(b.y - f.y) < 24) f.y = b.y + Math.sign(f.y - b.y) * 24; if (b) f.x = b.x; done.push(f); } return A; };
-const whole = (w, alone) => { const s = { ...fresh(), ...upgrade(w) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } if (!s.soilv) { s.yard = evenSoil(s.yard); if (s.fields) s.fields = evenSoil(s.fields); s.soilv = 1; } if (!s.bedv) { s.furn = s.furn.map(f => /(^|_)bed$/.test(f.k) && !f.r && f.y > 170 && f.y < 181 ? { ...f, y: 153 } : f); s.bedv = 1; } if (!w.wallv) { s.furn = [...s.furn, ...WALLED()]; s.wallv = 1; }   // the islands grew: gardens and buildings on them move along to where the old part of the island is now
+const whole = (w, alone) => { const s = { ...fresh(), ...upgrade(w) }; /* the café used to grow by itself: it keeps the size it has */ if (s.vil && s.vil.lvl === undefined) s.vil = { ...s.vil, lvl: cafeLevel(s.vil.pts || 0) }; for (const o of [s.crops, s.book]) for (const [a, b] of [['gold', 'gkoi'], ['tea', 'btea']]) if (o[a]) { o[b] = (o[b] || 0) + o[a]; delete o[a]; } if (!s.soilv) { s.yard = evenSoil(s.yard); if (s.fields) s.fields = evenSoil(s.fields); s.soilv = 1; } if (!s.bedv) { s.furn = s.furn.map(f => /(^|_)bed$/.test(f.k) && !f.r && f.y > 170 && f.y < 181 ? { ...f, y: 153 } : f); s.bedv = 1; } if (!w.wallv) { s.furn = [...s.furn, ...WALLED()]; s.wallv = 1; }   // the islands grew: gardens and buildings on them move along to where the old part of the island is now
   if (!w.wide) { s.wide = 1; for (const f of s.fields || []) if (MOVED[f.m]) { f.x += MOVED[f.m][0]; f.y += MOVED[f.m][1]; } for (const k in s.build || {}) { const b = s.build[k]; if (MOVED[b.m]) { b.x += MOVED[b.m][0]; b.y += MOVED[b.m][1]; } } for (const k in s.cut || {}) if (MOVED[k.split(':')[0]]) delete s.cut[k]; }
   // things used to pay far too much. What was saved up back then is worth less now, once
   if (!w.cents) { s.cents = 1; if (s.coins > 200) s.coins = Math.max(200, Math.round(s.coins * .4)); }
@@ -81,7 +81,7 @@ const mem = (s, k) => { if (!s.mem) s.mem = {}; if (s.mem[k]) return false; s.me
 /** practice makes better. A good meal gives you a quarter more for a while */
 /** everything put up outside: at home, in the village, and on each island once its bridge is there */
 const yards = s => [s.yard, s.vyard || [], ...Object.values(s.iyard || {})], yardOf = (s, m) => m === 'vil' ? s.vyard : !m || m === 'out' ? s.yard : (s.iyard || (s.iyard = {}))[m] || (s.iyard[m] = []), pathOf = (s, m) => m === 'vil' ? s.vpaths : !m || m === 'out' ? s.paths : (s.ipaths || (s.ipaths = {}))[m] || (s.ipaths[m] = {});
-const both = s => yards(s).flat(), vil = s => s.vil || (s.vil = { folk: {}, seen: {}, pts: 0, q: [], last: 0 });
+const both = s => yards(s).flat(), vil = s => s.vil || (s.vil = { lvl: 0, folk: {}, seen: {}, pts: 0, q: [], last: 0 });
 /** hands out every prize there are enough stars for. Clothes belong to both, the rest goes in your bag */
 const igWon = (s, q, goals, prize) => { const won = []; if (!q.w) q.w = {}; goals.forEach((g, i) => { if (q.n >= g && !q.w[i]) { const [t, k, n] = prize[i]; q.w[i] = 1; if (t === 'own') s.own[k] = 1; else add(s[t], k, n); won.push(i); } }); return won; };
 /** hearts for somebody in the village. Some levels come with a present */
@@ -173,6 +173,8 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   vHelp: (i, n, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i), q = o && !o.e && (o.it || [])[n]; if (!q || q.c) return false; q.c = 'h:' + k; q.r = 2; q.f = 1; return true; }),
   vCarry: (i, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.e) return false; for (const q of o.it || []) if (q.c) q.c = 'h:' + k; return true; }),
   vMenu: k => act(s => { const v = vil(s); if (k) v.menu = k; else delete v.menu; return true; }),
+  /** a bigger café: paid today, finished tomorrow */
+  vGrowCafe: C => act(s => { const v = vil(s), n = (v.lvl ?? cafeLevel(v.pts || 0)) + 1, q = C[n]; if (!q || waiting({ w: v.lw }) || s.coins < q.coins || s.wood < q.wood || s.stone < q.stone) return false; s.coins -= q.coins; s.wood -= q.wood; s.stone -= q.stone; v.lvl = n; v.lw = tomorrow(); log(s, 'made the café bigger'); return true; }),
   vLook: (a, i) => act(s => { const v = vil(s); v.look = { ...v.look, [a]: i }; return true; }),
   /** everything a recipe is missing, straight from the café's shelf */
   buyFor: (q, cost) => act(s => { if (s.coins < cost) return false; s.coins -= cost; for (const k in q) got(s, k, q[k]); return true; }),
