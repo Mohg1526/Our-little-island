@@ -21,7 +21,7 @@ export const tidy = n => { const q = n < 20 ? 1 : n < 200 ? 5 : n < 1000 ? 10 : 
 const once = new Set(), scale = (o, k, n, f = tidy) => { if (!o || !(o[k] > 0) || once.has(o)) return; once.add(o); o[k] = f(o[k] * n); };
 const plain = n => Math.max(1, Math.round(n));
 for (const o of Object.values(CROPS)) { if (o.seed) o.seed = plain(o.seed * SEED); o.sell = plain(o.sell * EARN); }
-for (const o of Object.values(EXTRA)) scale(o, 'sell', EARN, plain);
+for (const o of Object.values(EXTRA)) scale(o, 'sell', o.bug ? EARN * .32 : EARN, plain); /* bugs: there is always another one, so they only pay a little */
 /* fish are quick to catch, so they don't pay much. Cooking makes things a little more valuable, never a lot */
 for (const o of Object.values(FISH)) o.sell = plain(o.sell * (o.leg ? .32 : .55));
 for (const o of Object.values(MEALS)) { const in_ = Object.entries(o.of).reduce((n, [k, c]) => n + c * ((CROPS[k] || EXTRA[k])?.sell || 1), 0); o.sell = plain(Math.min(o.sell, Math.max(o.sell * .5, in_ * 1.12 + 2))); }
