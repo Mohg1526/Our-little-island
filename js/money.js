@@ -36,6 +36,6 @@ const more = (o, n) => { for (const k of ['wood', 'stone']) if (o[k]) o[k] = Mat
 for (const o of Object.values(BRIDGE).flat()) more(o, 1.6); for (const q of PLANS) more(q.c, 1.8); more(STAIRS, 1.4); for (const o of Object.values(BIGGER).flat()) more(o, 1.8); for (const o of Object.values(GROW).flat()) { more(o, 1.3); o.coins = tidy(o.coins * 2.75); }
 /* a village house costs about as much as a room. was: the price before, which is what an old one is still worth */
 for (const o of Object.values(YARD)) if (o.house && o.vil && o.cost) { o.was = o.cost.coins; scale(o.cost, 'coins', HOUSE * 1.5); more(o.cost, 2); }
-/** every house you already have makes the next one cost a tenth more, up to double */
-export const houseCost = (k, s) => { const n = (s.vyard || []).filter(f => YARD[f.k]?.house).length + Object.keys(s.bag).reduce((a, q) => a + (YARD[q]?.house ? s.bag[q] : 0), 0), c = YARD[k].cost; return { ...c, coins: tidy(c.coins * Math.min(2, 1 + Math.max(0, n - 1) * .1)) }; };
+/** every house you already have makes the next one cost a quarter more, and take a little more wood and stone */
+export const houseCost = (k, s) => { const n = (s.vyard || []).filter(f => YARD[f.k]?.house).length + Object.keys(s.bag).reduce((a, q) => a + (YARD[q]?.house ? s.bag[q] : 0), 0), c = YARD[k].cost; const m = Math.max(0, n - 1); return { ...c, coins: tidy(c.coins * (1 + m * .25)), wood: Math.round(c.wood * (1 + m * .08)), stone: Math.round(c.stone * (1 + m * .08)) }; };
 for (const q of GOALS) scale(q, 3, .5, plain);
