@@ -73,6 +73,8 @@ export const Do = {
   /** saplings that are old enough become real trees */
   ripen: grown => act(s => { let n = 0; for (const f of s.yard) { const o = grown(f.k); if (o && Date.now() - f.t > o.hours * 36e5) { f.k = o.grow; delete f.t; delete f.w; n++; log(s, 'grew a tree'); } } return n || false; }),
   nurse: (id, day) => act(s => { const f = s.yard.find(q => q.id === id); if (!f || !f.t || f.w?.[me.id] === day) return false; (f.w || (f.w = {}))[me.id] = day; f.t -= 5 * 36e5; did(s, 'water'); return true; }),
+  /** a hive fills up again in eight hours. More flowers around it, more honey */
+  honey: (id, n) => act(s => { const h = s.hive || (s.hive = {}); if (Date.now() - (h[id] || 0) < 8 * 36e5) return false; h[id] = Date.now(); got(s, 'honey', n); gain(s, 'farm', 6); did(s, 'honey'); return n; }),
   shake: (day, n) => act(s => { if (s.apples[n] === day) return false; s.apples[n] = day; got(s, 'apple', 3); did(s, 'apple'); return true; }),
   buySeed: (k, n, half) => act(s => { const c = Math.ceil(CROPS[k].seed * (half ? .5 : 1)) * n; if (s.coins < c) return false; s.coins -= c; add(s.seeds, k, n); return true; }),
   freeSeed: () => act(s => { if (Object.keys(s.seeds).length || s.coins >= 4) return false; add(s.seeds, 'radish', 2); return true; }),

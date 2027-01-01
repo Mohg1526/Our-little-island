@@ -1,4 +1,5 @@
 // Hopping onto a rainbow, walking along it, and jumping from one to the next.
+import { stride } from './people.js';
 import { Z, box, light, put, art, cel, P } from './draw.js';
 const COL = ['#f07470', '#f8a858', '#fbdc6c', '#84cc7c', '#6cb4ec', '#a98ce4'], TUNE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
 /** a place on top of the arch. u: 0 is the left foot, 1 the right one. Gives [x from the middle, height] */
@@ -18,7 +19,7 @@ export function rainbows(c) { // c: p, map(), spots(), snd, toast, burst, unstic
   /** true while you are up there. dx, dy: the joystick */
   function tick(dt, dx, dy) { for (const k in wob) if ((wob[k] += dt) > .8) delete wob[k]; for (const b of bits) b.t += dt; if (bits.length) bits = bits.filter(b => b.t < .9); if (!s) return false; if (s.map !== c.map()) { off(); return false; } const l = Math.hypot(dx, dy); if (l > 5) s.dir = [dx, dy];
     if (s.air) { const A = s.air; A.t += dt; const u = Math.min(1, A.t / A.d), [x0, y0, h0] = A.a, [x1, y1, h1] = A.to; p.x = x0 + (x1 - x0) * u; p.y = y0 + (y1 - y0) * u; p.up = h0 + (h1 - h0) * u + 4 * u * (1 - u) * A.h; p.go = 0; for (let i = 0; i < 6; i++) bits.push({ x: p.x + (Math.random() - .5) * 2, y: p.y - p.up - 5 - i * 2.6, t: Math.random() * .12, c: COL[i] }); if (u === 1) { const f = A.done; s.air = null; p.up = h1; f(); } return true; }
-    const q = s.at; if (Math.abs(dx) > 5) { s.u = Math.max(LO, Math.min(HI, s.u + dx / 24 * dt * .52 / q.z)); p.d = dx > 0 ? 2 : 3; p.go = s.u > LO && s.u < HI ? 1 : 0; p.f = (p.f || 0) + dt * 9; } else p.go = 0; const [x, h] = arc(q.z, s.u), w = wob[key(q)]; p.x = q.x + x; p.y = q.y + .6; p.up = h - (w ? Math.sin(w * 16) * Math.exp(-w * 5) * 4 : 0); return true; }
+    const q = s.at; if (Math.abs(dx) > 5) { s.u = Math.max(LO, Math.min(HI, s.u + dx / 24 * dt * .52 / q.z)); p.d = dx > 0 ? 2 : 3; p.go = s.u > LO && s.u < HI ? 1 : 0; stride(p, dt * 30, dt); } else p.go = 0; const [x, h] = arc(q.z, s.u), w = wob[key(q)]; p.x = q.x + x; p.y = q.y + .6; p.up = h - (w ? Math.sin(w * 16) * Math.exp(-w * 5) * 4 : 0); return true; }
   let mark; const arrow = () => mark || (mark = art(16, 14, 3, g => cel(g, P('M-6 -11L6 -11L0 0Z'), '#ffe07c', 1.2, 2.6)));
   function draw(g, t) { for (const b of bits) { g.globalAlpha = Math.max(0, 1 - b.t / .9); box(g, b.c, b.x - 1.2, b.y, 2.4, 2.4); } g.globalAlpha = 1; const q = next(); if (q) { const y = q.y - 56 * q.z - 5 - Math.abs(Math.sin(t * 5)) * 4; light(g, '#fff0a8', 22, q.x, y, .6); put(g, arrow(), q.x, y); } }
   /** how much a rainbow is squashed right after somebody landed on it: 1 is not at all */

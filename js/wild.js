@@ -65,6 +65,7 @@ export const FOLK = { amber: mole, shell: turtle, frost: owl, drift: duck };
 const it = (w, f) => art(w, 24, 4, f);
 /** things you find lying on the other islands */
 export const ITEM = {
+  honey: it(26, g => { cel(g, P('M-7 0C-9 -3 -9 -11 -6 -13L6 -13C9 -11 9 -3 7 0Z'), '#f4b030', 1.4, 4); fill(g, ell(-3.4, -8, 1.2, 2.6), '#fff0b0'); cel(g, rr(-6.6, -16.4, 13.2, 4, 1.4), '#fff4dc', .8, 2); cel(g, rr(-4, -9, 9, 5, 1), '#fff8ec', .5); fill(g, ell(.6, -6.5, 1.8, 1.2), '#e0922c'); }),
   acorn: it(22, g => { cel(g, P('M-5.4 -10C-6 -3 -2 0 0 1.4C2 0 6 -3 5.4 -10Z'), '#c88848', 1.1, 3); cel(g, P('M-7 -9.4C-7 -15 7 -15 7 -9.4C3 -7.6 -3 -7.6 -7 -9.4Z'), '#8a5a44', 1, 2.6); line(g, 'M0 -13.6L1 -17', '#6a4038', 1.6); }),
   nut: it(24, g => { cel(g, P('M-9 -3C-9 -10 -3 -11 0 -14C3 -11 9 -10 9 -3C6 2 -6 2 -9 -3Z'), '#8a4a34', 1.5, 4); cel(g, P('M-8.6 -3C-5 -5 5 -5 8.6 -3C6 2 -6 2 -8.6 -3Z'), '#e0b888', .8); }),
   shroom: it(26, g => { for (const [x, y, k] of [[5, 0, .8], [-3, 1, 1.1]]) { cel(g, rr(x - 2.4 * k, y - 8 * k, 4.8 * k, 8 * k, 1.6), '#fff0cc', .8); cel(g, P(`M${x - 8 * k} ${y - 7 * k}C${x - 7 * k} ${y - 16 * k} ${x + 7 * k} ${y - 16 * k} ${x + 8 * k} ${y - 7 * k}C${x + 3 * k} ${y - 5 * k} ${x - 3 * k} ${y - 5 * k} ${x - 8 * k} ${y - 7 * k}Z`), '#f4b83c', 1.1, 3.4); } }),
