@@ -1,7 +1,7 @@
 // The shared island. Every change goes through act(), so the two-phone version can run the very same changes safely.
 import { START_SEEDS, START_BAG, WALLED, MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER, GROW, PANTRY } from './data.js';
 import { YARD } from './yard.js';
-import { lineUp } from './fences.js';
+import { PIECES, halve, lineUp } from './fences.js';
 import { VSTART } from './homes.js';
 import { FURN } from './home.js';
 import './decor.js';
@@ -41,6 +41,8 @@ const whole = (w, alone) => { const s = { ...fresh(), ...upgrade(w) }; for (cons
   if (!w.docks) { s.docks = 1; s.yard = [...s.yard, { id: 'dock0', k: 'dock', x: 575, y: 368 }]; s.vyard = [...s.vyard, { id: 'dock1', k: 'dock', x: 742, y: 378 }]; } if (!s.pool) s.pool = {}; if (!s.vpool) s.vpool = {};
   // fences and gates are on the same squares as the paths now
   if (!w.lined) { s.lined = 1; s.bag = { ...s.bag }; s.yard = lineUp(s.yard, s.bag); s.vyard = lineUp(s.vyard, s.bag); }
+  // a piece of fence is one square now: each old one turns into two, in the bags too
+  if (!w.halved) { s.halved = 1; s.yard = halve(s.yard); s.vyard = halve(s.vyard); if (w.mine) for (const b of new Set([s.bag, s.box?.bag, ...Object.keys(s.mine || {}).filter(k => k !== me.id).map(k => s.mine[k].bag)])) if (b) for (const k of PIECES) if (b[k] > 0) b[k] *= 2; }
   return s; };
 const saved = read(KEY); export let S = whole(saved || fresh(), true);
 const known = s => { s.yard = s.yard.filter(f => YARD[f.k]); s.furn = s.furn.filter(f => FURN[f.k]); s.vyard = (s.vyard || []).filter(f => YARD[f.k]); }; known(S); // ignore anything this version doesn't know
@@ -163,10 +165,14 @@ export const Do = {
   /** the shovel takes a plant out, or fills the spot in when nothing grows there */
   unplant: id => act(s => { if (!s.plots[id]) return false; delete s.plots[id]; return true; }),
   fillIn: id => act(s => { const j = (s.fields || []).findIndex(f => f.id === id); if (j >= 0) { delete s.plots[id + '0']; s.fields.splice(j, 1); return true; } const i = s.yard.findIndex(f => f.id === id && f.k === 'soil'); if (i < 0) return false; delete s.plots[id + '0']; s.yard.splice(i, 1); return true; }),
+  /** put up a lot of fence at once, and take down what was in the way. A: [{ k, x, y }], out: ids */
+  fence: (A, out, m) => act(s => { const Y = m === 'vil' ? 'vyard' : 'yard'; let n = 0; for (const id of out) { const i = s[Y].findIndex(q => q.id === id); if (i < 0 || !YARD[s[Y][i].k].wall) continue; const k = s[Y][i].k; add(s.bag, YARD[k].base || k, 1); s[Y].splice(i, 1); n++; } for (const q of A) { const k = YARD[q.k].base || q.k; if (!(s.bag[k] > 0)) continue; add(s.bag, k, -1); s[Y].push({ id: newId('y'), k: q.k, x: q.x, y: q.y }); n++; } if (A.length) did(s, 'yard'); return n || false; }),
   /** something from the water that isn't a fish */
   loot: q => act(s => { s.coins += q.coins || 0; s.wood += q.wood || 0; s.stone += q.stone || 0; for (const k in q.crops || {}) got(s, k, q.crops[k]); for (const k in q.bag || {}) { add(s.bag, k, q.bag[k]); if (k.startsWith('d_duck')) { if (!s.ducks) s.ducks = {}; s.ducks[k] = 1; } } for (const k in q.seeds || {}) add(s.seeds, k, q.seeds[k]); did(s, 'loot'); return true; }),
   /** party decorations: where you moved them, or 0 when they are put away */
   fest: (kind, i, at) => act(s => { if (!s.fest || s.fest.kind !== kind) s.fest = { kind, at: {} }; if (i === 'all') s.fest.at = {}; else s.fest.at[i] = at; return true; }),
+  /** how a pond looks. old: what it was called before, by its spot */
+  pondLook: (m, old, q) => act(s => { s.looks = { ...(s.looks || {}) }; s.looks[m] = (s.looks[m] || []).filter(z => !old || z.x !== old.x || z.y !== old.y); s.looks[m].push(q); return true; }),
   shore: (ch, m) => act(s => { const k = m === 'vil' ? 'vshore' : 'shore', P = { ...(s[k] || {}) }; for (const q in ch) P[q] = ch[q]; s[k] = P; return true; }),
   /** dig water (1), fill it in (2), or leave a square as the island made it (0) */
   pool: (ch, m) => act(s => { const k = m === 'vil' ? 'vpool' : 'pool', P = { ...s[k] }, W = m === 'vil' ? s.vpaths : s.paths; for (const q in ch) { if (ch[q]) P[q] = ch[q]; else delete P[q]; if (ch[q] === 1) delete W[q]; } s[k] = P; return true; }),
