@@ -194,6 +194,10 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   /** something you made by hand, for a neighbor. They always love it */
   vGiftToy: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).g === day || !(s.bag[item] > 0)) return false; const b = bond(f); b.g = day; if (b.bd === day) n *= 2; add(s.bag, item, -1); f.toy = item; return fond(s, k, n); }),
   vGift: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).g === day || !(s.crops[item] > 0)) return false; const b = bond(f); b.g = day; if (b.bd === day) n *= 2; add(s.crops, item, -1); return fond(s, k, n); }),
+  /** a real talk. id: what kind, n: how much they liked it, mem: [what, words] they remember, key: what they came back to */
+  vChat: (k, day, id, n, mem, key) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).ct === day) return false; const b = bond(f); b.ct = day; if (id === 'story') { b.st = (b.st || 0) + 1; b.sd = day; } if (id === 'small') b.sm = (b.sm || 0) + 1; if (id === 'sad' && n > 0) b.ok = day; const M = b.mem || (b.mem = {}); if (mem) M[mem[0]] = [mem[1], day]; if (key && M[key]) M[key][2] = 1; did(s, 'chat'); return fond(s, k, n); }),
+  /** time spent together, once a day */
+  vHang: (k, day, n) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).hg === day) return false; bond(f).hg = day; return n ? fond(s, k, n) : {}; }),
   vFavor: (k, day, item, n, pay) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).fd === day || !(s.crops[item] >= n)) return false; bond(f).fd = day; add(s.crops, item, -n); s.coins += pay; did(s, 'favor'); return fond(s, k, 2); }),
   // ---- the cave: what you carry down there. Everybody has their own
   firstArms: () => act(s => { if (s.arms?.[me.id]) return false; gear(s); return true; }),
