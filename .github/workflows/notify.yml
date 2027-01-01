@@ -1,8 +1,9 @@
 name: Notifications
-# Checks the island about every 10 minutes and sends notifications. Needs one secret, ISLAND_CODE.
+# Looks at the island every 3 minutes and sends notifications. Needs one secret, ISLAND_CODE.
+# GitHub starts timers very late, so one run keeps going for hours and then starts the next one. The timer is only there in case that chain ever breaks.
 on:
   schedule:
-    - cron: '3-59/10 * * * *'
+    - cron: '13,43 * * * *'
   workflow_dispatch:
     inputs:
       test:
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,18 +35,28 @@ jobs:
           key: notify-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: notify-
       - id: send
-        run: node tools/notify.mjs
         env:
           ISLAND_CODE: ${{ secrets.ISLAND_CODE }}
           TEST: ${{ inputs.test }}
+        run: |
+          end=$((SECONDS + 19800)); bad=0
+          while [ $SECONDS -lt $end ]; do
+            if node tools/notify.mjs; then bad=0; else bad=$((bad + 1)); fi
+            # no island or no code: stop instead of trying all day
+            if [ $bad -ge 20 ]; then echo "Too many problems in a row."; exit 1; fi
+            [ -z "$ISLAND_CODE" ] && exit 0
+            TEST=no; export TEST
+            sleep 180
+          done
       - if: always() && steps.send.outputs.changed
         uses: actions/cache/save@v4
         with:
           path: .state
           key: notify-${{ github.run_id }}-${{ github.run_attempt }}
-      # GitHub switches timers off after 60 quiet days, unless they are switched on again
-      - if: github.event_name == 'schedule'
+      - if: success()
         continue-on-error: true
-        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/notify.yml/enable"
+        run: |
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/notify.yml/enable"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/notify.yml/dispatches" -f ref=main
         env:
           GH_TOKEN: ${{ github.token }}
