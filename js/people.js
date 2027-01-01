@@ -2,6 +2,7 @@
 import { helmet, chest as plateOn, pads, bootOf, necklace, unpack } from './plate.js';
 import { shortCurls } from './curly.js';
 import { HATS, TOPS, GEAR, EXTRA_MORE, SHOES, lift, tail, SNUG } from './wear.js';
+import './wear2.js';
 import { art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix } from './draw.js';
 import { MOVES, MOVE_ACT, SECS } from './moves.js';
 export const SKIN = ['#fbd9bd', '#f3bf98', '#dda075', '#b9784f', '#8a5439', '#5f3a2b'];
@@ -11,7 +12,7 @@ export const CLOTH = ['#5aa79c', '#e07a80', '#f0b050', '#7488d0', '#a878c0', '#7
 export const STYLES = ['Messy', 'Long', 'Bob', 'Bun', 'Ponytail', 'Curly', 'Neat', 'Side part', 'Spiky', 'Fade', 'Buzz cut', 'Fluffy', 'Slicked back', 'Shaggy', 'Top knot', 'Afro', 'Pigtails', 'Braids', 'Wavy', 'Short curls'], OUTFITS = ['Overalls', 'Dress', 'Jacket', 'Sweater', ...TOPS.map(q => q.n)], EXTRAS = ['Nothing', 'Glasses', 'Flower', 'Straw hat', 'Scarf', ...EXTRA_MORE.map(q => q[0])];
 export { HATS, SHOES };
 /** everything the town sells: kind, number, name, price */
-export const SHOP = [...TOPS.map((q, i) => ['outfit', i + 4, q.n, q.c]), ...HATS.map((q, i) => ['hat', i, q[0], q[1]]).filter(q => q[3]), ...EXTRA_MORE.map((q, i) => ['extra', i + 5, q[0], q[1]]), ...SHOES.map((q, i) => ['shoe', i, q[0], q[1]]).filter(q => q[3])];
+export const SHOP = [...TOPS.map((q, i) => ['outfit', i + 4, q.n, q.c]).filter(q => q[3]), ...HATS.map((q, i) => ['hat', i, q[0], q[1]]).filter(q => q[3]), ...EXTRA_MORE.map((q, i) => ['extra', i + 5, q[0], q[1]]), ...SHOES.map((q, i) => ['shoe', i, q[0], q[1]]).filter(q => q[3])];
 export const ownKey = (k, i) => `w${k}${i}`, STRAW_HAT = 5;
 export const BODIES = ['Boy', 'Girl'];
 /** looks saved before this choice existed get a sensible guess */
@@ -246,6 +247,7 @@ function person(g, L, dir, pose, ph) {
     if (!plain && !EM) line(g, 'M-.5 -24.3Q0 -23.9 .6 -24.3', S[1], .7);
     if (EM) { } else if (hold) { fill(g, P('M-2.5 -24.2C-2.4 -20.6 2.4 -20.6 2.5 -24.2C1 -23.7 -1 -23.7 -2.5 -24.2Z'), '#8a3444'); fill(g, ell(0, -22.2, 1.3, .7), '#f48c94'); } else line(g, plain ? 'M-1.3 -22.1Q0 -21.2 1.3 -22.1' : 'M-1.5 -22.4Q0 -21.3 1.5 -22.4', S[0], .7);
   }
+  if (X2 && X2.belt) { headOff(); X2.belt(g, dir, C); headOn(); }
   if (X2 && X2.over && dir === 1) { headOff(); X2.over(g, dir, C); headOn(); }
   // ---- hair on top
   tuck(() => {
