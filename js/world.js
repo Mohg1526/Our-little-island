@@ -17,9 +17,11 @@ export const pond0 = (x, y) => ((x - 575) / 66) ** 2 + ((y - 305) / 35) ** 2 + (
 export const SHOP = [662, 482];
 /** Rusty stands wherever you put him */
 export const setShop = (x, y) => { SHOP[0] = x; SHOP[1] = y; const s = solids[solids.length - 1]; s[0] = x; s[1] = y; };
-const solids = [[HOME[0] - 46, HOME[1] - 2, 34, 24], [HOME[0] + 46, HOME[1] - 2, 34, 24], [HOME[0], HOME[1] - 12, 30, 16], [HOME[0] - 24, HOME[1] + 1, 8, 7], [HOME[0] + 24, HOME[1] + 1, 8, 7], [HOME[0], HOME[1] - 26, 60, 112], [HOME[0] - 90, HOME[1] + 1, 24, 18], [HOME[0] + 90, HOME[1] + 1, 24, 18], [SHOP[0], SHOP[1], 32, 14]];
+const roots = () => [[HOME[0] - 46, HOME[1] - 2, 34, 24], [HOME[0] + 46, HOME[1] - 2, 34, 24], [HOME[0], HOME[1] - 12, 30, 16], [HOME[0] - 24, HOME[1] + 1, 8, 7], [HOME[0] + 24, HOME[1] + 1, 8, 7], [HOME[0], HOME[1] - 26, 60, 112], [HOME[0] - 90, HOME[1] + 1, 24, 18], [HOME[0] + 90, HOME[1] + 1, 24, 18]], solids = [...roots(), [SHOP[0], SHOP[1], 32, 14]];
+/** your house stands wherever you put it. The shade around its roots is part of the ground, so that is painted again */
+export const setHome = (x, y) => { HOME[0] = x; HOME[1] = y; roots().forEach((q, i) => { solids[i] = q; }); }; let shadeAt = '400,340';
 /** can something with this box stand here? left, top, right, bottom */
-export const roomFor = ([l, t, r, b], wetToo) => { for (const [x, y] of [[l, t], [r, t], [l, b], [r, b], [(l + r) / 2, b]]) if (!land(x, y + 5) || !land(x, y - 5) || !wetToo && pond(x, y) < 1.24) return false; if (r > 372 && l < 428 && b > 330 && t < 372) return false; if (l < SHOP[0] + 36 && r > SHOP[0] - 36 && b > SHOP[1] - 18 && t < SHOP[1] + 26) return false; return !solids.some(([x, y, w, d]) => l < x + w && r > x - w && t < y && b > y - d); };
+export const roomFor = ([l, t, r, b], wetToo) => { for (const [x, y] of [[l, t], [r, t], [l, b], [r, b], [(l + r) / 2, b]]) if (!land(x, y + 5) || !land(x, y - 5) || !wetToo && pond(x, y) < 1.24) return false; if (r > HOME[0] - 28 && l < HOME[0] + 28 && b > HOME[1] - 10 && t < HOME[1] + 32) return false; if (l < SHOP[0] + 36 && r > SHOP[0] - 36 && b > SHOP[1] - 18 && t < SHOP[1] + 26) return false; return !solids.some(([x, y, w, d]) => l < x + w && r > x - w && t < y && b > y - d); };
 export const hit = (list, x, y) => list.some(([a, b, w, d]) => Math.abs(x - a) < w + 5 && y > b - d - 1 && y < b + 4);
 export const blocked = (x, y, yard) => { if (!land(x, y + 8) || !land(x - 9, y) || !land(x + 9, y) || !land(x, y - 10)) return true; if (pond(x, y) < 1.24 && !yard.some(f => onDock(f, x, y))) return true; return hit(solids, x, y) || yard.some(f => solidAt(f, x, y)); };
 
@@ -43,18 +45,18 @@ export const GRASS = ['#6aa858', '#82ba60', '#9aca6a', '#b6da7c'];
 export const blades = [], blooms = [];
 let G;
 export function ground() {
-  if (G) return G; const w = W * Z, h = H * Z, c = mk(w, h), g = c.getContext('2d'), I = g.createImageData(w, h), d = I.data, bot = new Float32Array(w), m = mask(w, h, (x, y) => land(X0 + x, y));
+  if (G && shadeAt !== HOME + '' && !ground.hold) { G = null; blades.length = blooms.length = 0; } if (G) return G; shadeAt = HOME + ''; const [HX, HY] = HOME, w = W * Z, h = H * Z, c = mk(w, h), g = c.getContext('2d'), I = g.createImageData(w, h), d = I.data, bot = new Float32Array(w), m = mask(w, h, (x, y) => land(X0 + x, y));
   for (let px = 0; px < w; px++) { let b = -1; for (let py = h - 1; py > 400; py--) if (m[py * w + px]) { b = py / Z; break; } bot[px] = b; }
   const ROCK = blend(['#4c3a60', '#5a4468', '#75566f', '#936c76', '#b58a80', '#d8ae90', '#f0cfa8'], 14), lawn = turf(GRASS), WAT = water(['#4590b8', '#5cb0cc', '#7fcbd8', '#b4e8e4']);
   for (let py = 100, o = py * w * 4; py < h; py++) for (let px = 0; px < w; px++, o += 4) {
     const x = X0 + px / Z, y = py / Z, i = o >> 2; let q = null;
     if (m[i]) { const p = Math.abs(x - 575) < 110 && Math.abs(y - 305) < 80 ? pond0(x, y) : 9, e = rim(m, w, i);
       if (p < 1.05) { q = p > .95 ? rgb2('#d8c4a4') : WAT(x, y, Math.max(0, Math.min(1, p)), pond0(x, y - 6) > .95 ? -.3 : p > .86 ? .16 : 0); }
-      else { const home = Math.abs(x - 400) < 128 && y > 318 && y < 372 ? Math.max(0, 1 - Math.hypot((x - 400) / 120, (y - 338) / 24)) * .3 : 0; q = lawn(px, py, x, y, (e === 1 ? .34 : e === 2 ? .13 : e === 3 ? .1 : 0) - home - (p < 1.6 ? (1.6 - p) * .22 : 0)); } }
+      else { const home = Math.abs(x - HX) < 128 && y > HY - 22 && y < HY + 32 ? Math.max(0, 1 - Math.hypot((x - HX) / 120, (y - HY + 2) / 24)) * .3 : 0; q = lawn(px, py, x, y, (e === 1 ? .34 : e === 2 ? .13 : e === 3 ? .1 : 0) - home - (p < 1.6 ? (1.6 - p) * .22 : 0)); } }
     else { const b = bot[px]; if (b > 0 && y > b) { const j = y - b, u = (x - CX) / RX, dep = (84 + noise(x * .035, 3) * 78) * Math.sqrt(Math.max(0, 1 - u * u)) + 6, k = 4 + noise(x * .35, 1) * 8 + hash(px >> 1, 5) * 4.5; if (j < k) q = lawn(px, py, x, y, .2 - j / k * .62); else if (j < dep) q = at(ROCK, cliff(x, y, j, dep, u) - (j < k + 5 ? .2 * (1 - (j - k) / 5) : 0)); } }
     if (!q) continue; d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = 255; }
   g.putImageData(I, 0, 0);
-  const T = clumps('#4e8a4c', '#6aa856', '#c0e084'), S = small(), ok = (x, y) => land(x, y + 9) && land(x, y - 8) && land(x + 11, y) && land(x - 11, y) && pond0(x, y) > 1.42 && !(Math.abs(x - 400) < 118 && y < 352), all = [];
+  const T = clumps('#4e8a4c', '#6aa856', '#c0e084'), S = small(), ok = (x, y) => land(x, y + 9) && land(x, y - 8) && land(x + 11, y) && land(x - 11, y) && pond0(x, y) > 1.42 && !(Math.abs(x - HX) < 118 && y < HY + 12 && y > HY - 140), all = [];
   const more = Math.round((W * H) / 688000 * 10) / 10, SY = v => size ? 80 + v * (H - 270) : 170 + v * 510;
   for (let i = 0; i < 520 * more; i++) { const x = X0 + hash(i, 1) * W, y = SY(hash(i, 2)); if (ok(x, y) && noise(x * .024 + 31, y * .032) > .42) blades.push([x, y, T[i % 3]]); }
   for (let i = 0; i < 46 * more; i++) { const X = X0 + hash(i, 5) * W, Y = SY(hash(i, 6)), k = i % 4; for (let j = 0; j < 3 + hash(i, 7) * 5; j++) { const x = X + (hash(i, j + 20) - .5) * 56, y = Y + (hash(i, j + 40) - .5) * 34; if (ok(x, y) && k < 2 && j % 2 === 0) blooms.push([x, y, 6]); if (ok(x, y)) all.push([y, k < 2 ? S.daisy[(i + (j > 3)) % 4] : k === 2 ? S.clover : j % 2 ? S.leaf : S.clover, x]); } }
@@ -64,4 +66,4 @@ export function ground() {
   return G = c;
 }
 /** things to find on the ground today */
-export const finds = (day, hidden = () => false, wave = 0) => { const o = []; for (let i = 0; o.length < 9 + size && i < 900; i++) { const x = X0 + 60 + hash(i, day + wave * 7) * (W - 120), y = 200 + hash(i, day + 1 + wave * 7) * (H - 420); if (hidden(x, y) || blocked(x, y, []) || blocked(x, y + 14, []) || (Math.abs(x - 400) < 130 && y < 356) || Math.hypot(SHOP[0] - x, SHOP[1] - y) < 60 || o.some(p => Math.hypot(p.x - x, p.y - y) < 60)) continue; o.push({ id: day + (wave ? 'w' + wave : '') + '-' + i, x, y, k: (wave ? ['wood', 'stone', 'wood', 'stone', 'wood', 'wood', 'stone', 'wood', 'stone', 'wood', 'stone', 'wood'] : ['wood', 'wood', 'stone', 'wood', 'stone', 'shell', 'wood', 'stone', 'wood', 'shell', 'wood', 'stone'])[o.length] }); } return o; };
+export const finds = (day, hidden = () => false, wave = 0) => { const o = []; for (let i = 0; o.length < 9 + size && i < 900; i++) { const x = X0 + 60 + hash(i, day + wave * 7) * (W - 120), y = 200 + hash(i, day + 1 + wave * 7) * (H - 420); if (hidden(x, y) || blocked(x, y, []) || blocked(x, y + 14, []) || (Math.abs(x - HOME[0]) < 130 && y < HOME[1] + 16 && y > HOME[1] - 250) || Math.hypot(SHOP[0] - x, SHOP[1] - y) < 60 || o.some(p => Math.hypot(p.x - x, p.y - y) < 60)) continue; o.push({ id: day + (wave ? 'w' + wave : '') + '-' + i, x, y, k: (wave ? ['wood', 'stone', 'wood', 'stone', 'wood', 'wood', 'stone', 'wood', 'stone', 'wood', 'stone', 'wood'] : ['wood', 'wood', 'stone', 'wood', 'stone', 'shell', 'wood', 'stone', 'wood', 'shell', 'wood', 'stone'])[o.length] }); } return o; };

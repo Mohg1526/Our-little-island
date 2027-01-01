@@ -7,6 +7,7 @@ import { ISLES } from './isles.js';
 import './sets.js';
 import './decor.js';
 import './more.js';
+import './shelves.js';
 import './fences.js';
 import './homes.js';
 import './craft.js';

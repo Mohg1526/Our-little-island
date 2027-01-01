@@ -341,6 +341,8 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   /** one more step up in size, for the home island ('out') or one of the four */
   grow: k => act(s => { if (!s.grow) s.grow = {}; const n = s.grow[k] || 0, c = GROW[k === 'out' ? 'out' : 'isle'][n]; if (!c || (k !== 'out' && !s.isles[k]) || !pay(s, c)) return false; s.grow[k] = n + 1; did(s, 'bigger'); log(s, 'made an island bigger'); return n + 1; }),
   deeper: day => act(s => { const c = s.cave; if (!c || c.next === undefined || c.next === day) return false; delete c.next; c.depth = Math.min(30, (c.depth || 1) + 1); return true; }),
+  /** a table or a shelf without the things it came with */
+  topOff: (id, on) => act(s => { const f = s.furn.find(q => q.id === id); if (!f) return false; if (on) f.c = 1; else delete f.c; return true; }),
   turn: (id, r, out) => act(s => { const f = (out ? both(s) : s.furn).find(q => q.id === id); if (!f) return false; if (r) f.r = r; else delete f.r; return true; }),
   letter: (id, k, n, coins) => act(s => { if (s.mail[id] || (s.crops[k] || 0) < n) return false; for (const q in s.mail) if (q.split('-')[0] !== id.split('-')[0]) delete s.mail[q]; s.mail[id] = 1; add(s.crops, k, -n); s.coins += coins; did(s, 'mail'); return true; }),
   gift: (who, k, night) => act(s => { const f = s.fr[who] || (s.fr[who] = { h: 0, d: 0 }); if (f.d === night || !(s.crops[k] > 0)) return false; add(s.crops, k, -1); f.d = night; f.h += 1; did(s, 'gift'); let g = null; if (f.h % 5 === 0) { add(s.bag, 'moonl', 1); g = 'moonl'; } else if (f.h % 3 === 0) { add(s.seeds, 'star', 1); g = 'star'; } else { const q = ['bell', 'lily'][f.h % 2]; add(s.seeds, q, 1); g = q; } return { h: f.h, g }; }),
