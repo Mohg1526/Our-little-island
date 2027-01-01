@@ -152,6 +152,8 @@ export const Do = {
   // birthdays and festivals in the village
   vBirth: (k, day) => act(s => { const f = vil(s).folk[k]; if (!f || f.bd === day) return false; f.bd = day; fond(s, k, 4); got(s, 'cupc'); return true; }),
   vContest: (day, dish, pts, place, pay) => act(s => { const v = vil(s); if (v.fest?.day !== day) v.fest = { day, who: {} }; if (!v.fest.who) v.fest.who = {}; if (v.fest.who[me.id]) return false; add(s.crops, dish, -1); v.fest.who[me.id] = { dish, pts, place, pay }; s.coins += pay; did(s, 'contest'); return true; }),
+  /** a day in town: how you did, and what you won. gifts: the prize for your first win, and for more */
+  vEvent: (day, r, gifts) => act(s => { const v = vil(s); if (v.ev?.day !== day) v.ev = { day, who: {} }; if (!v.ev.who) v.ev.who = {}; if (v.ev.who[me.id]) return false; v.ev.who[me.id] = r; s.coins += r.pay; did(s, 'contest'); let n = 0, g = ''; if (r.place === 1) { const W = v.evw || (v.evw = {}); n = W[r.k] = (W[r.k] || 0) + 1; g = gifts[n] || ''; if (g) add(s.bag, g, 1); } return { n, g }; }),
   vLamp: (day, i) => act(s => { const v = vil(s); if (v.fest?.day !== day) v.fest = { day, who: {} }; if (!v.fest.who) v.fest.who = {}; if (v.fest.who[me.id]) return false; v.fest.who[me.id] = { lamp: i }; s.coins += 20; return true; }),
   vName: t => act(s => { const v = vil(s), n = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 20); if (n) v.name = n; else delete v.name; return true; }),
   /** a game on a daily island. The stars belong to both of you, and the prizes go in your shared things */
