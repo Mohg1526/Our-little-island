@@ -7,8 +7,11 @@ import { esc, nameOf, pic, refresh, sheet, shut, toast, coin } from './ui.js';
 import { stock } from './store.js';
 /** pit floors are maps too: cave101 is the first one */
 export const PIT = 100, inPit = n => n > PIT, floorOf = n => n - PIT, strength = n => n > PIT ? 2 + Math.min(45, (n - PIT) * .6) : n, LAST = 200;
-const BOSSES = Object.keys(BEASTS).filter(k => BEASTS[k].boss && k !== 'evil');
-export const bossOn = n => inPit(n) ? floorOf(n) === LAST ? 'evil' : (floorOf(n) % 10 ? null : BOSSES[(floorOf(n) / 10 - 1) % BOSSES.length]) : BOSSES.find(k => BEASTS[k].boss === n);
+/** who waits on floor 10, 20, 30... Every one only once */
+const BOSSES = ['queen', 'king', 'lord', 'mother', 'toadk', 'capt', 'hydra', 'frostk', 'pharaoh', 'titan', 'bloom', 'scorpk', 'general', 'engine', 'hoard', 'witch', 'mothq', 'dark', 'dragon'];
+/** who lives in which place. Always ten floors together, like in depths.js */
+export const DWELL = ['spider,rat,bat,ooze', 'bones,skull,ghost,bat', 'eye,grub,ghost,ooze', 'shroom,spore,ooze,spider', 'toad,viper,ooze,rat', 'crab,drown,jelly', 'snake,viper,golem,skull', 'yeti,frosth,icegol,wisp', 'mummy,scarab,sandw,snake', 'golem,crysgol,eye,maw', 'trap,spore,viper,moth', 'scorp,sandw,imp,skull', 'knight,bones,drone,hound', 'gearb,drone,knight', 'mimic,coing,scarab', 'mage,tome,ghost', 'moth,grub,spider,wisp', 'shade,voidsk,maw', 'whelp,maggol,hound,imp', 'dknight,shade,mage,imp,voidsk'].map(q => q.split(',')), dwell = f => DWELL[Math.min(DWELL.length - 1, Math.floor((f - 1) / 10))];
+export const bossOn = n => inPit(n) ? floorOf(n) === LAST ? 'evil' : (floorOf(n) % 10 ? null : BOSSES[floorOf(n) / 10 - 1] || 'evil') : BOSSES.find(k => BEASTS[k].boss === n);
 // ---- what is different today
 export const TWISTS = [
   ['gold', 'Golden day', 'Many more golden monsters. They drop star ore more often!', { gold: 3.2 }],
@@ -38,7 +41,7 @@ const ICON = {
   lucky: g => { const p = []; for (let j = 0; j < 10; j++) { const a = -1.571 + j * .628, r = j % 2 ? 4.4 : 10.4; p.push(`${Math.cos(a) * r} ${-10.4 + Math.sin(a) * r}`); } cel(g, P('M' + p.join('L') + 'Z'), '#ffcf4c', 1.4, 4); fill(g, ell(-2.4, -13, 1.5, 1), '#ffffff'); } };
 const made = {}, icon = k => { const s = made[k] || (made[k] = art(30, 26, 4, ICON[k], { q: 4 })); return `<img alt="" src="${s.u || (s.u = s.c.toDataURL())}" style="height:46px">`; };
 /** how hard a weapon has to hit to be right for a floor, and how hard the monsters hit. It never stops growing. easy: exploring, where only your gear counts. Otherwise a power run: it starts the same, and climbs much faster */
-export const need = (f, easy) => easy ? 8 * (1 + f * .075) * 1.0075 ** f : 9 * (1 + f * .06) * 1.016 ** f, sting = (f, easy) => easy ? (1 + f * .055) * 1.0075 ** f : 1.15 * (1 + f * .05) * 1.011 ** f;
+export const need = (f, easy) => easy ? 8 * (1 + f * .085) * 1.0085 ** f : 9 * (1 + f * .06) * 1.016 ** f, sting = (f, easy) => easy ? (1 + f * .06) * 1.008 ** f : 1.15 * (1 + f * .05) * 1.011 ** f;
 /** how good a weapon really is: slow ones and ones that shoot more at a time count for what they do in the same time */
 export const power = q => q.dmg * Math.sqrt(.4 / q.wait) * (1 + ((q.shots || 1) - 1) * .5);
 /** 1: it bites. Far below what the floor needs, it only bounces off */
@@ -51,8 +54,8 @@ export const offer = (seed, floor, have) => { const K = Object.keys(POWERS).filt
 export const MAXUP = 30, PARTS = ['mooze', 'mbone', 'mfang', 'msilk', 'mecto', 'membr'];
 export const upCost = (k, n) => { const i = Object.keys(ARMS).indexOf(k), a = PARTS[i % PARTS.length], b = PARTS[(i * 5 + 2) % PARTS.length], p = { [a]: 3 + Math.min(24, n * 2) }; if (b !== a) p[b] = 2 + Math.min(18, Math.floor(n * 1.5)); return { parts: n ? { ...p, ore: n < 3 ? n : Math.round(1 + n * .9) } : p, coins: 30 + n * 28 }; };
 // ---- bounties: three a day, the same for both of you, but everybody does their own
-const KINDS = Object.keys(BEASTS).filter(k => !BEASTS[k].boss);
-export const bounties = (day, depth) => { const r = i => hash(day % 99991, 830 + i), L = KINDS.filter(k => BEASTS[k].lv <= depth), k = L[Math.floor(r(1) * L.length)] || 'bat', o = [['k:' + k, 8 + Math.floor(r(2) * 3) * 2, `Defeat ${0}`]]; o[0][2] = n => `Defeat ${n} of these: ${BEASTS[k].n.toLowerCase()}`; const two = [['gold', 2, n => `Defeat ${n} golden monsters`], ['lvl', 3, n => `Clear ${n} dungeon levels`], ['all', 30, n => `Defeat ${n} monsters`]], three = [['pit', 5 + Math.floor(r(4) * 3) * (depth > 12 ? 2 : 1), n => `Reach floor ${n} of the Bottomless Pit`], ...(depth > 10 ? [['boss', 1, () => 'Defeat a boss']] : [])]; o.push(two[Math.floor(r(3) * two.length)], three[Math.floor(r(5) * three.length)]); return o.map(([id, n, t], i) => ({ i, id, n, t: t(n), ore: [1, 1, 2][i], pay: [5, 5, 10][i] })); };
+const KINDS = Object.keys(BEASTS).filter(k => BEASTS[k].main);
+export const bounties = (day, depth) => { const r = i => hash(day % 99991, 830 + i), L = KINDS.filter(k => BEASTS[k].main <= depth).sort((a, b) => BEASTS[a].main - BEASTS[b].main).slice(-12), k = L[Math.floor(r(1) * L.length)] || 'bat', o = [['k:' + k, 8 + Math.floor(r(2) * 3) * 2, `Defeat ${0}`]]; o[0][2] = n => `Defeat ${n} of these: ${BEASTS[k].n.toLowerCase()}`; const two = [['gold', 2, n => `Defeat ${n} golden monsters`], ['lvl', 3, n => `Clear ${n} dungeon levels`], ['all', 30, n => `Defeat ${n} monsters`]], three = [['pit', 5 + Math.floor(r(4) * 3) * (depth > 12 ? 2 : 1), n => `Reach floor ${n} of the Bottomless Pit`], ...(depth > 10 ? [['boss', 1, () => 'Defeat a boss']] : [])]; o.push(two[Math.floor(r(3) * two.length)], three[Math.floor(r(5) * three.length)]); return o.map(([id, n, t], i) => ({ i, id, n, t: t(n), ore: [1, 1, 2][i], pay: [5, 5, 10][i] })); };
 export const week = day => { const d = new Date(Math.floor(day / 10000), Math.floor(day / 100) % 100 - 1, day % 100); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 /** ore for reaching a floor, once a week each */
 export const MILES = { 5: 2, 10: 4, 15: 5, 20: 7, 25: 8, 30: 10, 40: 12, 50: 15, 75: 20, 100: 25, 125: 30, 150: 36, 175: 42, 200: 60 };

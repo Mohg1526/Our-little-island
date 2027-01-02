@@ -8,7 +8,7 @@ const btn = (t, d, ok = true, c = '') => `<button class="btn ${c}" data-do="${d}
 export const MODE = { d: 'the dungeon', e: 'the Bottomless Pit', r: 'a power run' };
 export function climbs(c) { // c: S, me, Do, snd, net, depth, map, busy(), warp(map, x, y, d), walk(map), room(map), pit(us), begin(climb), save(), leave(), now()
   /* g: with a neighbor, and not the trip you saved */ const keyOf = q => q.m + '.' + (q.us ? 'us' : c.me.id + (q.g ? '.g' : '')), saved = q => c.S().dun?.[keyOf(q)], mapOf = (m, at) => 'cave' + (m === 'd' ? at : PIT + at), word = (m, at) => m === 'd' ? `level ${at}` : `floor ${at}`;
-  const all = () => Object.entries(c.net.others).map(([k, q]) => ({ k, q })), friends = () => all().filter(z => z.q.i && z.q.i !== c.me.id), fits = q => (q.vv || 0) >= 97, inside = q => /^cave/.test(q.m0 || q.m);
+  const all = () => Object.entries(c.net.others).map(([k, q]) => ({ k, q })), friends = () => all().filter(z => z.q.i && z.q.i !== c.me.id), fits = q => (q.vv || 0) >= 101, inside = q => /^cave/.test(q.m0 || q.m);
   /** whoever is in the same trip as you right now, and hasn't fallen */
   const mates = () => { const q = c.climb(); return q?.us ? friends().filter(z => z.q.py === keyOf(q) && inside(z.q) && !(z.q.cv || '').endsWith('/0')) : []; };
   let line = '', until = 0, asking = null, seen = {}, offer = null, rest = 0;

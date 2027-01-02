@@ -1,0 +1,21 @@
+// What every monster is made with: smooth movement, glowing eyes, fangs, and arms and legs that bend.
+import { cel, fill, bar, ell, P } from './draw.js';
+export const S = Math.sin, C = Math.cos, TAU = 6.28319, E = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return a + (b - a) * t * t * (3 - 2 * t); };
+export const BONE = ['#6c5c58', '#a89888', '#d8ccb4', '#f0e8d4', '#fffaf0'], INK = '#120a18';
+export const glow = (g, x, y, r, c, k = 1) => { g.globalAlpha = .28 * k; fill(g, ell(x, y, r * 2.1), c); g.globalAlpha = .5 * k; fill(g, ell(x, y, r * 1.45), c); g.globalAlpha = 1; fill(g, ell(x, y, r), c); fill(g, ell(x - r * .2, y - r * .2, r * .5), '#fffbe8'); };
+export const fang = (g, x, y, l, w = 1.1, c = '#fff6e4') => fill(g, P(`M${x - w} ${y}L${x + w} ${y}L${x + w * .2} ${y + l}Z`), c);
+// two bones with a joint: from (x, y) to a foot or hand, bending to one side
+export const limb = (g, x, y, fx, fy, l1, l2, side, w1, w2, c) => { const dx = fx - x, dy = fy - y, d = Math.max(.1, Math.min(l1 + l2 - .2, Math.hypot(dx, dy))), a = Math.atan2(dy, dx), b = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))) * side, kx = x + C(a + b) * l1, ky = y + S(a + b) * l1; cel(g, bar(x, y, kx, ky, w1, (w1 + w2) / 2), c, .8); cel(g, bar(kx, ky, x + C(a) * d, y + S(a) * d, (w1 + w2) / 2, w2), c, .7); return [kx, ky, x + C(a) * d, y + S(a) * d]; };
+
+
+/** where we are in a move. w, c: swinging back and forth while it walks. wd: how far it has drawn back. at: the strike, up and down again */
+export const ph = (st, u) => ({ w: st === 'walk' ? S(u * TAU) : 0, c: st === 'walk' ? C(u * TAU) : 0, wd: st === 'wind' ? E(0, 1, u) : st === 'atk' ? E(1, 0, u * 2.6) : 0, at: st === 'atk' ? S(Math.min(1, u * 1.15) * Math.PI) : 0 });
+/** somebody on two legs. o: leg, L (legs), far (the legs and arm behind), sl and sk (sleeve and hand), sh (how high the shoulders are), al and aw (arm length and width), up (how far back it swings), both (both arms up), body, head, arms (what the front hand holds), off (the other hand), behind, over */
+export const man = (g, st, u, o) => { const { w, c, wd, at } = ph(st, u), leg = o.leg || 13, hip = -leg - (st === 'walk' ? Math.abs(c) * (o.bob ?? 1.3) : 0) + wd * 1.6, lean = (o.lean ?? .06) - wd * .18 + at * .26 + w * .02, hw = o.hw || 2.4, lw = o.lw || 4, step = o.step || 5.5, L = o.L, F = o.far || L, q = { w, c, wd, at, u, hip, lean };
+  if (o.behind) { g.save(); g.translate(at * (o.go ?? 3), hip); g.rotate(lean); o.behind(q); g.restore(); }
+  if (!o.float) for (const n of [-1, 1]) { const x = w * n * step + n * hw * .7 + (st !== 'walk' ? n * 2.6 * Math.max(wd, at) : 0), l = st === 'walk' ? Math.max(0, c * n) * 3.2 : 0, k = n < 0 ? F : L; limb(g, n * hw + at * (o.go ?? 3) * .6, hip, x, -2.4 - l, leg * .56, leg * .56, -1, lw, lw * .86, k); o.foot ? o.foot(x, -l, n) : cel(g, P(`M${x - lw * .75} ${-l}L${x - lw * .7} ${-3.6 - l}Q${x + lw * .6} ${-4.4 - l} ${x + lw * 1.25} ${-1.6 - l}L${x + lw * 1.2} ${-l}Z`), o.boot || k, .8, 1.8); }
+  g.save(); g.translate(at * (o.go ?? 3), hip); g.rotate(lean); const sh = o.sh ?? -14, al = o.al || 7, aw = o.aw || 3.4, a0 = o.a0 ?? .55, top = o.up ?? 2.7, A = st === 'walk' ? a0 - w * (o.sw2 ?? .45) : st === 'wind' ? E(a0, top, u) : E(top, o.end ?? .5, u * 2.4);
+  const arm = (n, a, cu, cl) => { const k = limb(g, n * (o.sw || 3), sh, n * (o.sw || 3) * .5 + S(a) * al * 1.86, sh + C(a) * al * 1.86, al, al, 1, aw * 1.1, aw * .86, cu); cel(g, ell(k[2], k[3], aw * .66, aw * .62), cl || cu, .7, 1.4); return [k[2], k[3], a]; };
+  const h2 = arm(-1, o.both ? A + .22 : (o.b0 ?? .35) + w * .5 - at * .7 + wd * .5, o.slF || o.sl, o.skF || o.sk); if (o.off) { g.save(); g.translate(h2[0], h2[1]); o.off(q); g.restore(); } o.body(q);
+  g.save(); g.translate(o.hx ?? 1.5, o.hy ?? -18); g.rotate(-lean * .6 + (st === 'walk' ? S(u * TAU * 2) * .04 : 0) + at * .1 - wd * .06); o.head(q); g.restore();
+  if (o.arms) { /* the weapon first, then the hand around it */ const r = A, hx = (o.sw || 3) * .5 + S(r) * al * 1.86, hy = sh + C(r) * al * 1.86; g.save(); g.translate(hx, hy); g.rotate(-(r - 1.3) * .85 + at * .45); o.arms(q); g.restore(); } arm(1, A, o.sl, o.sk); if (o.over) o.over(q); g.restore(); };
