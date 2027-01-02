@@ -27,7 +27,9 @@ export const isOpen = () => !$('sheet').hidden;
 $('sx').onclick = shut; $('shade').onclick = () => { if (!$('sheet').classList.contains('must')) shut(); };
 $('sheet').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { const [k, ...a] = b.dataset.do.split(','); clicks[k] && clicks[k](...a); } });
 $('sheet').addEventListener('input', e => { const f = clicks['in:' + e.target.id]; f && f(e.target.value); });
-let tt; export const toast = (s, ms = 2600) => { const t = $('toast'); t.innerHTML = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); };
+/** how many seconds somebody's words stay, so that you can read them in peace */
+export const stay = s => Math.min(10, Math.max(4.8, 3 + String(s).length * .075));
+let tt; export const toast = (s, ms = 2600) => { const t = $('toast'); if (/“/.test(s)) ms = Math.max(ms, stay(s.replace(/<[^>]*>/g, '')) * 1000); t.innerHTML = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms); };
 
 // iPhones open a text magnifier when you hold a finger down, even where there is nothing to select. Games need holding, so it is turned off everywhere except where you type
 const typing = e => e.closest?.('input,textarea,.code,.letter');

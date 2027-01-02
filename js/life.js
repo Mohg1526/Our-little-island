@@ -1,6 +1,6 @@
 // What the neighbors do all day, and what they have from it: they fish, grow things, catch bugs, collect, bake and chop wood. They sell it for the same coins as you, and make things from the rest. Only numbers, no pictures.
 import { hash } from './draw.js';
-import { VILLAGERS } from './critters.js';
+import { isGirl, VILLAGERS } from './critters.js';
 import { CROPS, EXTRA, FISH } from './data.js';
 import { GEMS } from './gems.js';
 const num = k => [...k].reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0;
@@ -19,6 +19,8 @@ export const worthOf = q => q === 'wood' || q === 'stone' ? 0 : (CROPS[q] || EXT
 /** what something costs them to make: seeds for the garden, eggs and flour for baking */
 const costs = (act, q) => act === 'garden' ? CROPS[q]?.seed || 0 : act === 'bake' ? Math.max(1, Math.round(worthOf(q) * .3)) : 0;
 export const put = (e, q, n = 1) => { const g = e.g || (e.g = {}); g[q] = (g[q] || 0) + n; if (g[q] <= 0) delete g[q]; };
+/** which pictures they keep: the two newest with one of you, and the newest of their own. Pictures from before frames stay as they are */
+export const onWall = L => { const N = L.filter(p => p.p), K = new Set([...N.filter(p => p.l).slice(-2), ...N.filter(p => !p.l).slice(-1)]); return L.filter(p => !p.p || K.has(p)); };
 /** remember it. They tell you about it later */
 export const note = (e, day, t, k, n = 1, c = 0) => { e.j = [...(e.j || []), { d: day, t, k, n, c }].slice(-7); };
 /** things they can make, with the same materials as you */
@@ -35,9 +37,13 @@ export function liveDay(e, k, day) { const r = z => hash(day % 99991, num(k) % 9
 // ---- clothes. Tops: name, color, pattern, price. Hats and other things: name, which one, price. They cost what yours cost
 export const TOPS = { t1: ['Cherry sweater', '#d84c5c', 'plain', 60], t2: ['Sailor shirt', '#4c7cc0', 'stripe', 70], t3: ['Mint cardigan', '#7cc8a8', 'plain', 60], t4: ['Starry hoodie', '#4c4c8c', 'star', 110], t5: ['Picnic shirt', '#e0705c', 'check', 80], t6: ['Lemon tee', '#f4cc4c', 'plain', 45], t7: ['Heart pullover', '#f090a8', 'heart', 95], t8: ['Forest flannel', '#5c8c54', 'check', 85], t9: ['Lilac blouse', '#b490dc', 'dots', 75], t10: ['Ocean two-tone', '#3c94b0', 'half', 80], t11: ['Cocoa knit', '#8c5c44', 'stripe', 70], t12: ['Peach polka tee', '#f8a880', 'dots', 65], t13: ['Midnight jacket', '#3c3450', 'plain', 120], t14: ['Snow sweater', '#dce8f4', 'star', 100], t15: ['Sunset two-tone', '#e88c4c', 'half', 80], t16: ['Plum flannel', '#8c4c7c', 'check', 85], t17: ['Sweetheart tee', '#5ca8dc', 'heart', 90], t18: ['Moss sweater', '#98a84c', 'stripe', 70] },
   HATS = { h1: ['Cozy beanie', 'beanie', 75], h2: ['Little crown', 'crown', 240], h3: ['Headphones', 'phones', 160], h4: ['Red beret', 'beret', 90], h5: ['Party hat', 'party', 55], h6: ['Straw hat', 'straw', 70], h7: ['Hair bow', 'bow', 50], h8: ['Round glasses', 'glasses', 85], h9: ['Baseball cap', 'cap', 60], h10: ['Warm scarf', 'scarf', 65], h11: ['Yellow tie', 'tie', 55], h12: ['Flower clip', 'flower', 40] };
+/** who it's made for: g for girls, b for boys. Everything else is for everybody */
+export const FIT = { t7: 'g', t9: 'g', t12: 'g', t17: 'g', h7: 'g', h12: 'g', t8: 'b', t10: 'b', t13: 'b', h9: 'b', h11: 'b' }, fits = (k, id) => !FIT[id] || FIT[id] === (isGirl(k) ? 'g' : 'b');
+/** everybody has their own taste: 2 loves it, 1 it's fine, 0 not their thing. Some tell you, some are too polite */
+export const taste = (k, id) => { const z = hash(num(k) % 9973, num(id) % 997 + 31); return z < .28 ? 0 : z < .62 ? 1 : 2; }, polite = (k, id) => hash(num(k) % 9973, num(id) % 991 + 57) < ({ sweet: .9, shy: .85, foodie: .6, sleepy: .5, sporty: .4, cheeky: .3, brainy: .2, fancy: .2, grumpy: .05 }[VILLAGERS[k]?.[7]] ?? .5), putsOn = (k, e, id) => fits(k, id) && !(e.gf?.includes(id) && !taste(k, id));
 export const canWear = k => VILLAGERS[k]?.[1] !== 'monster';
 /** what they feel like wearing today: something from their closet, or what they came in */
-export const wears = (k, e, day) => { const C = e?.cl; if (!C?.length || !canWear(k)) return null; const r = z => hash(day % 99991, num(k) % 953 + z), T = C.filter(q => TOPS[q]), H = C.filter(q => HATS[q]), t = T.length && r(1) < .8 ? TOPS[T[Math.floor(r(2) * T.length)]] : null, h = H.length && r(3) < .7 ? HATS[H[Math.floor(r(4) * H.length)]] : null; return t || h ? [t?.[1] || '', t?.[2] || '', h?.[1] || ''] : null; };
+export const wears = (k, e, day) => { const C = e?.cl; if (!C?.length || !canWear(k)) return null; const r = z => hash(day % 99991, num(k) % 953 + z), now = e.on?.d === day && putsOn(k, e, e.on.id) ? e.on.id : '', T = now && TOPS[now] ? [now] : C.filter(q => TOPS[q] && putsOn(k, e, q)), H = now && HATS[now] ? [now] : C.filter(q => HATS[q] && putsOn(k, e, q)), t = T.length && (TOPS[now] || r(1) < .8) ? TOPS[T[Math.floor(r(2) * T.length)]] : null, h = H.length && (HATS[now] || r(3) < .7) ? HATS[H[Math.floor(r(4) * H.length)]] : null; return t || h ? [t?.[1] || '', t?.[2] || '', h?.[1] || ''] : null; };
 // ---- jobs at the café
 const JOBS = ['order', 'drink', 'cook', 'carry'], FAV = { sweet: 'order', foodie: 'cook', brainy: 'order', fancy: 'order', sleepy: 'drink', sporty: 'carry', shy: 'drink', cheeky: 'carry', grumpy: 'cook' };
 /** the job somebody loves, and the one they can't stand. Most are like the others of their kind, some surprise you */

@@ -4,7 +4,7 @@ import { PROJ, bonus } from './project.js';
 import { tomorrow, waiting, dayNow } from './sites.js';
 import { START_SEEDS, START_BAG, WALLED, MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER, GROW, PANTRY, cafeLevel } from './data.js';
 import { YARD } from './yard.js';
-import { put as giveThem, note } from './life.js';
+import { put as giveThem, note, onWall } from './life.js';
 import { WAGE, earn, eco, works, nextDay, tidy, payday } from './wages.js';
 import { PIECES, halve, lineUp } from './fences.js';
 import { VSTART } from './homes.js';
@@ -203,13 +203,17 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   // helpers at the café, its menu and its tables
   /* till: only until then. Somebody who stays home today makes room for them */ vHire: (k, job, room = 9, till = 0) => act(s => { const v = vil(s), H = v.help || (v.help = {}); tidy(v); for (const q in H) if (!v.folk[q]) delete H[q]; if (!job) { if (!H[k]) return false; delete H[k]; if (v.till) delete v.till[k]; if (v.off) delete v.off[k]; return true; } if (!v.folk[k] || !H[k] && Object.keys(H).filter(q => !till || works(v, q)).length >= room) return false; if (till) (v.till || (v.till = {}))[k] = till; if (!till) for (const z in v.biz || {}) if (v.biz[z].st) delete v.biz[z].st[k]; H[k] = job; return true; }),
   /** they go home, until tomorrow. back: you need them after all */
-  vOff: (k, back) => act(s => { const v = vil(s); if (!v.help?.[k]) return false; if (back) { if (!v.off?.[k]) return false; delete v.off[k]; return true; } if (v.off?.[k] > Date.now()) return false; (v.off || (v.off = {}))[k] = nextDay(); return true; }),
+  /** b takes over for a. today: only until tomorrow, and a stays home that long */
+  vSwap: (a, b, today) => act(s => { const v = vil(s), H = v.help || {}; tidy(v); const job = H[a]; if (!job || H[b] || !v.folk[b]) return false; H[b] = job; if (today) { const t = nextDay(); (v.till || (v.till = {}))[b] = t; if (v.till[a]) { delete H[a]; delete v.till[a]; } else { (v.off || (v.off = {}))[a] = t; (v.cover || (v.cover = {}))[a] = b; } } else { delete H[a]; for (const q of ['till', 'off', 'cover']) if (v[q]) delete v[q][a]; } return true; }),
+  /** some coins for somebody's dream. take: they keep it */
+  vTip: (k, day, n, take) => act(s => { const f = vil(s).folk[k]; if (!f || s.coins < n) return false; const e = eco(f, k); if (e.tip === day) return false; e.tip = day; if (take) { s.coins -= n; e.m += n; fond(s, k, n >= 50 ? 3 : n >= 25 ? 2 : 1); } return true; }),
+  vOff: (k, back) => act(s => { const v = vil(s); if (!v.help?.[k]) return false; if (back) { if (!v.off?.[k]) return false; delete v.off[k]; /* who covered for them can go home */ const b = v.cover?.[k]; if (b) { delete v.cover[k]; if (v.till?.[b]) { delete v.help[b]; delete v.till[b]; } } return true; } if (v.off?.[k] > Date.now()) return false; (v.off || (v.off = {}))[k] = nextDay(); return true; }),
   /** what was asked today, so nobody asks twice */
   vAsked: (day, k, what, nice) => act(s => { const v = vil(s); if (v.ask?.day !== day) v.ask = { day }; const key = k + '_' + what; if (v.ask[key]) return false; v.ask[key] = 1; if (nice) fond(s, k, 1); return true; }),
   /** they caught or picked something while you watched. Never more than a few a day */
-  vCatch: (k, day, act, q) => act(s => { const f = vil(s).folk[k]; if (!f) return false; const e = eco(f, k); if (e.cd !== day) { e.cd = day; e.cn = 0; } if (e.cn >= 5) return false; e.cn++; giveThem(e, q, q === 'wood' ? 3 : 1); note(e, day, act, q); return true; }),
+  vCatch: (k, day, how, q) => act(s => { const f = vil(s).folk[k]; if (!f) return false; const e = eco(f, k); if (e.cd !== day) { e.cd = day; e.cn = 0; } if (e.cn >= 5) return false; e.cn++; giveThem(e, q, q === 'wood' ? 3 : 1); note(e, day, how, q); return true; }),
   /** a picture for their album. mine: you are on it, and that counts for your friendship */
-  vPhoto: (k, p, mine) => act(s => { const f = vil(s).folk[k]; if (!f) return false; const e = eco(f, k), key = mine ? 'pd' : 'pa'; if (e[key] === p.d) return false; e[key] = p.d; e.ph = [...(e.ph || []), p].slice(-8); if (p.w && s.vil.folk[p.w]) { const z = eco(s.vil.folk[p.w], p.w); z.ph = [...(z.ph || []), { ...p, w: k }].slice(-8); } if (mine) fond(s, k, 1); return true; }),
+  vPhoto: (k, p, mine) => act(s => { const f = vil(s).folk[k]; if (!f) return false; const e = eco(f, k), key = mine ? 'pd' : 'pa'; if (e[key] === p.d) return false; e[key] = p.d; e.ph = onWall([...(e.ph || []), p]); if (p.w && s.vil.folk[p.w]) { const z = eco(s.vil.folk[p.w], p.w); z.ph = onWall([...(z.ph || []), { ...p, w: k }]); } if (mine) fond(s, k, 1); return true; }),
   /** what they made stands in the garden or in the house now */
   vMade: (k, q, at) => act(s => { const f = vil(s).folk[k], e = f?.eco; if (!e || e.todo !== q) return false; delete e.todo; if (YARD[q]) { if (at) s.vyard.push({ id: newId('y'), k: q, x: at[0], y: at[1], by: k }); } else e.in = [...(e.in || []), q].slice(-9); return true; }),
   vPayday: (day, costs) => act(s => { const v = vil(s), done = payday(v, day, costs); if (!done) return false; for (const k of done) bizDone(s, k); return true; }),
@@ -238,6 +242,8 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   /** once: chairs in front of a table move down a little, so they don't stand on it */ neatCafe: L => act(s => { const v = vil(s); if (v.neat) return false; v.neat = 1; for (const [id, x, y, r] of L) { const f = s.furn.find(q => q.id === id); if (f) Object.assign(f, { x, y, r }); } return true; }),
   cafeStove: (lvl, L, spot) => act(s => { const v = vil(s); if ((v.kit || 0) >= lvl || !v.inn) return false; const had = s.furn.filter(f => f.k === 'cf_stove'); if (lvl === 1) { if (!had.length) { if (spot) s.furn.push({ id: newId('f'), m: 'cafe', k: 'cf_stove', x: spot[0], y: spot[1] }); else add(s.bag, 'cf_stove', 1); } } else { s.furn = s.furn.filter(f => f.k !== 'cf_stove'); for (let i = 1; i < had.length; i++) add(s.bag, 'cf_stove', 1); for (const q of L) s.furn.push({ id: newId('f'), ...q }); if (!s.floor.cafek) { s.floor.cafek = 4; s.wall.cafek = 1; } } v.kit = lvl; return true; }),
   /** brings back the tables and the counter if they ever got lost */
+  /** a place just for drinks, once the café has a room */
+  cafeBar: spot => act(s => { const v = vil(s); if (v.bar || !v.inn) return false; v.bar = 1; if (spot) s.furn.push({ id: newId('f'), m: 'cafe', k: 'cf_bar', x: spot[0], y: spot[1] }); else add(s.bag, 'cf_bar', 1); return true; }),
   cafeFix: L => act(s => { const v = vil(s); if (!v.inn || s.furn.some(f => f.k === 'cf_count') || s.bag.cf_count > 0) return false; for (const q of L) s.furn.push({ id: newId('f'), m: 'cafe', ...q }); delete v.kit; return true; }),
   cafeIn: (L, n) => act(s => { const v = vil(s); if ((v.inn || 0) >= n) return false; for (const q of L) s.furn.push({ id: newId('f'), m: 'cafe', ...q }); if (n === 1) v.cz = 1; if (n === 2) { add(s.bag, 'cf_table', 2); add(s.bag, 'cf_chair', 2); } v.inn = n; return true; }),
   /** a bigger café: paid today, finished tomorrow */
@@ -257,6 +263,8 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   vOut: k => act(s => { const v = vil(s); if (!v.folk[k]) return false; if (v.folk[k].pet) (s.petBox || (s.petBox = [])).push({ ...v.folk[k].pet, h: '' }); delete v.folk[k]; s.vyard = s.vyard.filter(q => q.by !== k); (v.gone || (v.gone = {}))[k] = Date.now(); if (v.help) delete v.help[k]; for (const q in v.rel || {}) if (q.split('|').includes(k)) delete v.rel[q]; v.news = (v.news || []).filter(n => n.a !== k && n.b !== k && n.x !== k); return true; }),
   /** something you made by hand, for a neighbor. They always love it */
   vGiftToy: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).g === day || !(s.bag[item] > 0)) return false; const b = bond(f); b.g = day; if (b.bd === day) n *= 2; add(s.bag, item, -1); f.toy = item; return fond(s, k, n); }),
+  /** clothes as a present. They put them on right away */
+  vGiftWear: (k, day, id, cost, n, on) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).g === day || s.coins < cost) return false; const e = eco(f, k); if ((e.cl || []).includes(id)) return false; const b = bond(f); b.g = day; if (b.bd === day) n *= 2; s.coins -= cost; e.cl = [...(e.cl || []), id]; e.gf = [...(e.gf || []), id].slice(-30); if (on) e.on = { d: day, id }; else e.hid = { d: day, id }; return fond(s, k, n); }),
   vGift: (k, day, item, n) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).g === day || !(s.crops[item] > 0)) return false; const b = bond(f); b.g = day; if (b.bd === day) n *= 2; add(s.crops, item, -1); return fond(s, k, n); }),
   /** a real talk. id: what kind, n: how much they liked it, mem: [what, words] they remember, key: what they came back to */
   vChat: (k, day, id, n, mem, key) => act(s => { const f = vil(s).folk[k]; if (!f || myBond(f).ct === day) return false; const b = bond(f); b.ct = day; if (id === 'story') { b.st = (b.st || 0) + 1; b.sd = day; } if (id === 'small') b.sm = (b.sm || 0) + 1; if (id === 'sad' && n > 0) b.ok = day; const M = b.mem || (b.mem = {}); if (mem) M[mem[0]] = [mem[1], day]; if (key && M[key]) M[key][2] = 1; did(s, 'chat'); return fond(s, k, n); }),

@@ -54,7 +54,7 @@ export const mark = { door: null, smoke: null };
 export const art = (w, up, down, f, o = {}) => {
   const W = Math.ceil(w * Z) + 4, H = Math.ceil((up + down) * Z) + 4, S = o.q || 5, big = mk(W * S, H * S), g = big.getContext('2d', { willReadFrequently: true });
   g.setTransform(S * Z, 0, 0, S * Z, W * S / 2, (up * Z + 2) * S); const was = mark.door; mark.door = null; const was2 = mark.smoke; mark.smoke = null; f(g); const sm = mark.smoke && mark.smoke.map(([m, x, y]) => [(m.a * x + m.e - W * S / 2) / (S * Z), (m.d * y + m.f - (up * Z + 2) * S) / (S * Z)]); mark.smoke = was2; const dq = mark.door, door = dq && { x: (dq.m.e - W * S / 2) / (S * Z), y: (dq.m.f - (up * Z + 2) * S) / (S * Z), w: dq.w * dq.m.a / (S * Z), h: dq.h * dq.m.d / (S * Z) }; mark.door = was;
-  const src = g.getImageData(0, 0, W * S, H * S).data, c = mk(W, H), q = c.getContext('2d'), I = q.createImageData(W, H), d = I.data, half = S >> 1;
+  const src = g.getImageData(0, 0, W * S, H * S).data; /* the big sheet it was painted on is 25 times the size. Phones only give that back when it's folded up */ big.width = big.height = 0; const c = mk(W, H), q = c.getContext('2d'), I = q.createImageData(W, H), d = I.data, half = S >> 1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = ((y * S + half) * W * S + x * S + half) * 4, b = (y * W + x) * 4; if (src[a + 3] > 110) { d[b] = src[a]; d[b + 1] = src[a + 1]; d[b + 2] = src[a + 2]; d[b + 3] = 255; } }
   if (o.tex !== 0 && W > 34 && H > 26) material(d, W, H, o.tex);
   if (o.line !== false) { // a soft outline: a darker version of whatever it touches
