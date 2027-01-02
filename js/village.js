@@ -14,6 +14,7 @@ import { bonds } from './bonds.js';
 import { houseCost } from './money.js';
 import { houseOf } from './vhouses.js';
 import { myBond, me as meNow } from './store.js';
+import { turnS } from './turned.js';
 import { waiting, barrier, cafeStage } from './sites.js';
 import { START, START2, START3 } from './cafein.js';
 import { CAFEUP } from './data.js';
@@ -221,6 +222,6 @@ export function village(c) { // c: S, Do, me, p, snd, map, N, wet, day, now, tim
     if (c.N() > .3) for (const h of houses()) { const o = owner(h.id); if (o) lights.push(['#ffc870', 60, h.x, h.y - 30, .85]); } }
   const line2 = (g, x, y, n) => { const k = n % 3; if (k === 0) { disc(g, '#8c6ce0', x - 2, y - 11, 2.4, .8); box(g, '#8c6ce0', x - .4, y - 20, 1.4, 9); box(g, '#8c6ce0', x - .4, y - 20, 5, 1.8); } else if (k === 1) for (let j = 0; j < 3; j++) disc(g, '#8c7c88', x - 5 + j * 5, y - 14, 1.6, 1); else { box(g, '#f0a83c', x - 1, y - 22, 2.4, 9); box(g, '#f0a83c', x - 1, y - 11, 2.4, 2.4); } };
   /** every door in the village you can walk through */
-  const gates = () => { if (!isle()) return []; const L = [], f = cafe(); for (const t of S().vyard || []) if (YARD[t.k].house && !waiting(t) && IN.people(t.id).length) { const s = lookOf(t); L.push({ id: t.id, x: t.x, y: t.y, s: () => s, D: s.door || { x: 0, y: 0, w: 9, h: 28 }, go: () => IN.enter(t) }); } if (f && stage() > 2) { const s = YARD.vcafe.s; L.push({ id: 'vcafe', x: f.x, y: f.y, s: () => s, D: s.door || { x: stage() === 3 ? 34 : 0, y: 0, w: 10, h: 30 }, go: enter }); } L.push(...BZ.gates()); return L; };
+  const gates = () => { if (!isle()) return []; const L = [], f = cafe(); for (const t of S().vyard || []) if (YARD[t.k].house && !waiting(t) && IN.people(t.id).length) { const s = turnS(lookOf(t), t.k, t.r || 0); L.push({ id: t.id, x: t.x, y: t.y, s: () => s, D: s.door || { x: 0, y: 0, w: 9, h: 28 }, go: () => IN.enter(t) }); } if (f && stage() > 2) { const s = YARD.vcafe.s; L.push({ id: 'vcafe', x: f.x, y: f.y, s: () => s, D: s.door || { x: stage() === 3 ? 34 : 0, y: 0, w: 10, h: 30 }, go: enter }); } L.push(...BZ.gates()); return L; };
   return { /* who sits on something that moves */ riders: () => Object.values(st).filter(s => s.sit && s.fu && !s.hide && !(s.go > 0)).map(s => ({ id: s.fu.id, i: s.fu.i, t0: 1, who: s })), patioSolid: (x, y) => { const f = cafe(); return !!f && inTheWay(stage(), x - f.x, y - f.y); }, BZ, kitchen, seatsNow, spots, gates, CH, lookOf, drawRoom, taken: f => inC() && [...Object.values(st), ...people().filter(q => q.m === c.map() && (q.p === 'sit' || q.p === 'e_dine')).map(q => ({ sit: 1, x: q.x, y: q.y }))].some(s => s.sit && Math.abs(s.x - f.x) < c.viewF(f).fw / 2 && Math.abs(s.y - f.y) < 26) && !(c.viewF(f).fw > 50), inside: () => spots().length, enter, RT, waiting: () => cafe() && !V().shut ? orders().filter(o => !o.a && !o.e) : [], at: cafe, called, tick, draw, options, stage, board, cafeSheet, talk, orderSheet, folk, st: () => st, houses, empty, owner, orders, resize, serve, dish, wish, takeOrder, carrying, trays, items, B, HP, FE, EV, IN, busy, pace, mood, payOf, nameOf: nm };
 }
