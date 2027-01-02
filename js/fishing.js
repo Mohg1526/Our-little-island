@@ -7,7 +7,7 @@ import { hat } from './drifts.js';
 import { chest } from './drifts.js';
 import { screen, text, confetti, rain, starsRow } from './arcade.js';
 import { $, pic, coin, nameOf, sheet, shut } from './ui.js';
-const LONG = { lstar: 96, lphx: 104, lpearl: 112, lfrost: 128, ldiam: 88, lwish: 74, ldrag: 175, lsiren: 150, ltiny: 1, silver: 18, perch: 24, carp: 46, gkoi: 62, koi: 52, trout: 40, moonf: 34, eel: 88, maple: 38, whisk: 84, ribbon: 30, puff: 26, ray: 96, smelt: 16, pike: 92, aurora: 58, lampf: 48, blindf: 22, geode: 66 };
+const LONG = { lstar: 150, lphx: 155, lpearl: 165, lfrost: 180, ldiam: 150, lwish: 140, ldrag: 175, lsiren: 150, ltiny: 1, silver: 18, perch: 24, carp: 46, gkoi: 62, koi: 52, trout: 40, moonf: 34, eel: 88, maple: 38, whisk: 84, ribbon: 30, puff: 26, ray: 96, smelt: 16, pike: 92, aurora: 58, lampf: 48, blindf: 22, geode: 66 };
 /** how long a fish usually is, in cm */
 export const usual = k => LONG[k] || FISH[k]?.cm || 18 + Math.round(hash(k.charCodeAt(1), k.charCodeAt(2)) * 60);
 const lily = art(34, 10, 7, g => { cel(g, P('M0 0L13 -2C12 4 5 5 0 5C-8 5 -13 3 -13 0C-13 -3 -7 -5 0 -5C5 -5 9 -4 11 -3Z'), '#6db36a', 1, 3); });
