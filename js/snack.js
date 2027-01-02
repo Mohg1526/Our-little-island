@@ -24,6 +24,8 @@ export function snacks(c) { // c: me, saveMe, snd, done(k, minutes), crumbs(colo
   /** something new in your hand. What was there before is eaten up */
   const take = (k, m = 0) => { if (now()) finish(); c.me.snack = { k, b: 0, m }; going = false; wait = 0; u = 0; c.saveMe(); };
   const bite = () => { const s = now(); if (!s || u > 0) return; u = .001; going = true; wait = 3.600 + Math.random() * 1.800; };
+  /** somebody else takes a bite */
+  const given = () => { const s = now(); if (!s) return ''; const k = s.k; s.b++; c.crumbs(isIce(k) ? FL[parts(k)[0][0]]?.[1] || '#ffffff' : '#f0d0a0'); if (s.b >= bitesIn(k)) finish(); else c.saveMe(); return k; };
   const tick = dt => { const s = now(); if (!s) return; if (u > 0) { const was = u; u += dt / .72; if (was < .45 && u >= .45) { s.b++; c.snd.play(isIce(s.k) || DRINK[s.k] ? 'water' : 'bite', isIce(s.k) ? 1.700 : DRINK[s.k] ? 1.300 : 1); c.crumbs(isIce(s.k) ? FL[parts(s.k)[0][0]]?.[1] || '#ffffff' : '#f0d0a0'); } if (u >= 1) { u = 0; if (s.b >= bitesIn(s.k)) return finish(); c.saveMe(); } return; } if (going && !c.busy() && (wait -= dt) < 0) bite(); };
-  return { on: now, word, take, bite, tick, /** what the other phone needs to see */ say: () => { const s = now(); return s ? `${s.k}|${s.b}|${u > 0 ? 1 : 0}` : ''; }, u: () => u };
+  return { on: now, word, take, bite, given, tick, /** what the other phone needs to see */ say: () => { const s = now(); return s ? `${s.k}|${s.b}|${u > 0 ? 1 : 0}` : ''; }, u: () => u };
 }

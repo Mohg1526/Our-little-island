@@ -1,0 +1,14 @@
+// Somebody from the village who isn't in the village: on your doorstep, in your living room, or at a pond on another island.
+import { Z, disc, put } from './draw.js';
+import { critter } from './critters.js';
+import { stay } from './ui.js';
+export const actor = (k, x, y, o = {}) => ({ k, x, y, d: 0, u: 0, go: 0, seed: k.length * 3.700, line: null, ...o });
+/** what they say, over their head */
+export const says = (a, t) => { a.line = [t, 0]; };
+/** the way through a room, in steps of 10 */
+export function route(a, b, blocked) { const G = 10, A = [Math.round(a[0] / G), Math.round(a[1] / G)], B = [Math.round(b[0] / G), Math.round(b[1] / G)], from = new Map([[A + '', null]]), q = [A]; let hit = null, near = A, best = 1e9; for (let i = 0; i < q.length && i < 5000; i++) { const [x, y] = q[i], l = Math.hypot(x - B[0], y - B[1]); if (l < best) { best = l; near = q[i]; } if (l < 1.100) { hit = q[i]; break; } for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [x + u, y + v], id = n + ''; if (from.has(id) || blocked(n[0] * G, n[1] * G)) continue; from.set(id, q[i]); q.push(n); } } const o = hit ? [b] : []; for (let p = hit || near; p; p = from.get(p + '')) o.unshift([p[0] * G, p[1] * G]); return o; }
+const step = (a, x, y, v, dt) => { const l = Math.hypot(x - a.x, y - a.y); if (l < 1.500) return true; const k = Math.min(1, v * dt / l), dx = (x - a.x) * k, dy = (y - a.y) * k; a.x += dx; a.y += dy; a.u += Math.hypot(dx, dy) / 20; a.go = .12; a.d = Math.abs(dx) > Math.abs(dy) * .9 ? dx > 0 ? 2 : 3 : dy > 0 ? 0 : 1; return l <= v * dt; };
+/** goes there. True once they have arrived */
+export function walk(a, to, dt, blocked, v = 46) { const id = Math.round(to[0]) + ',' + Math.round(to[1]); if (a.to !== id) { a.to = id; a.way = route([a.x, a.y], to, blocked); } while (a.way.length > 1 && Math.hypot(a.way[0][0] - a.x, a.way[0][1] - a.y) < 5) a.way.shift(); if (!a.way.length) return true; if (step(a, ...a.way[0], v, dt)) a.way.shift(); return !a.way.length; }
+export const live = (a, dt) => { a.go = Math.max(0, a.go - dt); if (a.line && (a.line[1] += dt) > stay(a.line[0])) a.line = null; };
+export function drawActor(g, L, a, t, speak, extra) { const talk = a.line && a.line[1] < stay(a.line[0]) * .6, face = a.face || (talk && Math.sin(t * 15) > 0 ? 'open' : (t + a.seed) % 3.900 < .14 ? 'blink' : ''), hop = a.hop ? Math.abs(Math.sin(t * 7)) * 5 : 0; L.push([a.sit ? a.y0 + .1 : a.y, () => { extra?.(1); if (!a.sit) { g.globalAlpha = .22; disc(g, '#2c2450', a.x, a.y, 10, .36); g.globalAlpha = 1; } put(g, critter(a.k, a.d, a.sit ? 'sit' : a.go > 0 ? 'walk' : 'stand', a.go > 0 ? a.u : t * .4 + a.seed, face), a.x, a.y - hop); extra?.(0); }]); if (a.line) L.push([4650, () => speak(g, a.line[0], a.x, a.y - 42, Math.min(1, a.line[1] * 5, (stay(a.line[0]) - a.line[1]) * 5))]); void Z; }
