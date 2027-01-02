@@ -38,7 +38,7 @@ const ICON = {
   lucky: g => { const p = []; for (let j = 0; j < 10; j++) { const a = -1.571 + j * .628, r = j % 2 ? 4.4 : 10.4; p.push(`${Math.cos(a) * r} ${-10.4 + Math.sin(a) * r}`); } cel(g, P('M' + p.join('L') + 'Z'), '#ffcf4c', 1.4, 4); fill(g, ell(-2.4, -13, 1.5, 1), '#ffffff'); } };
 const made = {}, icon = k => { const s = made[k] || (made[k] = art(30, 26, 4, ICON[k], { q: 4 })); return `<img alt="" src="${s.u || (s.u = s.c.toDataURL())}" style="height:46px">`; };
 /** how hard a weapon has to hit to be right for a floor, and how hard the monsters hit. It never stops growing. easy: exploring, where only your gear counts. Otherwise a power run: it starts the same, and climbs much faster */
-export const need = (f, easy) => easy ? 8 * (1 + f * .04) * 1.0077 ** f : 9 * (1 + f * .06) * 1.016 ** f, sting = (f, easy) => easy ? (1 + f * .04) * 1.0075 ** f : 1.15 * (1 + f * .05) * 1.011 ** f;
+export const need = (f, easy) => easy ? 8 * (1 + f * .075) * 1.0075 ** f : 9 * (1 + f * .06) * 1.016 ** f, sting = (f, easy) => easy ? (1 + f * .055) * 1.0075 ** f : 1.15 * (1 + f * .05) * 1.011 ** f;
 /** how good a weapon really is: slow ones and ones that shoot more at a time count for what they do in the same time */
 export const power = q => q.dmg * Math.sqrt(.4 / q.wait) * (1 + ((q.shots || 1) - 1) * .5);
 /** 1: it bites. Far below what the floor needs, it only bounces off */

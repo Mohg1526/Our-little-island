@@ -9,7 +9,7 @@ import { esc, sheet, shut, toast, coin, pic, nameOf } from './ui.js';
 const num = k => [...k].reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0, MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], LEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const ORDER = Object.keys(VILLAGERS), dateOf = d => new Date(Math.floor(d / 1e4), Math.floor(d / 100) % 100 - 1, d % 100, 12);
 /** [month, day]. Everybody has their own, spread over the whole year */
-export const birthday = k => { const i = ORDER.indexOf(k); if (i < 0) return null; const m = (i * 5 + 2) % 12; return [m, 1 + Math.floor(hash(num(k) % 9973, 3) * LEN[m])]; };
+export const birthday = k => { let i = ORDER.indexOf(k); if (i < 0) { if (!VILLAGERS[k]) return null; i = num(k) % 24; } const m = (i * 5 + 2) % 12; return [m, 1 + Math.floor(hash(num(k) % 9973, 3) * LEN[m])]; };
 export const bornText = k => { const b = birthday(k); return b ? `${MONTH[b[0]]} ${b[1]}` : ''; }, isBirthday = (k, day) => { const b = birthday(k); return !!b && Math.floor(day / 100) % 100 === b[0] + 1 && day % 100 === b[1]; };
 /** days until somebody's birthday */
 export const untilB = (k, day) => { const b = birthday(k), n = dateOf(day); let d = new Date(n.getFullYear(), b[0], b[1], 12); if (d < n) d = new Date(n.getFullYear() + 1, b[0], b[1], 12); return Math.round((d - n) / 864e5); };
