@@ -7,12 +7,12 @@ import { hat } from './drifts.js';
 import { chest } from './drifts.js';
 import { screen, text, confetti, rain, starsRow } from './arcade.js';
 import { $, pic, coin, nameOf, sheet, shut } from './ui.js';
-const LONG = { lstar: 96, lphx: 104, lpearl: 112, lfrost: 128, ldiam: 88, lwish: 74, silver: 18, perch: 24, carp: 46, gkoi: 62, koi: 52, trout: 40, moonf: 34, eel: 88, maple: 38, whisk: 84, ribbon: 30, puff: 26, ray: 96, smelt: 16, pike: 92, aurora: 58, lampf: 48, blindf: 22, geode: 66 };
+const LONG = { lstar: 96, lphx: 104, lpearl: 112, lfrost: 128, ldiam: 88, lwish: 74, ldrag: 175, silver: 18, perch: 24, carp: 46, gkoi: 62, koi: 52, trout: 40, moonf: 34, eel: 88, maple: 38, whisk: 84, ribbon: 30, puff: 26, ray: 96, smelt: 16, pike: 92, aurora: 58, lampf: 48, blindf: 22, geode: 66 };
 /** how long a fish usually is, in cm */
 export const usual = k => LONG[k] || FISH[k]?.cm || 18 + Math.round(hash(k.charCodeAt(1), k.charCodeAt(2)) * 60);
 const lily = art(34, 10, 7, g => { cel(g, P('M0 0L13 -2C12 4 5 5 0 5C-8 5 -13 3 -13 0C-13 -3 -7 -5 0 -5C5 -5 9 -4 11 -3Z'), '#6db36a', 1, 3); });
 /** how much you can tell from the shadow: one of five sizes, and never which fish */
-export const SIZES = [9, 13, 18, 24, 32], shadow = cm => cm < 22 ? 0 : cm < 40 ? 1 : cm < 62 ? 2 : cm < 94 ? 3 : 4;
+export const SIZES = [9, 13, 18, 24, 32, 50], shadow = cm => cm < 22 ? 0 : cm < 40 ? 1 : cm < 62 ? 2 : cm < 94 ? 3 : 4;
 /** some fish are just enormous */
 export const pick = (k, giant = !FISH[k].leg && Math.random() < .05) => ({ k, giant, luck: giant ? Math.min(220, Math.max(95, usual(k) * (1.9 + Math.random() * .7))) / usual(k) : .72 + Math.random() ** 1.7 * .62 });
 /** the same plain fish shape for all of them, l long, facing right */
@@ -20,7 +20,7 @@ export function fishShade(g, l, t, col = '#1c3860') { const w = Math.sin(t) * l 
 export function fishing(c) {
   let raf = 0; const stop = () => { cancelAnimationFrame(raf); raf = 0; held = false; }; let held = false; addEventListener('keydown', e => { if (e.key === ' ' && raf) { held = true; e.preventDefault(); } }); addEventListener('keyup', e => { if (e.key === ' ') held = false; }); addEventListener('blur', () => { held = false; });
   /** k: which fish took the bait. wat: the colors of this water */
-  function play(k, wat, again, giant = false, luck = pick(k, giant).luck) { stop(); const F = FISH[k], hard = Math.min(1, Math.max(0, (F.sell - 4.6) / 47) + (giant ? .3 : 0)) + (F.leg ? .2 : 0), known = c.S().book[k], start = F.leg ? c.snd.bell && [0, 1, 2].forEach(i => setTimeout(() => c.snd.bell([392, 523, 784][i], .5), i * 170)) : 0, shade2 = shadow(usual(k) * luck), big = Math.max(.62, Math.min(giant ? 2.3 : 1.4, Math.sqrt(usual(k) * luck / 42) * (giant ? 1.25 : 1)));
+  function play(k, wat, again, giant = false, luck = pick(k, giant).luck) { stop(); const F = FISH[k], hard = Math.min(1, Math.max(0, (F.sell - 4.6) / 47) + (giant ? .3 : 0)) + (F.leg ? .2 : 0), known = c.S().book[k], start = F.leg ? c.snd.bell && [0, 1, 2].forEach(i => setTimeout(() => c.snd.bell([392, 523, 784][i], .5), i * 170)) : 0, shade2 = F.dragon ? 5 : shadow(usual(k) * luck), big = Math.max(.62, Math.min(giant ? 2.3 : 1.4, Math.sqrt(usual(k) * luck / 42) * (giant ? 1.25 : 1)));
     sheet(F.leg ? 'A legend is biting!' : 'Something’s biting!', '<div class="gwrap"><canvas id="gm"></canvas></div><div id="ge"><p class="gres"><small>Hold to float up, let go to sink. Keep the fish in your bubble.</small></p></div>', { again: () => { shut(); again(); }, ok: () => shut() }, stop); const { e, g, w, h, W, H } = screen(266), TOP = 71, BOT = H - 24, CX = W / 2 - 8, R = 25 - hard * 6 + (c.level() - 1) * .11;
     const down = q => { held = true; try { e.setPointerCapture(q.pointerId); } catch { } }, up = () => { held = false; }; e.onpointerdown = down; e.onpointerup = up; e.onpointercancel = up;
     const night = c.N() > .5, sk = night ? ['#1c2858', '#34487c'] : ['#8cd0ec', '#d8f0ec'], back = mk(w, h), b = back.getContext('2d'); for (let y = 0; y < h; y++) { const v = y / Z; if (v < TOP - 12) b.fillStyle = mix(sk[0], sk[1], Math.floor(v / 8) * 8 / TOP); else { const u = Math.floor((v - TOP + 12) / (H - TOP) * 11) / 11, n = night ? .34 : 0; b.fillStyle = mix(mix(wat[2], mix(wat[0], '#182858', .62), u), '#101c48', n); } b.fillRect(0, y, w, 1); }
