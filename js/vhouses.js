@@ -3,6 +3,7 @@ import { art, cel, fill, line, inside, ell, rr, P, ramp, hash, shingles } from '
 import { DRAW, pane, door, chim, bush } from './homes.js';
 import { YARD } from './yard.js';
 import { LAIR } from './lairs.js';
+import './lairs2.js';
 const WD = ramp('#8f5a40'), W = ramp('#b9794e'), WL = ramp('#d9a066'), ST = ramp('#b0a8b4'), CR = ramp('#f8ecd4'), W0 = '#ffffff', both = f => { f(-1); f(1); };
 const box = (w, h, t = 1) => P(`M${-w} 0L${-w * t} ${-h}L${w * t} ${-h}L${w} 0Z`), posy = (g, x, y, c, k = 1) => { for (let i = 0; i < 5; i++) fill(g, ell(x + Math.cos(i * 1.257) * 2.1 * k, y + Math.sin(i * 1.257) * 2 * k, 1.6 * k), c); fill(g, ell(x, y, 1.2 * k), '#ffd45c'); }, star = (x, y, r) => P('M' + Array.from({ length: 10 }, (_, i) => { const a = -1.571 + i * .6283, q = i % 2 ? r * .46 : r; return `${x + Math.cos(a) * q} ${y + Math.sin(a) * q}`; }).join('L') + 'Z');
 const D = {

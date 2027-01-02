@@ -3,8 +3,9 @@ import { VILLAGERS, GIRLS, asMonster } from './critters.js';
 import { STORY } from './talks.js';
 import { BEASTS, beast } from './beasts.js';
 import { Z, flip } from './draw.js';
+import { MORE_M, MORE_T } from './monsters2.js';
 /** name, personality, the food they love, girl or boy */
-const M = { bat: ['Echo', 'shy', 'sweet', 1], ooze: ['Blip', 'cheeky', 'sweet', 1], spider: ['Threads', 'fancy', 'hearty', 1], bones: ['Rattle', 'cheeky', 'soup', 0], ghost: ['Misty', 'sleepy', 'soup', 1], eye: ['Blink', 'brainy', 'green', 0], miner: ['Dusty', 'grumpy', 'hearty', 0], hound: ['Cinder', 'sporty', 'hearty', 1], maw: ['Gulp', 'foodie', 'fish', 0], queen: ['Her Majesty', 'fancy', 'sweet', 1], king: ['Sir Bones', 'grumpy', 'hearty', 0], lord: ['Old Eye', 'brainy', 'fish', 0], evil: ['Nobody', 'shy', 'soup', 0] };
+const M = { bat: ['Echo', 'shy', 'sweet', 1], ooze: ['Blip', 'cheeky', 'sweet', 1], spider: ['Threads', 'fancy', 'hearty', 1], bones: ['Rattle', 'cheeky', 'soup', 0], ghost: ['Misty', 'sleepy', 'soup', 1], eye: ['Blink', 'brainy', 'green', 0], miner: ['Dusty', 'grumpy', 'hearty', 0], hound: ['Cinder', 'sporty', 'hearty', 1], maw: ['Gulp', 'foodie', 'fish', 0], queen: ['Her Majesty', 'fancy', 'sweet', 1], king: ['Sir Bones', 'grumpy', 'hearty', 0], lord: ['Old Eye', 'brainy', 'fish', 0], evil: ['Nobody', 'shy', 'soup', 0], ...MORE_M };
 export const isMonster = k => k in M && !!BEASTS[k], KINDS = Object.keys(M).filter(k => BEASTS[k]), plainName = k => M[k][0];
 for (const k of KINDS) { const [n, kind, food, girl] = M[k]; /* not in the list of animals who come to eat: they only show up once you made friends */ Object.defineProperty(VILLAGERS, k, { value: [n, 'monster', '#8c7ca8', '#d8c8e8', '#6c5c8c', 'plain', 'none', kind, food], enumerable: false }); if (girl) GIRLS.push(k); }
 /** the names you gave them */
@@ -67,4 +68,4 @@ const T = {
     ['You’re not afraid of me. Why are you not afraid of me?', ['You look tired, not scary.', 2, '...I am tired. I’ve been the last floor of everything for so long.'], ['I’m a little afraid.', 1, 'And you came anyway. That’s braver than anything I ever did.']],
     ['They call me the Nameless King. I had a name once. I gave it away so nobody could use it against me.', ['I gave you a new one.', 2, 'You did. I say it out loud sometimes, when I’m alone. To hear if it still fits. It does.'], ['Do you want it back?', 2, ['No. It belonged to somebody who locked every door.', ['And who are you now?', 2, 'Somebody with a doormat. It says “welcome”. I bought it myself.'], ['That took courage.', 2, 'The doormat took more. I stood in the shop for an hour.']]]],
     ['Two hundred floors I put between me and everybody else. You walked through all of them.', ['I’d walk two hundred more.', 2, 'You don’t have to. I live next to the café now. It’s forty steps. I counted.'], ['Was it worth it?', 2, 'Ask me again every morning. I like saying yes.']]] };
-for (const k of KINDS) if (T[k]) STORY[k] = T[k];
+Object.assign(T, MORE_T); for (const k of KINDS) if (T[k]) STORY[k] = T[k];
