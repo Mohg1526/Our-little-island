@@ -26,7 +26,7 @@ for (const o of Object.values(EXTRA)) scale(o, 'sell', o.bug ? EARN * .32 : EARN
 /* fish are quick to catch, so they don't pay much. Cooking makes things a little more valuable, never a lot */
 for (const o of Object.values(FISH)) o.sell = plain(o.sell * (o.leg ? .32 : .55));
 /* the ones you hardly ever see are worth the wait. base: what they would cost otherwise, for how hard they fight and for the extra coins */
-const LEGEND = { lstar: 1000, lphx: 1000, lpearl: 1200, lfrost: 1200, ldiam: 1200, lwish: 2500, ldrag: 3000 };
+const LEGEND = { lstar: 1000, lphx: 1000, lpearl: 1200, lfrost: 1200, ldiam: 1200, lwish: 2500, ldrag: 3000, lsiren: 1500, ltiny: 1500 };
 for (const [k, o] of Object.entries(FISH)) { o.base = o.sell; if (LEGEND[k]) o.sell = LEGEND[k]; else if (o.w <= 5) o.sell = plain(o.sell * 2); }
 for (const o of Object.values(MEALS)) { const in_ = Object.entries(o.of).reduce((n, [k, c]) => n + c * ((CROPS[k] || EXTRA[k])?.sell || 1), 0); o.sell = plain(Math.min(o.sell, Math.max(o.sell * .5, in_ * 1.12 + 2))); }
 for (const o of Object.values(FURN)) scale(o, 'price', COST);
