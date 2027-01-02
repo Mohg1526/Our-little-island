@@ -3,6 +3,7 @@ import { Z, art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix, hash, crow
 import { log } from './things.js';
 import { BUGPIC } from './bugs.js';
 import { GEMPIC } from './gems.js';
+import { DUGPIC } from './digs.js';
 import { D_WILD, D_ITEM, duck } from './drifts.js';
 const W = ramp('#b9794e'), WD = ramp('#8f5a40'), WL = ramp('#d9a066'), ST = ramp('#b0a8b4'), CR = ramp('#f4e6cc'), SN = ['#5a70a4', '#a4bce0', '#dce8f8', '#f6faff', '#ffffff'], BL = ramp('#8a9cc0');
 const RED = ['#5c2430', '#93342f', '#c9503a', '#ec8248', '#ffc46c'], AUT = ['#6a2f30', '#a04a34', '#d87a3c', '#f4b050', '#ffe490'], GOL = ['#6e4a26', '#a8762c', '#d8a638', '#f2cc58', '#fff0a0'];
@@ -80,7 +81,7 @@ export const ITEM = {
   cone: it(22, g => { cel(g, P('M-6 -6C-7 -14 -2 -17 0 -18C2 -17 7 -14 6 -6C5 1 -5 1 -6 -6Z'), '#9a6448', 1.3, 4); inside(g, P('M-6 -6C-7 -14 -2 -17 0 -18C2 -17 7 -14 6 -6C5 1 -5 1 -6 -6Z'), () => { for (let j = 0; j < 4; j++) for (let i = -2; i < 2; i++) line(g, `M${i * 4 + (j % 2) * 2} ${-13 + j * 4}q2 2.4 4 0`, '#5e3838', 1); }); }),
   snowd: it(24, g => { for (const [x, h] of [[-4, 13], [4, 16], [0, 11]]) { line(g, `M${x * .3} 0Q${x} ${-h} ${x * 1.7} ${-h + 1}`, '#5a9a68', 1.5); cel(g, P(`M${x * 1.7 - 3} ${-h + 6}C${x * 1.7 - 3} ${-h} ${x * 1.7 + 3} ${-h} ${x * 1.7 + 3} ${-h + 6}L${x * 1.7} ${-h + 4.6}Z`), ['#7a90c0', '#c0d0ec', '#f4f8ff', '#ffffff', '#ffffff'], .7, 2); } }),
   icec: it(24, g => { cel(g, P('M0 1L-7 -7L-3.4 -16L3.4 -16L7 -7Z'), '#8cd0f4', 1.6, 3.6); line(g, 'M-7 -7L7 -7M-3.4 -16L-2 -7L0 1L2 -7L3.4 -16', '#e4f8ff', .9); }) };
-Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(D_ITEM)); Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(BUGPIC)); Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(GEMPIC));
+Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(D_ITEM)); Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(DUGPIC)); Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(BUGPIC)); Object.defineProperties(ITEM, Object.getOwnPropertyDescriptors(GEMPIC));
 const tint = { vil: ['#98cc70', '#5cb060'], amber: ['#ccb25c', '#d87a3c'], shell: ['#f4e2b8', '#5cb060'], frost: ['#e8f0fa', '#36696f'], gem: ['#a8a4c0', '#7c6cb0'] };
 /** a tiny postcard of each island for the flight list */
 /** the village in small: the café with its striped roof, and a neighbor on each side */

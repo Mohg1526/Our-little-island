@@ -3,7 +3,7 @@ import { hash } from './draw.js';
 import { dayNow } from './sites.js';
 import { news, slotOf } from './social.js';
 import { VILLAGERS } from './critters.js';
-import { liveDay, jobLove, note } from './life.js';
+import { liveDay, jobLove, note, zeal } from './life.js';
 const num = k => [...k].reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0;
 /** everybody starts with a little. m: coins, n: how many wishes came true, l: how big the house got, in: what they bought for it */
 export const eco = (f, k) => f.eco || (f.eco = { m: 20 + Math.floor(hash(num(k) % 9973, 3) * 50), n: 0 });
@@ -11,8 +11,12 @@ export const coinsOf = (f, k) => f ? f.eco?.m ?? 20 + Math.floor(hash(num(k) % 9
 /** the size of somebody's house. What they ordered today is finished tomorrow */
 export const homeSize = f => { const e = f?.eco; return e ? Math.max(0, (e.l || 0) - (e.lw > dayNow() ? 1 : 0)) : 0; };
 export const WAGE = { order: 2, make: 3, carry: 3, clean: 2 }, HOMES = [260, 700];
+/** everybody is tired at some point. Hard workers later than the others, and every day is different */
+export const tiredAt = (k, day) => Math.round(12 + 34 * zeal(k, day) + 8 * hash(day % 99991, num(k) % 977));
 /** n coins for work. Counts what they made today, too */
-export const earn = (v, k, n) => { const f = v.folk?.[k]; if (!f || !(n > 0)) return; const e = eco(f, k), d = dayNow(); e.m = Math.min(99999, e.m + n); if (e.d !== d) { e.d = d; e.t = 0; } e.t = (e.t || 0) + n; };
+export const earn = (v, k, n) => { const f = v.folk?.[k]; if (!f || !(n > 0)) return; const e = eco(f, k), d = dayNow(); if (e.d !== d) { e.d = d; e.t = 0; } n = Math.min(n, Math.max(0, tiredAt(k, d) - (e.t || 0))); e.m = Math.min(99999, e.m + n); e.t = (e.t || 0) + n; };
+/** money for real work: about n, more for whoever works hard, and never quite the same */
+export const pay = (v, k, n) => { const e = v.folk?.[k] && eco(v.folk[k], k), d = dayNow(); if (!e) return; const z = hash((e.m * 7 + (e.t || 0) * 13 + d) % 99991, num(k) % 983), x = n * (.5 + .9 * zeal(k, d)) * (.75 + z * .5); earn(v, k, Math.floor(x + hash((e.m + d) % 99991, num(k) % 967 + 7))); };
 /** they work here, and they are not at home today */
 export const works = (v, k, t = Date.now()) => !!v.help?.[k] && !(v.off?.[k] > t) && !(v.till?.[k] < t);
 /** four in the morning: then the next working day begins */
@@ -23,8 +27,8 @@ export const tidy = v => { const t = Date.now(); for (const k in v.till || {}) i
 export const payday = (v, day, costs) => { if ((v.ecd || 0) >= day) return false; const first = !v.ecd; v.ecd = day; tidy(v); const K = Object.keys(v.folk || {}).sort(), B = Object.entries(v.biz || {}).filter(([, q]) => q.l > 0 && v.folk[q.who]);
   const cave = {}; for (const k of K) { const f = v.folk[k], e = eco(f, k); /* a day of real work, and they sell what they don't need */ const lv = liveDay(e, k, day); if (lv) cave[k] = lv; void f; }
   v.cave = { day, who: cave };
-  /* one of them is rich. Very rich. Nobody knows why */ if (K.length >= 5 && !v.folk[v.rich]) { const top = K.filter(k => VILLAGERS[k]?.[7] === 'fancy'), L = top.length ? top : K; v.rich = L[Math.floor(hash(num(K[0]) % 9973, 81) * L.length)]; eco(v.folk[v.rich], v.rich).m += 2500; } if (v.rich && !first) eco(v.folk[v.rich], v.rich).m += 90;
-  if (!first) for (const [, q] of B) { const T = Object.keys(q.st || {}).filter(w => v.folk[w] && w !== q.who); earn(v, q.who, 10 * q.l + 4 * T.length); for (const w of T) earn(v, w, 14 + 3 * q.l); }
+  /* one of them is rich. Very rich. Nobody knows why */ if (K.length >= 5 && !v.folk[v.rich]) { const top = K.filter(k => VILLAGERS[k]?.[7] === 'fancy'), L = top.length ? top : K; v.rich = L[Math.floor(hash(num(K[0]) % 9973, 81) * L.length)]; eco(v.folk[v.rich], v.rich).m += 2500; } if (v.rich && !first) eco(v.folk[v.rich], v.rich).m += 18 + Math.floor(hash(day % 99991, 83) * 30);
+  if (!first) for (const [, q] of B) { const T = Object.keys(q.st || {}).filter(w => v.folk[w] && w !== q.who); pay(v, q.who, 7 * q.l + 2 * T.length); for (const w of T) pay(v, w, 8 + 2 * q.l); }
   if (B.length && !first) for (const k of K) { const r = z => hash(day % 99991, num(k) % 991 + z), [, q] = B[Math.floor(r(1) * B.length)], e = eco(v.folk[k], k), n = Math.min(6 + Math.floor(r(2) * 12), Math.floor(e.m / 3)); if (q.who === k || r(3) > .4 || n < 3) continue; e.m -= n; earn(v, q.who, n); }
   const close = (a, b) => v.rel?.[a < b ? a + '|' + b : b + '|' + a]?.s, kind = (a, b) => /^(friend|best|dating|engaged|married)$/.test(close(a, b)), slot = slotOf(Date.now()), r = (k, z) => hash(day % 99991, num(k) % 991 + z), told = []; if (first) return [];
   /* whoever saves for a shop puts in half of what they have, and now and then somebody helps. Once the coins are there they buy wood and stone */
@@ -39,7 +43,7 @@ export const payday = (v, day, costs) => { if ((v.ecd || 0) >= day) return false
   /* somebody has nothing left: a friend helps out */
   for (const k of K) { const e = eco(v.folk[k], k); if (e.m > 12) continue; const a = K.find(q => q !== k && kind(q, k) && eco(v.folk[q], q).m > 100); if (!a) continue; eco(v.folk[a], a).m -= 15; e.m += 15; told.push(['lend', a, k]); break; }
   /* a day in Merryport: they sell what they made at home, and some bring a present back */
-  const T = K.filter(k => !v.help?.[k] && !B.some(([, q]) => q.who === k || q.st?.[k]) && r(k, 31) < .16).slice(0, 3), who = {}; for (const k of T) { const e = eco(v.folk[k], k), n = 25 + Math.floor(r(k, 32) * 45); who[k] = n; e.m += n; const b = K.find(q => q !== k && kind(k, q)); if (b && r(k, 33) < .5) { e.m -= 15; who[k] = n - 15; told.push(['gift', k, b]); } else told.push(['trip', k, k]); } v.trip = { day, who };
+  const T = K.filter(k => !v.help?.[k] && !B.some(([, q]) => q.who === k || q.st?.[k]) && r(k, 31) < .16).slice(0, 3), who = {}; for (const k of T) { const e = eco(v.folk[k], k), n = 10 + Math.floor(r(k, 32) * (12 + 22 * zeal(k, day))); who[k] = n; e.m += n; const b = K.find(q => q !== k && kind(k, q)); if (b && r(k, 33) < .5 && e.m > 20) { e.m -= 10; who[k] = n - 10; told.push(['gift', k, b]); } else told.push(['trip', k, k]); } v.trip = { day, who };
   for (const [t, a, b] of told.slice(0, 2)) news(v, t, a, b, slot, Math.floor(r(a, 41) * 97));
   return done; };
 /** who is down in the dungeon right now */
