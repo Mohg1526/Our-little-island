@@ -1,4 +1,5 @@
 // The living side of the village: what they say, the chats you overhear, dates and weddings.
+import { OWN as VOICE, share } from './voice.js';
 import { Z, art, cel, line, fill, ell, rr, P, put, box, disc, hash, light, mk } from './draw.js';
 import { myBond } from './store.js';
 import { VILLAGERS } from './critters.js';
@@ -19,7 +20,7 @@ export function bonds(c, h) { // h: V, folk, st, nm, img, cafe, slotNow
   const news2 = n => { const L = NEWS[n.t]; return L ? fillIn(L[(n.n || 0) % L.length], n.x, null, n.a, n.b) : ''; };
   /** something to say, and never the same thing twice in a row */
   function lineOf(k) { const per = SAY[VILLAGERS[k][7]], hr = c.hour(), R = rel(k), B = [], add = (w, L, x, y) => { if (L && L.length) B.push([w, L, x, y]); }; const f = h.folk()[k]?.f || 0;
-    add(3, per.any); add(3, OWN[k]); if (hr >= 4 && hr < 11) add(3, per.dawn); if (c.N() > .4) add(3, per.dusk); if (c.wet()) add(5, per.rain); if (f >= 14) add(2, per.close); add(.7, YOU.name); add(1, YOU.cafe); if ((S().vyard || []).length > 5) add(.5, YOU.deco); add(.4, YOU.pond); if ((S().pets || []).length) add(.9, YOU.pet); if (two()) add(1, YOU.two);
+    add(2.4, share(k, per.any)); add(3, OWN[k]); add(4, VOICE[k]?.hi); if (hr >= 4 && hr < 11) add(3, share(k, per.dawn)); if (c.N() > .4) add(3, share(k, per.dusk)); if (c.wet()) add(5, per.rain); if (f >= 14) add(2, per.close); add(.7, YOU.name); add(1, YOU.cafe); if ((S().vyard || []).length > 5) add(.5, YOU.deco); add(.4, YOU.pond); if ((S().pets || []).length) add(.9, YOU.pet); if (two()) add(1, YOU.two);
     if (h.folk()[k]) { for (const r of R) { const fans = fansOf(V(), r.s === 'crush' && r.c === k ? r.k : k); if (r.s === 'crush') { if (r.c === k) { add(4, ABOUT.crush, r.k); const y = fans.find(q => q.k !== k); if (y) add(4, ABOUT.two, r.k, y.k); } else if (fans.length > 1) add(4, ABOUT.fans, fans[0].k, fans[1].k); else add(2.5, ABOUT.liked, r.k); } else if (['dating', 'engaged', 'married'].includes(r.s)) add(r.m < TROUBLE ? 9 : 4, r.m < TROUBLE ? ABOUT.rough : ABOUT[r.s], r.k); else if (r.s === 'best') add(2.4, ABOUT.best, r.k); else if (r.s === 'friend') add((r.h || 0) >= 3 ? 2.4 : 5 / Math.max(5, R.length), (r.h || 0) >= 3 ? ABOUT.close : ABOUT.friend, r.k); else if (r.s === 'rival') add(3, ABOUT.rival, r.k); else if (r.s === 'ex') add(slot() - r.d < 8 ? 6 : 1.4, ABOUT.ex, r.k); else if (r.f > 0) add(.25, ABOUT.new, r.k); } if (alone(k)) add(.5, ABOUT.own); const N2 = (V().news || []).filter(n => slot() - n.d < 3 && n.a !== k && n.b !== k); if (N2.length) { const n = pick(N2); add(1.6, ['Did you hear? ' + news2(n), 'Psst. ' + news2(n), news2(n) + ' I’m not one to gossip, but still!']); } }
     if (h.folk()[k]) lines(V(), k, c.day(), add);
     let z = Math.random() * B.reduce((a, q) => a + q[0], 0); const q = B.find(q => (z -= q[0]) <= 0) || B[0]; return fillIn(once(q[1]), q[2], q[3]); }
