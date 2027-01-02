@@ -83,6 +83,21 @@ Changes: shortened, faded out, levelled and re-encoded.
 - "Jaunty Gumption"
 - "Move Forward"
 - "Ishikari Lore"
+- "Crypto"
+- "Lightless Dawn"
+- "Dark Fog"
+- "Moorland"
+- "Myst on the Moor"
+- "Ossuary 6 - Air"
+- "Darkest Child"
+- "Ghost Processional"
+- "Five Armies"
+- "Clash Defiant"
+- "Volatile Reaction"
+- "Crossing the Chasm"
+- "Prelude and Action"
+- "Unholy Knight"
+- "Strength of the Titans"
 
 Music by Komiku / Loyalty Freak Music
 CC0 1.0 (free for everybody), https://creativecommons.org/publicdomain/zero/1.0/
@@ -126,6 +141,7 @@ Changes: shortened, faded out, levelled and re-encoded.
 - "Permafrost"
 
 Footsteps on stone, gravel, leaves, mud, sand and snow: made from "Different steps on wood, stone, leaves, gravel and mud" by TinyWorlds (OpenGameArt.org), CC0 1.0.
+Weapons and magic in the dungeon: made from "80 CC0 RPG SFX", "100 CC0 SFX" and "100 CC0 SFX #2" by rubberduck, "RPG Sound Pack" by artisticdude and "Swishes Sound Pack" by artisticdude (all OpenGameArt.org, CC0 1.0), mixed with sounds made for this game.
 Sound effects: CC0 1.0, by Kenney (kenney.nl) and by OpenGameArt.org and Freesound authors, through the game-sound-effects package. Trimmed, levelled and looped.
 Font: Baloo 2 by Ek Type, SIL Open Font License, from Google Fonts.
 Pictures: drawn for this game.

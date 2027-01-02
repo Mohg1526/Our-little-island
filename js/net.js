@@ -5,6 +5,8 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', test = /^(localhost|127\.)/.
 let F, db, uid, code = null, stops = [], online = false, last = '', sentAt = 0, offAt = Date.now(), booting = null;
 /** everyone else who is on right now: { uid: { n, l, m, x, y, d, p, e } } */
 export const others = {};
+/* in the dungeon you only see whoever came in with you. q.py says which trip somebody is on; for everybody else the same floor is another place */
+let trip = ''; const placed = (m, py) => /^cave\d/.test(m || '') && (py || '') !== trip ? m + '~' : m; export const party = v => { if (v === trip) return; trip = v; for (const k in others) { const q = others[k]; q.m = placed(q.m0 ?? q.m, q.py); } };
 export const on = () => !!code, isOnline = () => online, codeNow = () => code;
 export const show = c => c.slice(0, 5) + '-' + c.slice(5), tidy = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/0/g, 'O').replace(/1/g, 'I').slice(0, 10);
 export const fits = c => /^[A-HJ-NP-Z2-9]{10}$/.test(c);
@@ -27,7 +29,7 @@ function open(c) {
   if (code) close(); code = c; for (const k in others) delete others[k]; let first = true;
   return soon(new Promise((yes, no) => {
     stops.push(F.onValue(at('world'), s => { const v = s.val(); if (v === null) return no(new Error('none')); store.apply(store.open(v), c); if (first) { first = false; store.share(send); arrive(); hear.joined && hear.joined(); yes(); } }, no));
-    stops.push(F.onValue(at('live'), s => { const v = s.val() || {}; for (const k in others) if (!v[k]) { const o = others[k]; delete others[k]; hear.left && hear.left(o, k); } for (const k in v) { if (k === uid) continue; const q = v[k]; let l = null; try { l = JSON.parse(q.l); } catch { } if (!l) continue; const o = others[k], fresh = !o, was = o && o.e; if (o && o.m === q.m) Object.assign(o, { ...q, l, tx: q.x, ty: q.y, x: o.x, y: o.y }); else others[k] = { ...o, ...q, l, tx: q.x, ty: q.y, f: 0 }; if (q.e && !fresh && was !== q.e) hear.emote && hear.emote(others[k], q.e.split(':')[0]); if (fresh) hear.came && hear.came(others[k], k); } hear.change && hear.change(); }));
+    stops.push(F.onValue(at('live'), s => { const v = s.val() || {}; for (const k in others) if (!v[k]) { const o = others[k]; delete others[k]; hear.left && hear.left(o, k); } for (const k in v) { if (k === uid) continue; const q = { py: '', dg: '', ...v[k] }; q.m0 = q.m; q.m = placed(q.m, q.py); let l = null; try { l = JSON.parse(q.l); } catch { } if (!l) continue; const o = others[k], fresh = !o, was = o && o.e; if (o && o.m === q.m) Object.assign(o, { ...q, l, tx: q.x, ty: q.y, x: o.x, y: o.y }); else others[k] = { ...o, ...q, l, tx: q.x, ty: q.y, f: 0 }; if (q.e && !fresh && was !== q.e) hear.emote && hear.emote(others[k], q.e.split(':')[0]); if (fresh) hear.came && hear.came(others[k], k); } hear.change && hear.change(); }));
   })).then(() => { stops.push(F.onValue(at('photos'), s => hear.photos && hear.photos(s.val() || {}), () => { })); }).catch(e => { close(); throw e; });
 }
 function close() { stops.forEach(f => f()); stops = []; if (code && db) { F.onDisconnect(at('live/' + uid)).cancel(); F.remove(at('live/' + uid)).catch(() => { }); } code = null; for (const k in others) delete others[k]; }

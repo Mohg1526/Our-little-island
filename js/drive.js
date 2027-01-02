@@ -1,0 +1,22 @@
+// Bikes, scooters, cars, skateboards and sleds: sit on one and the joystick drives it. Nice and slow. It stays where you leave it, and the other phone sees it move.
+import { YARD, area } from './yard.js';
+/** v: how fast. way: which way the picture looks when it isn't turned (x: right, y: to you). w: how wide */
+export const CARS = { u_bike: { v: 64, way: 'x', w: 12 }, u_scoot: { v: 54, way: 'x', w: 12 }, u_conv: { v: 62, way: 'x', w: 24 }, u_kart: { v: 64, way: 'y', w: 14 }, u_bump: { v: 44, way: 'y', w: 12 }, u_unic: { v: 42, way: 'x', w: 7 }, u_pogo: { v: 34, way: 'x', w: 6 }, u_board: { v: 60, way: 'x', w: 9 }, u_sled: { v: 42, way: 'y', w: 10 }, o_bike: { v: 64, way: 'x', w: 12 }, o_scoot: { v: 54, way: 'x', w: 12 } };
+const gap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+export function driving(c) { // c: Do, p, net, map, items, sit, stick, still, blocked, home
+  let d = null; const held = {}, gone = {}, find = id => c.items().find(f => f.id === id);
+  const sitting = () => { const s = c.sit(), id = s?.fu?.id, f = id && find(id); if (!f || !CARS[f.k] || f.on) return null; const first = !Object.values(c.net.others).some(q => q.m === c.map() && q.fu && String(q.fu).split('|')[0] === id && +String(q.fu).split('|')[1] < s.fu.i); return { f, s, first }; };
+  const turn = (way, a, old) => { const n = 4, angle = r => ((way === 'y' ? 1 : 0) - r) * 1.5708; let best = old || 0, g = gap(angle(best), a) - .2; for (let r = 0; r < n; r++) if (gap(angle(r), a) < g) { g = gap(angle(r), a); best = r; } return best; };
+  /** is there room for it here? It doesn't bump into itself, and it stays off the garden and the doorstep */
+  const hits = (f, x, y, w) => { const x0 = f.x; f.x = 1e6; const no = [[0, 0], [-w, 0], [w, 0], [0, -6]].some(([a, b]) => c.blocked(x + a, y + b)) || c.home(x, y) || c.items().some(g => { const o = YARD[g.k]; if (!o?.bed && !o?.soil) return false; const A = area(g); return x > A[0] - w && x < A[2] + w && y > A[1] && y < A[3] + 8; }); f.x = x0; return no; };
+  const aside = f => { const w = CARS[f.k].w + 9; for (const [a, b] of [[0, 15], [-w, 3], [w, 3], [0, -18], [-w, 16], [w, 16], [0, 26]]) if (!c.blocked(f.x + a, f.y + b)) return [f.x + a, f.y + b]; return null; };
+  const park = () => { if (!d) return; const q = d; d = null; if (q.far > 1) c.Do.rideTo(q.id, Math.round(q.x), Math.round(q.y), q.r); };
+  function tick(dt) { const z = sitting(); if (d && (!z || z.f.id !== d.id || !z.first)) park();
+    if (z) { const { f, s, first } = z, C = CARS[f.k]; if (first) { if (!d) d = { id: f.id, x: f.x, y: f.y, r: f.r || 0, vx: 0, vy: 0, far: 0, out: 0 }; const [sx, sy] = c.still() ? [0, 0] : c.stick(), m = Math.hypot(sx, sy), k = m > 5 ? C.v * Math.min(1, m / 22) / m : 0, e = Math.min(1, dt * (k ? 4 : 6)); d.vx += (sx * k - d.vx) * e; d.vy += (sy * k - d.vy) * e; if (!k && Math.hypot(d.vx, d.vy) < 2) d.vx = d.vy = 0;
+        Object.assign(f, { x: d.x, y: d.y }); const stuck = hits(f, d.x, d.y, C.w) && d.out < 46, x = d.x + d.vx * dt, y = d.y + d.vy * dt; let gone2 = 0; if (x !== d.x && (!hits(f, x, d.y, C.w) || stuck && !c.blocked(x, d.y + 12))) { gone2 += Math.abs(x - d.x); d.x = x; } else d.vx = 0; if (y !== d.y && (!hits(f, d.x, y, C.w) || stuck && !c.blocked(d.x, y + 12))) { gone2 += Math.abs(y - d.y); d.y = y; } else d.vy = 0; d.far += gone2; if (stuck) d.out += gone2; else d.out = 0; if (k) d.r = turn(C.way, Math.atan2(sy, sx), d.r); Object.assign(f, { x: d.x, y: d.y, r: d.r }); gone[f.id] = (gone[f.id] || 0) + gone2; }
+      const q = aside(f); if (q) [s.x, s.y] = q; }
+    // the other one is driving
+    for (const k in c.net.others) { const q = c.net.others[k]; if (q.m !== c.map() || !q.dv) continue; const [id, x, y, r] = q.dv, f = find(id), h = held[id] || (held[id] = { x: f ? f.x : x, y: f ? f.y : y }); if (Math.hypot(x - h.x, y - h.y) > 90) { h.x = x; h.y = y; } const e = Math.min(1, dt * 9), a = (x - h.x) * e, b = (y - h.y) * e; h.x += a; h.y += b; h.r = r; h.t = 1.5; gone[id] = (gone[id] || 0) + Math.hypot(a, b); }
+    for (const id in held) { const h = held[id], f = find(id); if ((h.t -= dt) < 0 || d?.id === id) { delete held[id]; continue; } if (f) Object.assign(f, { x: h.x, y: h.y, r: h.r }); } }
+  return { tick, on: () => !!sitting(), drives: () => !!d, say: () => d ? [d.id, Math.round(d.x * 10) / 10, Math.round(d.y * 10) / 10, d.r] : 0, /** how far it has rolled, so the wheels turn just as much */ rolled: id => gone[id] || 0 };
+}

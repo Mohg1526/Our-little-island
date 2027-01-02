@@ -30,7 +30,7 @@ export const BIZ = {
   grow: { n: 'Garden shop', need: [12, 16, 20], cost: [5100, 185, 120], like: ['shy', 'grumpy', 'sporty'], what: 'soil, young trees and garden things',
     idea: 'My plants don’t fit in my house anymore. I sleep next to a fern. So I want to open a garden shop, with good soil and little trees and all of that. Will you help me build it?', say: ['Talk to them a little. They like gossip.', 'This soil is so good, I nearly planted myself.', 'Water, sun and patience. I sell none of those, but I have soil!'] } };
 const SAP = Object.fromEntries(Object.keys(YARD).filter(k => YARD[k].sap).map(k => [k, 1]));
-const KINDS = Object.keys(BIZ), MUL = [1, 1.7, 3], tidy = n => Math.round(n / 50) * 50;
+const KINDS = Object.keys(BIZ), MUL = [1, 1.5, 2.3], tidy = n => Math.round(n / 50) * 50;
 /** what a shop costs. l: 0 to open it, then the two bigger sizes */
 export const costOf = (k, l) => { const [c, w, s] = BIZ[k].cost, m = MUL[l]; return { coins: tidy(c * m), wood: Math.round(w * m), stone: Math.round(s * m) }; };
 export const isBiz = m => typeof m === 'string' && m.startsWith('vb-');
