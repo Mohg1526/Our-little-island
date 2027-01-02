@@ -75,6 +75,8 @@ export const SONGS = [
   { f: "k_airport-lounge", n: "Airport Lounge", by: "Kevin MacLeod", at: ["home"] },
   { f: "k_pleasant-porridge", n: "Pleasant Porridge", by: "Kevin MacLeod", at: ["home"] },
   { f: "k_jazz-brunch", n: "Jazz Brunch", by: "Kevin MacLeod", at: ["home"] },
+  /* Merryport has a theme of its own, and a little waltz for in between. They play nowhere else */ { f: "k_merry-go", n: "Merry Go", by: "Kevin MacLeod", at: ["merry"], w: 2 },
+  { f: "k_parisian", n: "Parisian", by: "Kevin MacLeod", at: ["merry"] },
   { f: "k_look-busy", n: "Look Busy", by: "Kevin MacLeod", at: ["town"] },
   { f: "k_teddy-bear-waltz", n: "Teddy Bear Waltz", by: "Kevin MacLeod", at: ["town"] },
   { f: "k_onion-capers", n: "Onion Capers", by: "Kevin MacLeod", at: ["town", "drift"] },

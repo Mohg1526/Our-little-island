@@ -3,6 +3,7 @@ import { hash } from './draw.js';
 import { dayNow } from './sites.js';
 import { news, slotOf } from './social.js';
 import { VILLAGERS } from './critters.js';
+import { liveDay, jobLove, note } from './life.js';
 const num = k => [...k].reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0;
 /** everybody starts with a little. m: coins, n: how many wishes came true, l: how big the house got, in: what they bought for it */
 export const eco = (f, k) => f.eco || (f.eco = { m: 20 + Math.floor(hash(num(k) % 9973, 3) * 50), n: 0 });
@@ -20,7 +21,8 @@ export const nextDay = (t = Date.now()) => { const d = new Date(t); if (d.getHou
 export const tidy = v => { const t = Date.now(); for (const k in v.till || {}) if (v.till[k] < t || !v.folk[k]) { delete v.till[k]; if (v.help) delete v.help[k]; } for (const k in v.off || {}) if (v.off[k] < t || !v.folk[k]) delete v.off[k]; };
 /** once a day: little jobs, and shopping at each other's shops. costs: what the shops are saving up for */
 export const payday = (v, day, costs) => { if ((v.ecd || 0) >= day) return false; const first = !v.ecd; v.ecd = day; tidy(v); const K = Object.keys(v.folk || {}).sort(), B = Object.entries(v.biz || {}).filter(([, q]) => q.l > 0 && v.folk[q.who]);
-  for (const k of K) { const f = v.folk[k], e = eco(f, k); if (!first) e.m += 12 + Math.floor(hash(day % 99991, num(k) % 997) * 14); }
+  const cave = {}; for (const k of K) { const f = v.folk[k], e = eco(f, k); /* a day of real work, and they sell what they don't need */ const lv = liveDay(e, k, day); if (lv) cave[k] = lv; void f; }
+  v.cave = { day, who: cave };
   /* one of them is rich. Very rich. Nobody knows why */ if (K.length >= 5 && !v.folk[v.rich]) { const top = K.filter(k => VILLAGERS[k]?.[7] === 'fancy'), L = top.length ? top : K; v.rich = L[Math.floor(hash(num(K[0]) % 9973, 81) * L.length)]; eco(v.folk[v.rich], v.rich).m += 2500; } if (v.rich && !first) eco(v.folk[v.rich], v.rich).m += 90;
   if (!first) for (const [, q] of B) { const T = Object.keys(q.st || {}).filter(w => v.folk[w] && w !== q.who); earn(v, q.who, 10 * q.l + 4 * T.length); for (const w of T) earn(v, w, 14 + 3 * q.l); }
   if (B.length && !first) for (const k of K) { const r = z => hash(day % 99991, num(k) % 991 + z), [, q] = B[Math.floor(r(1) * B.length)], e = eco(v.folk[k], k), n = Math.min(6 + Math.floor(r(2) * 12), Math.floor(e.m / 3)); if (q.who === k || r(3) > .4 || n < 3) continue; e.m -= n; earn(v, q.who, n); }
@@ -40,5 +42,7 @@ export const payday = (v, day, costs) => { if ((v.ecd || 0) >= day) return false
   const T = K.filter(k => !v.help?.[k] && !B.some(([, q]) => q.who === k || q.st?.[k]) && r(k, 31) < .16).slice(0, 3), who = {}; for (const k of T) { const e = eco(v.folk[k], k), n = 25 + Math.floor(r(k, 32) * 45); who[k] = n; e.m += n; const b = K.find(q => q !== k && kind(k, q)); if (b && r(k, 33) < .5) { e.m -= 15; who[k] = n - 15; told.push(['gift', k, b]); } else told.push(['trip', k, k]); } v.trip = { day, who };
   for (const [t, a, b] of told.slice(0, 2)) news(v, t, a, b, slot, Math.floor(r(a, 41) * 97));
   return done; };
+/** who is down in the dungeon right now */
+export const below = (v, k, day, hour) => v.cave?.day === day && !!v.cave.who?.[k] && !v.help?.[k] && hour >= 11 && hour < 16;
 /** who is in Merryport right now */
 export const away = (v, k, day, hour) => v.trip?.day === day && !!v.trip.who?.[k] && hour >= 10 && hour < 17;

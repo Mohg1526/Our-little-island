@@ -4,6 +4,7 @@ import { PROJ, bonus } from './project.js';
 import { tomorrow, waiting, dayNow } from './sites.js';
 import { START_SEEDS, START_BAG, WALLED, MEALS, fresh, upgrade, bedCost, growMs, leftMs, stageOf, CROPS, EXTRA, GOALS, STAIRS, BRIDGE, PLANS, BIGGER, GROW, PANTRY, cafeLevel } from './data.js';
 import { YARD } from './yard.js';
+import { put as giveThem, note } from './life.js';
 import { WAGE, earn, eco, works, nextDay, tidy, payday } from './wages.js';
 import { PIECES, halve, lineUp } from './fences.js';
 import { VSTART } from './homes.js';
@@ -205,6 +206,12 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   vOff: (k, back) => act(s => { const v = vil(s); if (!v.help?.[k]) return false; if (back) { if (!v.off?.[k]) return false; delete v.off[k]; return true; } if (v.off?.[k] > Date.now()) return false; (v.off || (v.off = {}))[k] = nextDay(); return true; }),
   /** what was asked today, so nobody asks twice */
   vAsked: (day, k, what, nice) => act(s => { const v = vil(s); if (v.ask?.day !== day) v.ask = { day }; const key = k + '_' + what; if (v.ask[key]) return false; v.ask[key] = 1; if (nice) fond(s, k, 1); return true; }),
+  /** they caught or picked something while you watched. Never more than a few a day */
+  vCatch: (k, day, act, q) => act(s => { const f = vil(s).folk[k]; if (!f) return false; const e = eco(f, k); if (e.cd !== day) { e.cd = day; e.cn = 0; } if (e.cn >= 5) return false; e.cn++; giveThem(e, q, q === 'wood' ? 3 : 1); note(e, day, act, q); return true; }),
+  /** a picture for their album. mine: you are on it, and that counts for your friendship */
+  vPhoto: (k, p, mine) => act(s => { const f = vil(s).folk[k]; if (!f) return false; const e = eco(f, k), key = mine ? 'pd' : 'pa'; if (e[key] === p.d) return false; e[key] = p.d; e.ph = [...(e.ph || []), p].slice(-8); if (p.w && s.vil.folk[p.w]) { const z = eco(s.vil.folk[p.w], p.w); z.ph = [...(z.ph || []), { ...p, w: k }].slice(-8); } if (mine) fond(s, k, 1); return true; }),
+  /** what they made stands in the garden or in the house now */
+  vMade: (k, q, at) => act(s => { const f = vil(s).folk[k], e = f?.eco; if (!e || e.todo !== q) return false; delete e.todo; if (YARD[q]) { if (at) s.vyard.push({ id: newId('y'), k: q, x: at[0], y: at[1], by: k }); } else e.in = [...(e.in || []), q].slice(-9); return true; }),
   vPayday: (day, costs) => act(s => { const v = vil(s), done = payday(v, day, costs); if (!done) return false; for (const k of done) bizDone(s, k); return true; }),
   /** a neighbor starts a shop, or makes it bigger, with their own money. The others chip in every day */
   vStart: (k, who, cost, l) => act(s => { const v = vil(s), f = v.folk[who], B = v.biz || (v.biz = {}), q = B[k]; if (!f || (q ? q.on || !q.b || q.l !== l || l > 2 || q.who !== who || waiting({ w: q.lw }) : l)) return false; const e = eco(f, who); if (e.m < cost) return false; e.m -= cost; if (q) { q.on = 1; q.self = 1; q.got = { coins: cost }; } else B[k] = { who, l: 0, on: 1, self: 1, got: { coins: cost } }; news(v, l ? 'grow' : 'start', who, who, slotOf(Date.now())); log(s, 'helps with a new shop', k); return true; }),
@@ -214,7 +221,7 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   vSexes: () => act(s => { const v = vil(s); if (v.sexv) return false; v.sexv = 1; const P = (s.pals || []).filter(q => !q.h && q.g === undefined); for (const q of P) q.g = 0; if (!P.length) { const k = Object.keys(v.folk).find(q => v.folk[q].nm && v.folk[q].g === undefined && v.folk[q].t > 1767369600000 + 31536e6); if (k) v.folk[k].g = 0; } return true; }),
   vSex: (k, g) => act(s => { const f = vil(s).folk[k]; if (!f) return false; f.g = g; return true; }),
   /** a neighbor buys something for themselves. n: which wish it is, t: Y for the garden, I for the house, H a bigger house */
-  vSpend: (k, n, t, id, cost, at, shop) => act(s => { const v = vil(s), f = v.folk[k]; if (!f) return false; const e = eco(f, k), d = dayNow(); if ((e.n || 0) !== n || e.m < cost || e.b === d) return false; e.n = n + 1; e.b = d; if (t === 'Y') { if (!at) return true; s.vyard.push({ id: newId('y'), k: id, x: at[0], y: at[1], by: k }); } if (t === 'I') e.in = [...(e.in || []), id]; if (t === 'H') { e.l = (e.l || 0) + 1; e.lw = tomorrow(); } e.m -= cost; const o = v.biz?.[shop]; if (o && o.l > 0 && o.who !== k) earn(v, o.who, Math.round(cost / 2)); return true; }),
+  vSpend: (k, n, t, id, cost, at, shop) => act(s => { const v = vil(s), f = v.folk[k]; if (!f) return false; const e = eco(f, k), d = dayNow(); if ((e.n || 0) !== n || e.m < cost || e.b === d) return false; e.n = n + 1; e.b = d; if (t === 'Y') { if (!at) return true; s.vyard.push({ id: newId('y'), k: id, x: at[0], y: at[1], by: k }); } if (t === 'I') e.in = [...(e.in || []), id].slice(-9); if (t === 'C') e.cl = [...(e.cl || []), id].slice(-10); if (t === 'Y') e.y = (e.y || 0) + 1; if (t !== 'H') note(e, d, 'bought', id, 1, cost); if (t === 'H') { e.l = (e.l || 0) + 1; e.lw = tomorrow(); } e.m -= cost; const o = v.biz?.[shop]; if (o && o.l > 0 && o.who !== k) earn(v, o.who, Math.round(cost / 2)); return true; }),
   vHelp: (i, n, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i), q = o && !o.e && (o.it || [])[n]; if (!q || q.c) return false; q.c = 'h:' + k; q.r = 2; q.f = 1; earn(vil(s), k, WAGE.make); return true; }),
   vCarry: (i, k) => act(s => { const o = (vil(s).q || []).find(q => q.i === i); if (!o || o.e) return false; for (const q of o.it || []) if (q.c) q.c = 'h:' + k; return true; }),
   vMenu: k => act(s => { const v = vil(s); if (k) v.menu = k; else delete v.menu; return true; }),

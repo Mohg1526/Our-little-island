@@ -93,6 +93,8 @@ Changes: shortened, faded out, levelled and re-encoded.
 - "Ghost Processional"
 - "Five Armies"
 - "Clash Defiant"
+- "Merry Go"
+- "Parisian"
 - "Volatile Reaction"
 - "Crossing the Chasm"
 - "Prelude and Action"
