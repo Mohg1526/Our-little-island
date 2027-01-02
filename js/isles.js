@@ -1,4 +1,5 @@
 // The three islands you can fly to. Each has its own ground, trees, things to find, fish and someone who lives there.
+import { RECIPES } from './recipes.js';
 import { pooled } from './pools.js';
 import { Z, art, mix, line, hash, noise, mk, rgb, put, flip, cel, rr, ell, fill, ramp } from './draw.js';
 import { WILD } from './wild.js';
@@ -13,7 +14,7 @@ import './places.js';
 Object.assign(WILD, TOWN); FOLK.gem = [folk('bram'), folk('bram', 'blink')]; WILD.t_fount = { get s() { return YARD.fount.s; }, hw: 27, d: 14 };
 const STD = [640, 760, 320, 370, 290, 222];
 /** how big an island is: width, height, middle, and half its size */
-export const dim = k => k === 'vil' ? vilDim() : ISLES[k].dim || STD; const vilDim = () => { const q = VIL[Math.min(4, grown.vil)]; return [q[0] + q[2] + 72, q[1] + q[3] + 172, ...q]; };
+export const dim = k => k === 'vil' ? vilDim() : ISLES[k].dim || STD; const vilDim = () => { const q = VIL[Math.min(VIL.length - 1, grown.vil)]; return [q[0] + q[2] + 72, q[1] + q[3] + 172, ...q]; };
 export const ISLES = {
   amber: { n: 'Amber Woods', cost: 300, seed: 11, pond: [452, 292, 62, 34], balloon: [548, 462], gate: [1, 530], road: [[600, 530], [470, 512], [400, 440], [330, 400]], hero: ['stump', 205, 318], folk: [276, 346], trail: [[548, 474], [470, 420], [410, 392], [330, 400], [276, 362], [205, 334], [330, 400], [410, 368], [452, 340]], who: 'Old Mole', crop: 'corn', yard: ['jack', 'leafp', 'red'], wants: ['nut', 'acorn', 'shroom', 'pumpkin', 'berry', 'maple'],
     about: 'It’s always autumn here. Plant corn, ember flowers and grapes here.', find: ['acorn', 'nut', 'nut', 'shroom', 'nut', 'wood', 'acorn'], fixed: [['log', 330, 474], ['jack', 356, 346], ['pumps', 146, 338], ['leafp', 384, 520]], trees: ['au1', 'au2', 'au3'], bits: ['leafp', 'pumps', 'log'],
@@ -35,7 +36,7 @@ export const ISLES = {
 const BIG = [1180, 1230, 590, 600, 505, 420];
 export const MOVED = { amber: [460, 190], shell: [60, 190], frost: [60, 190], gem: [460, 190] };
 /** how far each of the four islands has grown: 0 is how it starts, 3 is as big as it gets */
-const grown = { amber: 0, shell: 0, frost: 0, gem: 0, vil: 0 }, /* the village: middle, half width and half height at every size. Each size has all of the ones before in it */ VIL = [[530, 500, 458, 348], [600, 560, 540, 400], [680, 620, 620, 450], [750, 670, 700, 500], [830, 740, 780, 560]], PART = [0, .38, .7, 1]; let whole = false;
+const grown = { amber: 0, shell: 0, frost: 0, gem: 0, vil: 0 }, /* the village: middle, half width and half height at every size. Each size has all of the ones before in it */ VIL = [[530, 500, 458, 348], [600, 560, 540, 400], [680, 620, 620, 450], [750, 670, 700, 500], [830, 740, 780, 560], [900, 805, 850, 625], [970, 865, 920, 685]], PART = [0, .38, .7, 1]; let whole = false;
 export const levelOf = k => whole || grown[k] === undefined ? 3 : grown[k];
 const between = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 /** the ground shape at a size: middle and half its width and height */
@@ -71,14 +72,15 @@ if (t.k === 'towny') { const D = ISLES.drift; for (const n of ['chest', 'pond2',
   else { const D = ISLES.drift, [fx, fy] = D.folk, far = (a, b, n) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.3) > n, at = [[96, 8], [-96, 8], [110, 34], [-110, 34], [60, 80], [-60, 80], [0, 92], [130, 0], [-130, 0], [0, 130]].map(([a, b]) => [fx + a, fy + b]).find(q => [[0, 12], [-44, 0], [44, 0], [0, -30], [0, 40]].every(([a, b]) => land('drift', q[0] + a, q[1] + b) && pond0('drift', q[0] + a, q[1] + b) > 1.5) && far(q, D.hero.slice(1), 74) && far(q, D.balloon, 92) && far(q, D.chest, 90)) || [fx + 96, fy + 8]; D.game = at; D.fixed = [['ig' + t.k, ...at]]; delete SOLID.drift; }
   { /* the little spot where you learn to make something. It never stands in the way of anything else */
     const D = ISLES.drift, [cx, cy] = [D.dim[2], D.dim[3]], busy = [...D.fixed, D.hero, ...(D.places || [])].map(([k, x, y]) => [x, y, k[0] === 'a' ? 84 : Math.max(50, (WILD[k]?.hw || 20) + 34)]), c = [D.chest, D.folk, D.balloon].filter(Boolean).map(([x, y], n) => [x, y, [52, 56, 92][n]]), ok = (x, y) => [[0, 18], [-36, 0], [36, 0], [0, -26], [0, 34]].every(([a, b]) => land('drift', x + a, y + b) && pond0('drift', x + a, y + b) > 1.6) && [...busy, ...c, ...(D.stalls || []).map(([, a, b]) => [a, b, 66])].every(([a, b, r]) => Math.hypot(x - a, (y - b) * 1.25) > r);
-    let at = null; for (let n = 0; n < 220 && !at; n++) { const a = (hash(day, 51) + n * .381966) * 6.28319, r = .25 + (n % 11) / 11 * .55, x = Math.round(cx + Math.cos(a) * D.dim[4] * r), y = Math.round(cy + Math.sin(a) * D.dim[5] * r); if (ok(x, y)) at = [x, y]; } if (at) { D.lesson = at; D.fixed = [...D.fixed, ['lt' + t.k, ...at]]; delete SOLID.drift; } }
+    let at = null; for (let n = 0; n < 220 && !at; n++) { const a = (hash(day, 51) + n * .381966) * 6.28319, r = .25 + (n % 11) / 11 * .55, x = Math.round(cx + Math.cos(a) * D.dim[4] * r), y = Math.round(cy + Math.sin(a) * D.dim[5] * r); if (ok(x, y)) at = [x, y]; } if (at) { D.lesson = at; D.fixed = [...D.fixed, ['lt' + t.k, ...at]]; delete SOLID.drift; }
+    /* and on some of them an old scroll */ if (RECIPES[t.k]) { let a2 = null; if (at) busy.push([...at, 74]); for (let n = 0; n < 220 && !a2; n++) { const a = (hash(day, 57) + n * .381966) * 6.28319, r = .3 + (n % 11) / 11 * .52, x = Math.round(cx + Math.cos(a) * D.dim[4] * r), y = Math.round(cy + Math.sin(a) * D.dim[5] * r); if (ok(x, y)) a2 = [x, y]; } if (a2) { D.recipe = a2; D.fixed = [...D.fixed, ['oldrec', ...a2]]; delete SOLID.drift; } } }
   if (storeOn(day)) { const D = ISLES.drift, [x, y] = D.folk; Object.assign(D, { store: 1, n: 'Penny’s Floating Shop', who: 'Penny', about: 'A tiny shop on a tiny island! Penny sells wallpaper, rugs and furniture you can’t find anywhere else.', fixed: [['t_scurio', x, y + 9], ...D.fixed], says: ['I sail wherever the wind has good taste.', 'Everything’s one of a kind. Except the ones I have two of.', 'I once traded a cloud for a rug. Best trade of my life.'] }); }
 }
 export const placeName = k => k === '~' ? 'Daily islands' : ISLES[k]?.n || theme[k]?.n || '', fishKey = m => m === 'drift' ? ISLES.drift.theme.k : m;
 const mini = {}; /** today's island, tiny, for the sky */
 export const tiny = () => { const t = ISLES.drift.theme; return mini[t.k] || (mini[t.k] = (() => { const s = art(70, 60, 20, g => { cel(g, new Path2D('M-30 0C-24 12 -10 16 0 19C10 16 24 12 30 0Z'), t.rock[3], 2, 6); cel(g, ell(0, -1, 32, 7), t.grass[2], 1.2, 4); }), q = s.c.getContext('2d'); q.imageSmoothingEnabled = true; for (const [n, x, y, z] of [['d0', -14, 1, .42], ['h', 9, 2, .32], ['d1', 23, 1, .4]]) { const o = WILD[n + t.k].s; q.drawImage(o.c, s.ax + x * Z - o.ax * z, s.ay + y * Z - o.ay * z, o.c.width * z, o.c.height * z); } return s; })()); };
 const q = k => ISLES[k];
-export const land = (k, x, y, l) => { if (k === 'vil') { const n = (noise(x * .012 + 71, y * .012) - .5) * .26; for (let i = Math.min(4, grown.vil); i >= 0; i--) { const [a, b, c, d] = VIL[i]; if (((x - a) / c) ** 2 + ((y - b) / d) ** 2 + n < 1) return true; } return false; } const [CX, CY, RX, RY] = oval(k, l); return ((x - CX) / RX) ** 2 + ((y - CY) / RY) ** 2 + (noise(x * .012 + q(k).seed, y * .012) - .5) * .26 < 1 && !(q(k).notch && q(k).notch.some(([a, b, n]) => ((x - a) / n) ** 2 + ((y - b) / n) ** 2 + (noise(x * .03, y * .03 + 5) - .5) * .5 < 1)); };
+export const land = (k, x, y, l) => { if (k === 'vil') { const n = (noise(x * .012 + 71, y * .012) - .5) * .26; for (let i = Math.min(VIL.length - 1, grown.vil); i >= 0; i--) { const [a, b, c, d] = VIL[i]; if (((x - a) / c) ** 2 + ((y - b) / d) ** 2 + n < 1) return true; } return false; } const [CX, CY, RX, RY] = oval(k, l); return ((x - CX) / RX) ** 2 + ((y - CY) / RY) ** 2 + (noise(x * .012 + q(k).seed, y * .012) - .5) * .26 < 1 && !(q(k).notch && q(k).notch.some(([a, b, n]) => ((x - a) / n) ** 2 + ((y - b) / n) ** 2 + (noise(x * .03, y * .03 + 5) - .5) * .5 < 1)); };
 /** every pond of an island */
 export const ponds = k => q(k).pond2 && fits(k, q(k).pond2[0], q(k).pond2[1], q(k).pond2[2] + 16, q(k).pond2[3] + 44) ? [q(k).pond, q(k).pond2] : [q(k).pond];
 const fits = (k, x, y, a, b) => land(k, x - a, y) && land(k, x + a, y) && land(k, x, y - b) && land(k, x, y + b) && land(k, x - a * .7, y + b * .7) && land(k, x + a * .7, y + b * .7);

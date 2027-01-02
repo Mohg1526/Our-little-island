@@ -24,12 +24,14 @@ export const tramAt = (f, t) => { const u = t / 9 % 2, v = u < 1 ? u : 2 - u, k 
 export const tram = (g, L, f, t, up = 0) => { put(g, trackS(), f.x, f.y - 9 - up); const x = f.x + tramAt(f, t); L.push([f.y + .1, () => { g.globalAlpha = .22; disc(g, '#2c2450', x, f.y - 4 - up, 44, .2); g.globalAlpha = 1; put(g, carS(), x, f.y - 3 - up + (Math.abs(tramAt(f, t + .05) - tramAt(f, t)) > .05 ? Math.sin(t * 22) * .35 : 0)); }]); };
 Object.defineProperty(YARD.t_tram, 's', { get: () => { const s = carS(); return { ...s, w: 200, up: 62 }; }, enumerable: true });
 /* ---- how the village grows */
-export const SIZE = ['a little village', 'a village', 'a town', 'a big town', 'a city'], NEED = [0, 4, 8, 13, 19];
+export const SIZE = ['a little village', 'a village', 'a town', 'a big town', 'a city', 'a big city', 'the biggest city of all'], NEED = [0, 4, 8, 13, 19, 26, 33]; /* the land always grows before it gets full. In the end there is room for everybody there is */
 export const sizeFor = houses => NEED.reduce((a, n, i) => houses >= n ? i : a, 0);
 /** what comes with each size: [thing, x, y], put up at the closest free spot, or in the bag when there is none */
 export const COMES = [[], [['t_fount', 690, 640], ['t_lampc', 620, 600], ['t_lampc', 770, 600], ['t_bench', 620, 690], ['t_bench', 770, 690], ['t_plant', 695, 720]],
   [['t_lampc', 880, 470], ['t_lampc', 980, 470], ['t_lampc', 1080, 470], ['t_lampc', 880, 560], ['t_lampc', 980, 560], ['t_lampc', 1080, 560], ['t_plant', 930, 462], ['t_plant', 1030, 462], ['t_kiosk', 840, 640]],
   [['t_sbake', 960, 760], ['t_sfish', 1060, 760], ['t_sgard', 1160, 760], ['t_bench', 900, 960], ['t_bench', 1010, 960], ['pink', 860, 930], ['green', 960, 900], ['gold', 1060, 930], ['t_plant', 960, 1000], ['t_lampc', 1010, 830], ['t_lampc', 1110, 830]],
-  [['t_clock', 1180, 620], ['t_tram', 1000, 1120], ['t_phone', 1260, 640], ['t_lampc', 1300, 560], ['t_lampc', 1400, 560], ['t_lampc', 1240, 820], ['t_lampc', 1340, 820], ['t_plant', 1130, 650], ['t_plant', 1240, 660], ['t_kiosk', 1330, 700]]];
+  [['t_clock', 1180, 620], ['t_tram', 1000, 1120], ['t_phone', 1260, 640], ['t_lampc', 1300, 560], ['t_lampc', 1400, 560], ['t_lampc', 1240, 820], ['t_lampc', 1340, 820], ['t_plant', 1130, 650], ['t_plant', 1240, 660], ['t_kiosk', 1330, 700]],
+  [['t_lampc', 1480, 760], ['t_lampc', 1480, 900], ['t_bench', 1420, 960], ['t_bench', 1540, 960], ['t_plant', 1480, 980], ['pink', 1400, 1040], ['green', 1560, 1040], ['gold', 1620, 880], ['t_lampc', 900, 1260], ['t_lampc', 1060, 1260], ['t_bench', 980, 1290]],
+  [['t_fount', 1500, 1180], ['t_lampc', 1420, 1140], ['t_lampc', 1580, 1140], ['t_bench', 1420, 1230], ['t_bench', 1580, 1230], ['t_plant', 1500, 1260], ['t_phone', 1700, 860], ['pink', 1660, 980], ['green', 1120, 1400], ['gold', 860, 1400], ['t_lampc', 980, 1400]]];
 /** stone streets that come along: lines from here to there. Only on grass nobody used yet */
-export const STREET = [[], [[640, 660, 750, 660]], [[1210, 508, 690, 508], [690, 508, 690, 620]], [[690, 690, 690, 800], [690, 800, 1230, 800]], [[1180, 508, 1180, 1060], [860, 1080, 1180, 1080]]];
+export const STREET = [[], [[640, 660, 750, 660]], [[1210, 508, 690, 508], [690, 508, 690, 620]], [[690, 690, 690, 800], [690, 800, 1230, 800]], [[1180, 508, 1180, 1060], [860, 1080, 1180, 1080]], [[1180, 800, 1480, 800], [1480, 800, 1480, 1060]], [[1180, 1060, 1180, 1300], [860, 1300, 1400, 1300], [1480, 1060, 1480, 1120]]];

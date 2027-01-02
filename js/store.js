@@ -90,6 +90,8 @@ const both = s => yards(s).flat(), vil = s => s.vil || (s.vil = { lvl: 0, folk: 
 const igWon = (s, q, goals, prize) => { const won = []; if (!q.w) q.w = {}; goals.forEach((g, i) => { if (q.n >= g && !q.w[i]) { const [t, k, n] = prize[i]; q.w[i] = 1; if (t === 'own') s.own[k] = 1; else add(s[t], k, n); won.push(i); } }); return won; };
 /** hearts for somebody in the village. Some levels come with a present */
 /** once a day counts for each of you: your own key for a thing. Before, it was shared */
+/** a new piece of armor. It remembers what you had before, in case you give it away */
+const wearNew = (g, k, i, special) => { const was = g[k] || 0; if (was !== i - 1) (g.low || (g.low = {}))[k + i] = was; if (special) (g.got || (g.got = {}))[k + i] = 1; g[k] = i; if (g.eq) delete g.eq[k]; };
 export const mineK = id => me.id + '|' + id, own = D => { const o = {}, p = me.id + '|'; for (const k in D) if (k.startsWith(p)) o[k.slice(p.length)] = D[k]; return o; };
 /** your own friendship with a neighbor: f how close, g, fd, bd, tea and ch the last day of a gift, a favor, a birthday wish, a tea and a hug. Everybody starts with what you two had together before */
 export const myBond = f => f?.me?.[me.id] || f || {};
@@ -130,7 +132,7 @@ export const Do = {
   ripen: grown => act(s => { let n = 0; for (const f of both(s)) { const o = grown(f.k); if (o && Date.now() - f.t > o.hours * 36e5) { f.k = o.grow; delete f.t; delete f.w; n++; log(s, 'grew a tree'); } } return n || false; }),
   nurse: (id, day) => act(s => { const f = s.yard.find(q => q.id === id); if (!f || !f.t || f.w?.[me.id] === day) return false; (f.w || (f.w = {}))[me.id] = day; f.t -= 5 * 36e5; did(s, 'water'); return true; }),
   // ---- the workbench, plates on tables, and surprises
-  craft: (what, need, n) => act(s => { for (const k in need) if ((k === 'wood' || k === 'stone' || k === 'coins' ? s[k] || 0 : stock(s, k)) < need[k]) return false; const [a, b] = what.split(':'); if (a === 't' && s.tools?.[b] || a === 'w' && gear(s).w[b]) return false; for (const k in need) k === 'wood' || k === 'stone' || k === 'coins' ? s[k] -= need[k] : spend(s, k, need[k]); if (!b) add(s.bag, a, n); else if (a === 'k') { const K = s.kit || (s.kit = {}); K[b] = (K[b] || 0) + n; } else if (a === 't') (s.tools || (s.tools = {}))[b] = 1; else if (a === 'w') { gear(s).w[b] = 1; gear(s).on = b; } else { const g = gear(s); g[b] = (g[b] || 0) + n; } gain(s, 'work', 12); did(s, 'craft'); log(s, 'made', what); return true; }),
+  craft: (what, need, n) => act(s => { for (const k in need) if ((k === 'wood' || k === 'stone' || k === 'coins' ? s[k] || 0 : stock(s, k)) < need[k]) return false; const [a, b, lv] = what.split(':'); if (a === 't' && s.tools?.[b] || a === 'w' && gear(s).w[b] || a === 'p' && (gear(s)[b] || 0) >= +lv) return false; for (const k in need) k === 'wood' || k === 'stone' || k === 'coins' ? s[k] -= need[k] : spend(s, k, need[k]); if (!b) add(s.bag, a, n); else if (a === 'k') { const K = s.kit || (s.kit = {}); K[b] = (K[b] || 0) + n; } else if (a === 't') (s.tools || (s.tools = {}))[b] = 1; else if (a === 'w') { gear(s).w[b] = 1; gear(s).on = b; } else if (a === 'p') wearNew(gear(s), b, +lv, 1); else if (a === 'x') { const g = gear(s), A = g.acc || (g.acc = { own: {}, on: {} }); A.own[b + ':1'] = (A.own[b + ':1'] || 0) + 1; } else { const g = gear(s); g[b] = (g[b] || 0) + n; } gain(s, 'work', 12); did(s, 'craft'); log(s, 'made', what); return true; }),
   useKit: k => act(s => { if (!(s.kit?.[k] > 0)) return false; s.kit[k]--; return true; }),
   feedPlant: id => act(s => { const p = s.plots[id]; if (!p || p.fed || !(s.kit?.grow > 0) || leftMs(p, Date.now()) <= 0) return false; s.kit.grow--; p.fed = 1; p.t -= growMs(p) / 2; did(s, 'water'); return true; }),
   waterAll: ids => act(s => { let n = 0; for (const id of ids) { const p = s.plots[id]; if (!p || p.w[me.id] || leftMs(p, Date.now()) <= 0) continue; p.w[me.id] = 1; n++; } if (!n) return false; did(s, 'water', n); return n; }),
@@ -253,9 +255,11 @@ igame: (k, day, sc, stars, goals, prize, more) => act(s => { const I = s.ig || (
   holdArm: k => act(s => { const g = gear(s); if (!g.w[k]) return false; g.on = k; return true; }),
   gotArm: k => act(s => { gear(s).w[k] = 1; log(s, 'found', 'w:' + k); return true; }),
   buyArm: (k, c) => act(s => { const g = gear(s); if (g.w[k] || s.coins < c) return false; s.coins -= c; g.w[k] = 1; g.on = k; return true; }),
-  buyGear: (k, i, c) => act(s => { const g = gear(s); if ((g[k] || 0) !== i - 1 || s.coins < c) return false; s.coins -= c; g[k] = i; if (g.eq) delete g.eq[k]; return true; }),
+  buyGear: (k, i, c, got2) => act(s => { const g = gear(s); if ((g[k] || 0) >= i || s.coins < c) return false; s.coins -= c; wearNew(g, k, i, got2); return true; }),
+  /** in Merryport some things cost market tokens */ tokenArm: (k, n) => act(s => { const g = gear(s); if (g.w[k] || stock(s, 'i0towny') < n) return false; spend(s, 'i0towny', n); g.w[k] = 1; g.on = k; return true; }),
   buyGood: (k, c) => act(s => { if (s.coins < c) return false; s.coins -= c; const g = gear(s); g[k] = (g[k] || 0) + 1; return true; }),
-  oreGear: (k, i, n) => act(s => { const g = gear(s); if ((g[k] || 0) !== i - 1 || stock(s, 'ore') < n) return false; spend(s, 'ore', n); g[k] = i; if (g.eq) delete g.eq[k]; return true; }),
+  oreGear: (k, i, n) => act(s => { const g = gear(s); if ((g[k] || 0) >= i || stock(s, 'ore') < n) return false; spend(s, 'ore', n); wearNew(g, k, i); return true; }),
+  /** you read an old scroll */ recipe: k => act(s => { const R = s.recp || (s.recp = {}); if (R[k]) return false; R[k] = 1; gain(s, 'work', 30); log(s, 'found an old recipe'); return true; }),
   wearGear: (k, i) => act(s => { const g = gear(s); if (i > (g[k] || 0)) return false; (g.eq || (g.eq = {}))[k] = i; return true; }),
   gotAcc: id => act(s => { const g = gear(s), A = g.acc || (g.acc = { own: {}, on: {} }); A.own[id] = (A.own[id] || 0) + 1; log(s, 'found an accessory'); return true; }),
   wearAcc: (slot, id) => act(s => { const g = gear(s), A = g.acc || (g.acc = { own: {}, on: {} }); if (!A.on) A.on = {}; if (id && !(A.own?.[id] > 0)) return false; if (id) A.on[slot] = id; else delete A.on[slot]; return true; }),
