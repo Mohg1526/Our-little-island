@@ -1,0 +1,24 @@
+// When somebody talks to you: a big bubble with their name on it, letters that appear one by one, and a little voice for each of them.
+const STOP = { '.': 210, '!': 210, '?': 230, ',': 110, '…': 260, ':': 130, ';': 130 }, calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
+let say = () => { }, who = () => null, job = null;
+/** sound: (letter, voice, loud), person: finds the voice that belongs to a name */
+export const giveVoice = (sound, person) => { say = sound; who = person; };
+const num = k => [...String(k)].reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0, TAG = ['#f0908c', '#f4b04c', '#74b87c', '#64a8d0', '#a88ce0', '#e488b4', '#58b0a4', '#d08c60'];
+/** how fast and how high each kind talks */
+const KIND = { sweet: [1, 1.080], foodie: [1, .92], brainy: [1.060, 1], fancy: [.92, 1.100], sleepy: [.72, .88], sporty: [1.220, 1.040], shy: [.88, 1.180], cheeky: [1.180, 1.120], grumpy: [.86, .74] };
+export const voiceOf = name => { const p = who(name) || {}, n = num(name), [fast, high] = KIND[p.kind] || [1, 1]; return { hz: (p.girl === undefined ? 230 + n % 150 : p.girl ? 300 + n % 90 : 185 + n % 75) * high, fast, rough: p.monster ? 1 : 0, tone: n % 3 }; };
+/** the whole text at once. Gives back true when there was still something to come */
+export const hurry = () => { if (!job) return false; job.end(); return true; };
+export const quiet = () => { if (job) { clearTimeout(job.t); job = null; } };
+function type(p, name, done) { const V = voiceOf(name), L = []; const walk = n => { for (const c of [...n.childNodes]) { if (c.nodeType === 3) { const f = document.createDocumentFragment(); for (const ch of c.textContent) { const s = document.createElement('span'); s.textContent = ch; f.appendChild(s); L.push(s); } c.replaceWith(f); } else walk(c); } }; const text = p.textContent; walk(p); p.setAttribute('aria-label', text);
+  let i = 0; const ask = text.trim().endsWith('?'), me = job = { t: 0, end: () => { clearTimeout(me.t); for (const s of L) s.className = 'on'; if (job === me) job = null; done(); } };
+  const step = () => { if (job !== me) return; if (!p.isConnected) { job = null; return; } let wait = 30 / V.fast; const s = L[i]; if (!s) return me.end(); s.className = 'on'; const ch = s.textContent; if (/[\p{L}\p{N}]/u.test(ch)) { if (i % 2 === 0) say(ch, { ...V, hz: V.hz * (ask && i > L.length - 9 ? 1.160 : 1) }, 1); } else if (STOP[ch] && !/[.!?…]/.test(L[i + 1]?.textContent || '')) wait = STOP[ch]; i++; me.t = setTimeout(step, wait); };
+  me.t = setTimeout(step, 130); }
+/** turns what stands at the top of a panel into somebody talking. now: everything at once, because it was there before */
+export function dress(sb, sheet, now) { quiet(); sheet.classList.remove('say', 'wait'); const ex = sb.firstElementChild; if (!ex?.classList.contains('exh') || ex.classList.contains('thing') || !ex.querySelector('img')) return; const b = ex.querySelector('b'), sm = ex.querySelector('small'), nx = ex.nextElementSibling; let html = '', info = sm ? sm.innerHTML : '';
+  if (nx?.classList.contains('note') && /^\s*“/.test(nx.textContent) && /”\s*$/.test(nx.textContent)) { html = nx.innerHTML; nx.remove(); } else { const m = info.match(/“([^]*)”\s*$/); if (!m) return; html = m[0]; info = info.slice(0, m.index).replace(/<br>\s*$/, ''); }
+  const name = b ? b.textContent : '', pics = [...ex.querySelectorAll('img')], box = document.createElement('div'), rest = document.createElement('div'); rest.className = 'dgr'; while (ex.nextSibling) rest.appendChild(ex.nextSibling); if (info.trim()) { const q = document.createElement('p'); q.className = 'dga'; q.innerHTML = info; rest.prepend(q); }
+  box.className = 'dg'; box.innerHTML = `<div class="dgw"></div><div class="dgb">${name ? `<b class="dgt" style="background:${TAG[num(name) % TAG.length]}"></b>` : ''}<p class="dgx" aria-live="polite"></p><i class="dgo"></i></div>`; for (const q of pics) box.firstChild.appendChild(q); if (name) box.querySelector('.dgt').textContent = name; const p = box.querySelector('.dgx'); p.innerHTML = html.trim().replace(/^“/, '').replace(/”$/, ''); ex.replaceWith(box); box.after(rest); sheet.classList.add('say'); if (!rest.childNodes.length) rest.remove();
+  if (now || calm) return; sheet.classList.add('wait'); type(p, name, () => { sheet.classList.remove('wait'); }); }
+/** a few words that somebody says while you walk by: only the voice, softly */
+let over = 0; export const murmur = (text, name, vol) => { if (job || vol < .06 || Date.now() < over) return; const V = voiceOf(name), L = [...text].filter((c, i) => i % 2 === 0 || /[ .,!?]/.test(c)).slice(0, 34); over = Date.now() + 900; let t = 0; for (const ch of L) { if (/[\p{L}\p{N}]/u.test(ch)) { const at = t; setTimeout(() => say(ch, V, vol), at); t += 62 / V.fast; } else t += ch === ' ' ? 30 : 120; } };

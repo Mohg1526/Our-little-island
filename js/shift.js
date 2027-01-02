@@ -33,7 +33,7 @@ export function shifts(c, h) { // h: V, folk, st, nm, img, room, list, jobs, spe
     if (leaving && (leaving.t -= dt) < 0) { const k = leaving.k; leaving = null; if (lead() && c.Do.vOff(k)) toast(`${h.nm(k)} went home. They’ll be back tomorrow.`, 3200); }
     if ((chat -= dt) < 0) { chat = 22 + Math.random() * 30; const L = h.list().filter(k => h.st[k] && !h.st[k].hide && !said[k] && !h.state[k]?.say); if (L.length && !V().shut) { const k = pick(L); say(k, pick(traitOf(k).say), 3.600); } }
     for (const k in said) if ((said[k].t += dt) > said[k].l) delete said[k]; }
-  const say = (k, text, l) => { said[k] = { text, t: 0, l }; };
+  const say = (k, text, l) => { said[k] = { text, t: 0, l }; const s = h.st[k]; if (s) c.murmur?.(text, k, s.x, s.y); };
   function draw(g, L, t, mark) { for (const k in said) { const s = h.st[k], q = said[k]; if (s && !s.hide) L.push([4700, () => h.speak(g, q.text, s.x, s.y - 42, Math.min(1, q.t * 5, (q.l - q.t) * 5))]); } for (const k in h.st) { const s = h.st[k]; if (!s.hide && !said[k] && h.folk()[k] && wants(k)) L.push([3003, () => mark(s.x + 14, s.y - 46 - Math.abs(Math.sin(t * 3)) * 2)]); } }
   return { wants, ask, tick, draw, say, trait: traitOf };
 }

@@ -2,6 +2,7 @@
 import { hash } from './draw.js';
 import { dayNow } from './sites.js';
 import { news, slotOf } from './social.js';
+import { VILLAGERS } from './critters.js';
 const num = k => [...k].reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0;
 /** everybody starts with a little. m: coins, n: how many wishes came true, l: how big the house got, in: what they bought for it */
 export const eco = (f, k) => f.eco || (f.eco = { m: 20 + Math.floor(hash(num(k) % 9973, 3) * 50), n: 0 });
@@ -20,12 +21,17 @@ export const tidy = v => { const t = Date.now(); for (const k in v.till || {}) i
 /** once a day: little jobs, and shopping at each other's shops. costs: what the shops are saving up for */
 export const payday = (v, day, costs) => { if ((v.ecd || 0) >= day) return false; const first = !v.ecd; v.ecd = day; tidy(v); const K = Object.keys(v.folk || {}).sort(), B = Object.entries(v.biz || {}).filter(([, q]) => q.l > 0 && v.folk[q.who]);
   for (const k of K) { const f = v.folk[k], e = eco(f, k); if (!first) e.m += 12 + Math.floor(hash(day % 99991, num(k) % 997) * 14); }
+  /* one of them is rich. Very rich. Nobody knows why */ if (K.length >= 5 && !v.folk[v.rich]) { const top = K.filter(k => VILLAGERS[k]?.[7] === 'fancy'), L = top.length ? top : K; v.rich = L[Math.floor(hash(num(K[0]) % 9973, 81) * L.length)]; eco(v.folk[v.rich], v.rich).m += 2500; } if (v.rich && !first) eco(v.folk[v.rich], v.rich).m += 90;
   if (!first) for (const [, q] of B) { const T = Object.keys(q.st || {}).filter(w => v.folk[w] && w !== q.who); earn(v, q.who, 10 * q.l + 4 * T.length); for (const w of T) earn(v, w, 14 + 3 * q.l); }
   if (B.length && !first) for (const k of K) { const r = z => hash(day % 99991, num(k) % 991 + z), [, q] = B[Math.floor(r(1) * B.length)], e = eco(v.folk[k], k), n = Math.min(6 + Math.floor(r(2) * 12), Math.floor(e.m / 3)); if (q.who === k || r(3) > .4 || n < 3) continue; e.m -= n; earn(v, q.who, n); }
   const close = (a, b) => v.rel?.[a < b ? a + '|' + b : b + '|' + a]?.s, kind = (a, b) => /^(friend|best|dating|engaged|married)$/.test(close(a, b)), slot = slotOf(Date.now()), r = (k, z) => hash(day % 99991, num(k) % 991 + z), told = []; if (first) return [];
   /* whoever saves for a shop puts in half of what they have, and now and then somebody helps. Once the coins are there they buy wood and stone */
   const done = []; for (const s in v.biz || {}) { const q = v.biz[s], need = costs?.[s], f = v.folk[q.who]; if (!q.on || !need) continue; const got = q.got = { ...q.got }, put = n => { let left = n; for (const [i, c] of [['coins', 1], ['wood', 3], ['stone', 3]]) { const m = Math.min(Math.floor(left / c), (need[i] || 0) - (got[i] || 0)); if (m > 0) { got[i] = (got[i] || 0) + m; left -= m * c; } } return n - left; };
-    if (f) { const e = eco(f, q.who); e.m -= put(Math.floor(e.m / 2)); } let best = null; for (const k of K) { if (k === q.who) continue; /* nobody has to: some days a friend feels like helping, most days not. And some never do */ const soft = hash(num(k) % 9973, 61), feels = soft < .25 ? 0 : soft < .7 ? .12 : .3; if (hash(day % 99991, num(k + s) % 983 + 51) >= feels) continue; const e = eco(v.folk[k], k), n = kind(k, q.who) ? Math.min(20, Math.floor(e.m / 5)) : e.m > 250 ? 15 : 0; if (n < 2) continue; const m = put(n); e.m -= m; if (m && (!best || m > best[1])) best = [k, m]; }
+    if (f) { const e = eco(f, q.who); e.m -= put(Math.floor(e.m / 2)); } let best = null; q.t = (q.t || 0) + 1; const gave = q.gave = { ...q.gave };
+    /* a friend gives a little, once for every shop, and only if they feel like it */
+    for (const k of K) { if (k === q.who || gave[k] || !kind(k, q.who) || hash(num(k + s) % 9973, 61 + q.l) < .45 || r(k + s, 51) > .2) continue; const e = eco(v.folk[k], k), m = put(Math.min(15 + Math.floor(hash(num(k) % 9973, 62) * 45), Math.floor(e.m / 3))); if (m < 1) continue; e.m -= m; gave[k] = 1; if (!best || m > best[1]) best = [k, m]; }
+    /* and the rich one sometimes pays for all the rest */
+    const R = v.rich, left = ['coins', 'wood', 'stone'].reduce((a, i) => a + Math.max(0, (need[i] || 0) - (got[i] || 0)) * (i === 'coins' ? 1 : 3), 0); if (f && q.self && R && R !== q.who && q.t > 2 && left > 0 && hash(num(R + s) % 9973, 71 + q.l) < .4 && eco(v.folk[R], R).m >= left) { eco(v.folk[R], R).m -= put(left); told.push(['patron', R, q.who]); best = null; }
     if (best && f) told.push(['chip', best[0], q.who]); else if (f && r(s, 22) < .3) { const a = K.filter(k => k !== q.who)[Math.floor(r(s, 23) * (K.length - 1))]; if (a) { put(30); told.push(['idea', a, q.who]); } }
     if (q.self && Object.keys(need).every(i => (got[i] || 0) >= need[i])) { done.push(s); if (f) told.unshift(['built', q.who, q.who]); } }
   /* somebody has nothing left: a friend helps out */

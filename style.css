@@ -190,3 +190,16 @@ button.slot{padding:0}.slot.meal{background:#ffe6b4;box-shadow:inset 0 0 0 2.5px
 .rar.r0{background:#e9dcc6;color:#6a4a50}.rar.r1{background:#58a860}.rar.r2{background:#9a5cd6}
 .rar.r3{color:#5a3226;background:linear-gradient(100deg,#ffc83c 30%,#fff6c8 48%,#ffc83c 66%) 0 0/260% 100%;animation:rarglow 2.2s linear infinite}
 @keyframes rarglow{from{background-position:130% 0}to{background-position:-130% 0}}
+
+/* somebody talks to you */
+#shade:has(~#sheet.say){background:#3a243826}
+#sheet.say{background:none;box-shadow:none;max-height:86%}#sheet.say header{position:absolute;right:20px;top:80px;z-index:3;padding:0}#sheet.say #st{display:none}#sheet.say #sx{width:36px;height:36px;font-size:15px;box-shadow:0 0 0 2.5px #7a4f56}
+#sheet.say #sb{padding-left:10px;padding-right:10px}
+.dg{position:relative;padding-top:92px}.dg .dgw{position:absolute;right:66px;top:0;height:112px;display:flex;align-items:flex-end;gap:2px;transform-origin:50% 100%}.dg .dgw img{height:112px!important;width:auto;max-width:150px;object-fit:contain;object-position:bottom;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #3a243855)}
+#sheet.wait .dgw{animation:chat .26s ease-in-out infinite alternate}@keyframes chat{from{transform:none}to{transform:translateY(-4px) scale(1.02,.98)}}
+.dgb{position:relative;z-index:1;background:radial-gradient(#f9e9c8 1.6px,transparent 2px) 0 0/16px 16px #fffaee;border-radius:34px 38px 32px 40px/40px 34px 42px 32px;box-shadow:0 0 0 3px #7a4f56,0 6px 0 3px #7a4f5640;padding:30px 24px 24px;margin:0 3px;min-height:116px;box-sizing:border-box;animation:pop .24s cubic-bezier(.3,1.5,.6,1)}@keyframes pop{from{transform:scale(.86) translateY(16px);opacity:0}}
+.dgb .dgt{position:absolute;left:22px;top:-17px;transform:rotate(-3deg);color:#fff;font-size:18px;font-weight:800;line-height:1;padding:9px 18px 6px;border-radius:18px;box-shadow:0 0 0 3px #7a4f56;text-shadow:0 1px 0 #5c3a4480}
+.dgb .dgx{margin:0;font-size:20px;line-height:1.36;font-weight:600;color:#5c3a44}#sheet.wait .dgx span{opacity:0}#sheet.wait .dgx span.on{opacity:1}
+.dgb .dgo{position:absolute;right:26px;bottom:12px;width:0;height:0;border:8px solid transparent;border-top:11px solid #e07a5c;border-bottom:0;animation:nod .7s ease-in-out infinite alternate}#sheet.wait .dgo{display:none}@keyframes nod{to{transform:translateY(4px)}}
+.dgr{background:#fff6e2;border-radius:24px;box-shadow:0 0 0 3px #7a4f56;padding:10px 14px 14px;margin:14px 3px 3px;animation:up .2s ease-out}#sheet.wait .dgr{display:none}.dgr .dga{margin:4px 4px 8px;color:#8a6468;font-size:15.5px;line-height:1.35}
+@media(prefers-reduced-motion:reduce){.dg .dgw,.dgb,.dgb .dgo,.dgr{animation:none!important}}

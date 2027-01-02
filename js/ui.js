@@ -5,6 +5,7 @@ import { FURN } from './home.js';
 import { YARD } from './yard.js';
 import { CROPS, EXTRA, FISH, MEALS } from './data.js';
 import { foodPic } from './food.js';
+import { dress, quiet, hurry } from './dialog.js';
 export const $ = i => document.getElementById(i);
 export const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const pics = {};
@@ -17,10 +18,11 @@ export const coin = n => `<b class="coin">${n}</b>`;
 export const nameOf = k => k.startsWith('y:') ? (YARD[k.slice(2)] || FURN[k.slice(2)]).name : (CROPS[k] || EXTRA[k] || {}).n || (FURN[k] || YARD[k] || {}).name || k;
 let clicks = {}, closing = null;
 /** open a panel. on: what each data-do button runs */
-export function sheet(title, html, on = {}, done) { clicks = on; closing = done || null; $('st').textContent = title; $('sb').innerHTML = html; $('sheet').hidden = false; $('shade').hidden = false; $('sb').scrollTop = 0; }
+export function sheet(title, html, on = {}, done) { clicks = on; closing = done || null; $('st').textContent = title; $('sb').innerHTML = html; $('sheet').hidden = false; $('shade').hidden = false; $('sb').scrollTop = 0; dress($('sb'), $('sheet')); }
 export const reclick = on => { clicks = on; };
-export const refresh = html => { const y = $('sb').scrollTop; $('sb').innerHTML = html; $('sb').scrollTop = y; };
-export const shut = () => { if ($('sheet').hidden) return; $('sheet').hidden = true; $('shade').hidden = true; const f = closing; closing = null; f && f(); };
+export const refresh = html => { const y = $('sb').scrollTop; $('sb').innerHTML = html; dress($('sb'), $('sheet'), 1); $('sb').scrollTop = y; };
+export const shut = () => { if ($('sheet').hidden) return; quiet(); $('sheet').hidden = true; $('shade').hidden = true; const f = closing; closing = null; f && f(); };
+/* a tap while somebody talks shows the rest of it. The buttons only come after that */ $('sheet')?.addEventListener('click', e => { if (e.target.closest('#sx')) return; if (hurry()) { e.stopPropagation(); e.preventDefault(); } }, true);
 export const isOpen = () => !$('sheet').hidden;
 $('sx').onclick = shut; $('shade').onclick = () => { if (!$('sheet').classList.contains('must')) shut(); };
 $('sheet').addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) { const [k, ...a] = b.dataset.do.split(','); clicks[k] && clicks[k](...a); } });

@@ -87,7 +87,7 @@ const mem = (s, k) => { if (!s.mem) s.mem = {}; if (s.mem[k]) return false; s.me
 /** everything put up outside: at home, in the village, and on each island once its bridge is there */
 const yards = s => [s.yard, s.vyard || [], ...Object.values(s.iyard || {})], yardOf = (s, m) => m === 'vil' ? s.vyard : !m || m === 'out' ? s.yard : (s.iyard || (s.iyard = {}))[m] || (s.iyard[m] = []), pathOf = (s, m) => m === 'vil' ? s.vpaths : !m || m === 'out' ? s.paths : (s.ipaths || (s.ipaths = {}))[m] || (s.ipaths[m] = {});
 /** a shop is paid for: a new one goes in the bag, a bigger one is finished tomorrow */
-const bizDone = (s, k) => { const q = s.vil.biz[k]; q.on = 0; q.got = {}; /* who paid for it on their own also picks the spot: see vSettle */ const own = q.self; delete q.self; q.l += 1; if (q.l === 1) { add(s.bag, 'vb_' + k, 1); if (own) { q.pick = 1; q.mine = 1; } } else { q.lw = q.od = tomorrow(); } };
+const bizDone = (s, k) => { const q = s.vil.biz[k]; q.on = 0; q.got = {}; /* who paid for it on their own also picks the spot: see vSettle */ const own = q.self; delete q.self; delete q.gave; delete q.t; q.l += 1; if (q.l === 1) { add(s.bag, 'vb_' + k, 1); if (own) { q.pick = 1; q.mine = 1; } } else { q.lw = q.od = tomorrow(); } };
 const both = s => yards(s).flat(), vil = s => s.vil || (s.vil = { lvl: 0, folk: {}, seen: {}, pts: 0, q: [], last: 0 });
 /** hands out every prize there are enough stars for. Clothes belong to both, the rest goes in your bag */
 const igWon = (s, q, goals, prize) => { const won = []; if (!q.w) q.w = {}; goals.forEach((g, i) => { if (q.n >= g && !q.w[i]) { const [t, k, n] = prize[i]; q.w[i] = 1; if (t === 'own') s.own[k] = 1; else add(s[t], k, n); won.push(i); } }); return won; };
