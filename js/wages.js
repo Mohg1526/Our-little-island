@@ -19,7 +19,7 @@ export const tidy = v => { const t = Date.now(); for (const k in v.till || {}) i
 /** once a day: little jobs, and shopping at each other's shops. costs: what the shops are saving up for */
 export const payday = (v, day, costs) => { if ((v.ecd || 0) >= day) return false; const first = !v.ecd; v.ecd = day; tidy(v); const K = Object.keys(v.folk || {}).sort(), B = Object.entries(v.biz || {}).filter(([, q]) => q.l > 0 && v.folk[q.who]);
   for (const k of K) { const f = v.folk[k], e = eco(f, k); if (!first) e.m += 12 + Math.floor(hash(day % 99991, num(k) % 997) * 14); }
-  if (!first) for (const [, q] of B) earn(v, q.who, 10 * q.l);
+  if (!first) for (const [, q] of B) { const T = Object.keys(q.st || {}).filter(w => v.folk[w] && w !== q.who); earn(v, q.who, 10 * q.l + 4 * T.length); for (const w of T) earn(v, w, 14 + 3 * q.l); }
   if (B.length && !first) for (const k of K) { const r = z => hash(day % 99991, num(k) % 991 + z), [, q] = B[Math.floor(r(1) * B.length)], e = eco(v.folk[k], k), n = Math.min(6 + Math.floor(r(2) * 12), Math.floor(e.m / 3)); if (q.who === k || r(3) > .4 || n < 3) continue; e.m -= n; earn(v, q.who, n); }
   /* whoever saves for a shop puts in some of their own */
   for (const s in v.biz || {}) { const q = v.biz[s], f = v.folk[q.who], need = costs?.[s]; if (!q.on || !f || !need) continue; const e = eco(f, q.who), n = Math.min(Math.floor(e.m / 2), Math.floor(need / 10), need - (q.got?.coins || 0)); if (n < 5) continue; e.m -= n; q.got = { ...q.got, coins: (q.got?.coins || 0) + n }; }
