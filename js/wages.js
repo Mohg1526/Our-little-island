@@ -11,6 +11,8 @@ export const coinsOf = (f, k) => f ? f.eco?.m ?? 20 + Math.floor(hash(num(k) % 9
 /** the size of somebody's house. What they ordered today is finished tomorrow */
 export const homeSize = f => { const e = f?.eco; return e ? Math.max(0, (e.l || 0) - (e.lw > dayNow() ? 1 : 0)) : 0; };
 export const WAGE = { order: 2, make: 3, carry: 3, clean: 2 }, HOMES = [260, 700];
+/** what part of the money of one guest is yours: a little always, the rest only for what one of you two did. by: the helper who carried the tray */
+export const HELPED = .12, HELPMAX = 40, shareOf = (o, by) => { const L = o.it || [], own = L.filter(q => q.w || !String(q.c || '').startsWith('h:')).length / (L.length || 1); return HELPED + (o.h ? 0 : .25) + .33 * own + (by ? 0 : .3); };
 /** everybody is tired at some point. Hard workers later than the others, and every day is different */
 export const tiredAt = (k, day) => Math.round(12 + 34 * zeal(k, day) + 8 * hash(day % 99991, num(k) % 977));
 /** n coins for work. Counts what they made today, too */

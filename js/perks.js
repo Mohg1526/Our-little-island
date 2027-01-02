@@ -16,6 +16,7 @@ export const PERKS = {
   learn: { n: 'Clever head', t: p => `You learn your skills ${pc(p, 10)} faster`, l: 'helps you learn' } };
 const WHO = { fast: 'Pony,Deer,Snake,Hatchling,Fox', fish: 'Cat,Otter,Penguin,Duck,Octopus,Axolotl,Baby whale,Crab', farm: 'Bunny,Cow,Sheep,Sprout,Snail,Cactus pal', bug: 'Frog,Butterfly fairy,Bumblebee,Hedgehog,Turtle', dig: 'Dog,Pig,Mouse,Raccoon,Mushroom,Hamster', brave: 'Bear,Tiny dragon,T. rex,Triceratops,Sky serpent', light: 'Flame sprite,Phoenix,Star sprite,Ghost,Jellyfish,Bat', trade: 'Panda,Unicorn,Squirrel,Slime', chop: 'Yeti,Rock buddy,Robot,Monkey', love: 'Red panda,Cloud puff,Fuzzball,Parrot', learn: 'Owl,One-eye,Little alien' };
 const OF = {}; for (const k in WHO) for (const n of WHO[k].split(',')) OF[n] = k;
+export const given = OF;
 export const perkOf = l => OF[(KINDS[l.k] || KINDS[0]).n] || 'love';
 /** how good it is at it: from 1 of 6 when it's shy, to all of it when it's family */
 export const strength = q => (levelOf(q.love || 0) + 1) / 6;
