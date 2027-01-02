@@ -1,5 +1,5 @@
 // Monsters who stopped fighting and moved to the village. They are neighbors like everybody else: friends, gifts, love, requests, and a story of their own. There is only one of each.
-import { VILLAGERS, GIRLS, asMonster } from './critters.js';
+import { VILLAGERS, GIRLS, SEX, asMonster } from './critters.js';
 import { STORY } from './talks.js';
 import { BEASTS, beast } from './beasts.js';
 import { Z, flip } from './draw.js';
@@ -9,7 +9,7 @@ const M = { bat: ['Echo', 'shy', 'sweet', 1], ooze: ['Blip', 'cheeky', 'sweet', 
 export const isMonster = k => k in M && !!BEASTS[k], KINDS = Object.keys(M).filter(k => BEASTS[k]), plainName = k => M[k][0];
 for (const k of KINDS) { const [n, kind, food, girl] = M[k]; /* not in the list of animals who come to eat: they only show up once you made friends */ Object.defineProperty(VILLAGERS, k, { value: [n, 'monster', '#8c7ca8', '#d8c8e8', '#6c5c8c', 'plain', 'none', kind, food], enumerable: false }); if (girl) GIRLS.push(k); }
 /** the names you gave them */
-export const names = s => { for (const k of KINDS) VILLAGERS[k][0] = s.vil?.folk?.[k]?.nm || s.vil?.away?.[k]?.nm || (s.pals || []).find(q => q.k === k)?.n || M[k][0]; };
+export const names = s => { for (const k of KINDS) { const g = s.vil?.folk?.[k]?.g ?? s.vil?.away?.[k]?.g ?? (s.pals || []).find(q => q.k === k)?.g; if (g === undefined) delete SEX[k]; else SEX[k] = g; } for (const k of KINDS) VILLAGERS[k][0] = s.vil?.folk?.[k]?.nm || s.vil?.away?.[k]?.nm || (s.pals || []).find(q => q.k === k)?.n || M[k][0]; };
 /** not everybody wants to live in a house */
 export const wouldLive = k => k in M && k !== 'bat' && k !== 'hound';
 export const known = (s, k) => !!(s.vil?.folk?.[k] || s.vil?.away?.[k] || (s.pals || []).some(q => q.k === k));

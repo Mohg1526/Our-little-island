@@ -3,7 +3,7 @@ import { art, cel, fill, line, inside, ell, bar, rr, P, ramp, mix, flip } from '
 const S = Math.sin, C = Math.cos, INK = '#33202e', PINK = '#f49cac';
 /** species, fur, second color, shirt, pattern, what they wear, personality, and the kind of food they love */
 /** half of them are girls, half are boys */
-export const GIRLS = ['clover', 'ruby', 'lilypad', 'hazelnut', 'tofu', 'truffle', 'koko', 'pebble', 'duchess', 'peach', 'olive', 'willa'], isGirl = k => GIRLS.includes(k);
+export const GIRLS = ['clover', 'ruby', 'lilypad', 'hazelnut', 'tofu', 'truffle', 'koko', 'pebble', 'duchess', 'peach', 'olive', 'willa'], /* what you said about your monster friends counts first: 1 girl, 0 boy */ SEX = {}, isGirl = k => k in SEX ? !!SEX[k] : GIRLS.includes(k);
 export const VILLAGERS = {
   clover: ['Clover', 'bunny', '#fbf0e4', '#f8c8cc', '#7cc08c', 'dots', 'flower', 'sweet', 'green'], biggs: ['Biggs', 'bear', '#9a6848', '#ecd0a8', '#e0a040', 'stripe', 'none', 'foodie', 'sweet'], miso: ['Miso', 'cat', '#f0b060', '#fff2dc', '#5c8cc8', 'plain', 'glasses', 'brainy', 'fish'], ruby: ['Ruby', 'fox', '#e0784c', '#fff2e4', '#8c5cb0', 'plain', 'scarf', 'fancy', 'sweet'],
   lilypad: ['Lily Pad', 'frog', '#8ccc74', '#e8f4c4', '#f4b84c', 'stripe', 'none', 'sleepy', 'soup'], waffles: ['Waffles', 'dog', '#d8a468', '#fff4e4', '#e0605c', 'plain', 'cap', 'sporty', 'hearty'], quill: ['Quill', 'hedgehog', '#f4dcc0', '#8c6450', '#6cb0a8', 'dots', 'none', 'shy', 'green'], pudge: ['Pudge', 'penguin', '#4c5c80', '#fffaf2', '#5cb0a0', 'plain', 'scarf', 'foodie', 'fish'],

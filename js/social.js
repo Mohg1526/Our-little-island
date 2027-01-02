@@ -1,6 +1,6 @@
 // Who likes whom in the village. Twice a day everybody's story moves on a little: friends, a crush, dates, fights, break-ups, weddings.
 import { hash } from './draw.js';
-import { VILLAGERS } from './critters.js';
+import { VILLAGERS, isGirl } from './critters.js';
 /* v.rel['a|b'] = { f: how well they get along, s: what they are, d: since when, n: dates, l: the last date, c: who has the crush, go: a date is coming, w: when the wedding started } */
 export const pairKey = (a, b) => a < b ? a + '|' + b : b + '|' + a, other = (key, k) => { const [a, b] = key.split('|'); return a === k ? b : a; };
 const num = k => [...k].reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0, PAIR = ['crush', 'dating', 'engaged', 'married'];
@@ -14,10 +14,13 @@ const set = (r, s, slot) => { r.s = s; r.d = slot; delete r.go; delete r.w; dele
 /** some are happy on their own, and never look for love */
 export const alone = k => hash(num(k) % 9967, 31) < .3;
 /** is there a spark between these two? There usually isn't, however well they get along */
-export const spark = (a, b) => !alone(a) && !alone(b) && fits(a, b) > .34 && hash(num(pairKey(a, b)) % 9941, 47) < .34;
+/** couples in this village are always a girl and a boy */
+export const pairs = (a, b) => isGirl(a) !== isGirl(b);
+export const spark = (a, b) => pairs(a, b) && !alone(a) && !alone(b) && fits(a, b) > .34 && hash(num(pairKey(a, b)) % 9941, 47) < .34;
 export const TROUBLE = 38;
 /** one step of everybody's story. It is slow on purpose: first they get to know each other, and only now and then there is more */
 export function step(v, slot) { const K = Object.keys(v.folk || {}).filter(k => VILLAGERS[k]).sort(), R = v.rel || (v.rel = {}), z = (key, n) => hash(slot % 99991, num(key) % 9949 + n * 131); for (const key in R) if (!key.split('|').every(k => K.includes(k))) delete R[key]; if (K.length < 2) return;
+  for (const key in R) if (PAIR.includes(R[key].s) && !pairs(...key.split('|'))) { const r = R[key]; set(r, 'best', slot); r.h = 0; r.f = Math.max(70, r.f || 0); delete r.m; delete r.n; delete r.l; }
   const all = k => K.filter(q => q !== k).map(q => [q, R[pairKey(k, q)]]), taken = k => all(k).some(([, r]) => r && ['dating', 'engaged', 'married'].includes(r.s)), pining = k => all(k).some(([, r]) => r?.s === 'crush' && r.c === k), triangle = () => { const t = Object.entries(R).filter(([, r]) => r.s === 'crush' && r.c).map(([q, r]) => other(q, r.c)); return t.length > new Set(t).size; }, bests = k => all(k).filter(([, r]) => r?.s === 'best').length, inLove = () => Object.values(R).filter(r => ['crush', 'dating', 'engaged'].includes(r.s)).length, meet = Math.min(.75, .18 + 2.2 / (K.length - 1)), todo = [];
   for (let i = 0; i < K.length; i++) for (let j = i + 1; j < K.length; j++) { const key = pairKey(K[i], K[j]), r = R[key] || (R[key] = { f: 0, s: 'new', d: slot }), fit = fits(K[i], K[j]); if (r.s !== 'rival' && r.s !== 'ex' && z(key, 1) < meet) r.f = Math.min(100, r.f + Math.round(3 + fit * 9)); todo.push([key, r, fit, slot - r.d]); }
   let left = 1 + (z('n', 4) < .35); /* friends do things together all the time, and that is news too */
@@ -32,13 +35,13 @@ export function step(v, slot) { const K = Object.keys(v.folk || {}).filter(k => 
       /* love starts small: they spend more and more time together, and one day one of them notices */
       const free = !taken(a) && !taken(b), c = !pining(A) && !alone(A) ? A : other(key, A); if (spark(a, b) && free && r.f >= 42) { const was = r.h || 0; r.h = was + 1 + (p < .4); if (was < 3 && r.h >= 3) { say('close', key, A); continue; } if (r.h >= 8 && !pining(c) && inLove() < Math.max(1, Math.ceil(K.length / 4))) { set(r, 'crush', slot); r.c = c; r.h = 0; const rival = all(other(key, c)).find(([q, x]) => q !== c && x?.s === 'crush' && x.c === q); if (rival) { news(v, 'two', c, rival[0], slot, 0); v.news.at(-1).x = other(key, c); left--; } else say('crush', key, c); continue; } }
       /* now and then two of them like the same one */
-      if (free && !spark(a, b) && r.f >= 50 && K.length >= 4 && p < .03 && !triangle() && !pining(c) && !alone(c)) { const o = other(key, c), x = all(o).find(([q, w]) => q !== c && w?.s === 'crush' && w.c === q); if (x) { set(r, 'crush', slot); r.c = c; news(v, 'two', c, x[0], slot, 0); v.news.at(-1).x = o; left--; continue; } }
+      if (free && pairs(a, b) && !spark(a, b) && r.f >= 50 && K.length >= 4 && p < .03 && !triangle() && !pining(c) && !alone(c)) { const o = other(key, c), x = all(o).find(([q, w]) => q !== c && w?.s === 'crush' && w.c === q); if (x) { set(r, 'crush', slot); r.c = c; news(v, 'two', c, x[0], slot, 0); v.news.at(-1).x = o; left--; continue; } }
       if (r.s === 'friend' && r.f >= 70 && bests(a) < 2 && bests(b) < 2) { set(r, 'best', slot); say('best', key, A); } else if (age > 4 && p > (r.s === 'best' ? .996 : .986) && Object.values(R).filter(q => q.s === 'rival').length < Math.max(1, K.length / 5)) { set(r, 'rival', slot); r.f = Math.max(12, r.f - 20); say('rival', key, A); } }
     else if (r.s === 'crush') { const o = other(key, r.c); if (taken(o)) { set(r, 'friend', slot); r.h = -14; say('heart', key, r.c || a); } else if (age >= 9 && !r.go) { /* nobody helped, so they have to find the courage themselves, or get over it */ if (fit > .45 && p < .22) { if (r.bv) { set(r, 'dating', slot); r.m = 70; r.n = 1; r.l = slot; say('dating', key, A); } else { r.bv = 1; r.go = slot; say('brave', key, r.c); } } else if (p > .9) { set(r, 'friend', slot); r.h = -14; say('over', key, r.c || a); } } else if (r.go && slot - r.go > 5) { r.go = 0; } }
     else if (r.s === 'dating') { if (r.m < 9) { set(r, 'ex', slot); r.f = Math.max(10, r.f - 40); delete r.m; say('ex', key, A); } else if ((r.n || 0) >= 3 && age >= 12 && r.m > 62 && p < .16) { set(r, 'engaged', slot); say('engaged', key, A); } else if (slot - (r.l || 0) >= 3) r.go = slot; }
     else if (r.s === 'engaged' && r.m < 9) { set(r, 'dating', slot); r.m = 30; say('wait', key, A); }
     else if (r.s === 'married') { if (slot - (r.l || 0) >= 7) r.go = slot; }
-    else if (r.s === 'ex') { if (age >= 10 && p < .16) { const both = !taken(a) && !taken(b) && !pining(a) && !pining(b) && fit > .55 && z(key, 8) < .35; set(r, both ? 'dating' : 'friend', slot); if (both) r.m = 60; r.f = Math.max(r.f, 32); say(both ? 'back' : 'again', key, A); } }
+    else if (r.s === 'ex') { if (age >= 10 && p < .16) { const both = pairs(a, b) && !taken(a) && !taken(b) && !pining(a) && !pining(b) && fit > .55 && z(key, 8) < .35; set(r, both ? 'dating' : 'friend', slot); if (both) r.m = 60; r.f = Math.max(r.f, 32); say(both ? 'back' : 'again', key, A); } }
     else if (r.s === 'rival') { if (age >= 6 && p < .2) { set(r, 'friend', slot); say('again', key, A); } } } }
 /** everybody who likes this one right now */
 export const fansOf = (v, k) => relsOf(v, k).filter(r => r.s === 'crush' && r.c === r.k);

@@ -1,6 +1,7 @@
 // Money of the neighbors: what they earn, what they pay each other, and who works when. Only numbers, no pictures.
 import { hash } from './draw.js';
-import { dayNow, tomorrow } from './sites.js';
+import { dayNow } from './sites.js';
+import { news, slotOf } from './social.js';
 const num = k => [...k].reduce((a, q) => a * 31 + q.charCodeAt(0) | 0, 7) >>> 0;
 /** everybody starts with a little. m: coins, n: how many wishes came true, l: how big the house got, in: what they bought for it */
 export const eco = (f, k) => f.eco || (f.eco = { m: 20 + Math.floor(hash(num(k) % 9973, 3) * 50), n: 0 });
@@ -21,6 +22,17 @@ export const payday = (v, day, costs) => { if ((v.ecd || 0) >= day) return false
   for (const k of K) { const f = v.folk[k], e = eco(f, k); if (!first) e.m += 12 + Math.floor(hash(day % 99991, num(k) % 997) * 14); }
   if (!first) for (const [, q] of B) { const T = Object.keys(q.st || {}).filter(w => v.folk[w] && w !== q.who); earn(v, q.who, 10 * q.l + 4 * T.length); for (const w of T) earn(v, w, 14 + 3 * q.l); }
   if (B.length && !first) for (const k of K) { const r = z => hash(day % 99991, num(k) % 991 + z), [, q] = B[Math.floor(r(1) * B.length)], e = eco(v.folk[k], k), n = Math.min(6 + Math.floor(r(2) * 12), Math.floor(e.m / 3)); if (q.who === k || r(3) > .4 || n < 3) continue; e.m -= n; earn(v, q.who, n); }
-  /* whoever saves for a shop puts in some of their own */
-  for (const s in v.biz || {}) { const q = v.biz[s], f = v.folk[q.who], need = costs?.[s]; if (!q.on || !f || !need) continue; const e = eco(f, q.who), n = Math.min(Math.floor(e.m / 2), Math.floor(need / 10), need - (q.got?.coins || 0)); if (n < 5) continue; e.m -= n; q.got = { ...q.got, coins: (q.got?.coins || 0) + n }; }
-  return true; };
+  const close = (a, b) => v.rel?.[a < b ? a + '|' + b : b + '|' + a]?.s, kind = (a, b) => /^(friend|best|dating|engaged|married)$/.test(close(a, b)), slot = slotOf(Date.now()), r = (k, z) => hash(day % 99991, num(k) % 991 + z), told = []; if (first) return [];
+  /* whoever saves for a shop puts in half of what they have, and the others help. Once the coins are there they buy wood and stone */
+  const done = []; for (const s in v.biz || {}) { const q = v.biz[s], need = costs?.[s], f = v.folk[q.who]; if (!q.on || !need) continue; const got = q.got = { ...q.got }, put = n => { let left = n; for (const [i, c] of [['coins', 1], ['wood', 3], ['stone', 3]]) { const m = Math.min(Math.floor(left / c), (need[i] || 0) - (got[i] || 0)); if (m > 0) { got[i] = (got[i] || 0) + m; left -= m * c; } } return n - left; };
+    if (f) { const e = eco(f, q.who); e.m -= put(Math.floor(e.m / 2)); } let best = null; for (const k of K) { if (k === q.who) continue; const e = eco(v.folk[k], k), n = kind(k, q.who) ? Math.min(20, Math.floor(e.m / 5)) : e.m > 250 ? 15 : 0; if (n < 2) continue; const m = put(n); e.m -= m; if (m && (!best || m > best[1])) best = [k, m]; }
+    if (best && f && r(s, 21) < .5) told.push(['chip', best[0], q.who]); else if (f && r(s, 22) < .3) { const a = K.filter(k => k !== q.who)[Math.floor(r(s, 23) * (K.length - 1))]; if (a) { put(30); told.push(['idea', a, q.who]); } }
+    if (q.self && Object.keys(need).every(i => (got[i] || 0) >= need[i])) { done.push(s); if (f) told.unshift(['built', q.who, q.who]); } }
+  /* somebody has nothing left: a friend helps out */
+  for (const k of K) { const e = eco(v.folk[k], k); if (e.m > 12) continue; const a = K.find(q => q !== k && kind(q, k) && eco(v.folk[q], q).m > 100); if (!a) continue; eco(v.folk[a], a).m -= 15; e.m += 15; told.push(['lend', a, k]); break; }
+  /* a day in Merryport: they sell what they made at home, and some bring a present back */
+  const T = K.filter(k => !v.help?.[k] && !B.some(([, q]) => q.who === k || q.st?.[k]) && r(k, 31) < .16).slice(0, 3), who = {}; for (const k of T) { const e = eco(v.folk[k], k), n = 25 + Math.floor(r(k, 32) * 45); who[k] = n; e.m += n; const b = K.find(q => q !== k && kind(k, q)); if (b && r(k, 33) < .5) { e.m -= 15; who[k] = n - 15; told.push(['gift', k, b]); } else told.push(['trip', k, k]); } v.trip = { day, who };
+  for (const [t, a, b] of told.slice(0, 2)) news(v, t, a, b, slot, Math.floor(r(a, 41) * 97));
+  return done; };
+/** who is in Merryport right now */
+export const away = (v, k, day, hour) => v.trip?.day === day && !!v.trip.who?.[k] && hour >= 10 && hour < 17;
