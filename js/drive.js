@@ -1,7 +1,7 @@
-// Bikes, scooters, cars, skateboards and sleds: sit on one and the joystick drives it. Nice and slow. It stays where you leave it, and the other phone sees it move.
+// Bikes, scooters, cars, skateboards and sleds: sit on one and the joystick drives it. It stays where you leave it, and the other phone sees it move.
 import { YARD, area } from './yard.js';
 /** v: how fast. way: which way the picture looks when it isn't turned (x: right, y: to you). w: how wide */
-export const CARS = { u_bike: { v: 64, way: 'x', w: 12 }, u_scoot: { v: 54, way: 'x', w: 12 }, u_conv: { v: 62, way: 'x', w: 24 }, u_kart: { v: 64, way: 'y', w: 14 }, u_bump: { v: 44, way: 'y', w: 12 }, u_unic: { v: 42, way: 'x', w: 7 }, u_pogo: { v: 34, way: 'x', w: 6 }, u_board: { v: 60, way: 'x', w: 9 }, u_sled: { v: 42, way: 'y', w: 10 }, o_bike: { v: 64, way: 'x', w: 12 }, o_scoot: { v: 54, way: 'x', w: 12 } };
+export const CARS = { u_bike: { v: 80, way: 'x', w: 12 }, u_scoot: { v: 68, way: 'x', w: 12 }, u_conv: { v: 78, way: 'x', w: 24 }, u_kart: { v: 80, way: 'y', w: 14 }, u_bump: { v: 55, way: 'y', w: 12 }, u_unic: { v: 52, way: 'x', w: 7 }, u_pogo: { v: 42, way: 'x', w: 6 }, u_board: { v: 75, way: 'x', w: 9 }, u_sled: { v: 52, way: 'y', w: 10 }, o_bike: { v: 80, way: 'x', w: 12 }, o_scoot: { v: 68, way: 'x', w: 12 } };
 const gap = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 export function driving(c) { // c: Do, p, net, map, items, sit, stick, still, blocked, home, lane
   let d = null; const held = {}, gone = {}, find = id => c.items().find(f => f.id === id);
