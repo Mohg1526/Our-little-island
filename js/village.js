@@ -171,7 +171,7 @@ export function village(c) { // c: S, Do, me, p, snd, map, N, wet, day, now, tim
   const PU = purses(c, { st, img, hearts: k => hearts(k), shopImg: (...a) => BZ.shopImg(...a), V, folk, nm, houses, cafe, lead: () => HP.lead(), busy: () => B.busy() || !!B.W()?.w, idea: () => { const q = BZ.ideas()[0], w = q && (q.who || BZ.fans(q.k)[0]); return w && folk()[w] ? { ...q, who: w } : null; } });
   const down = k => !PU.away(k) && below(V(), k, c.day(), c.hour());
   /** what everybody wears today */ let worn = null, wornDay = 0; const outfits = () => { if (worn === V().folk && wornDay === c.day()) return; worn = V().folk; wornDay = c.day(); for (const k in CLOSET) delete CLOSET[k]; for (const k in folk()) { const w = wears(k, folk()[k].eco, c.day()); if (w) CLOSET[k] = w; } };
-  const LI = living(c, { V, folk, st, nm, img, bub, picS: q => picOf(q), lead: () => HP.lead(), busy: () => B.busy() || !!B.W()?.w, doing: k => RT.doing(k), houses, talk: (...a) => talk(...a), hearts: k => hearts(k) });
+  const LI = living(c, { working: k => works(V(), k) || BZ.working(k), V, folk, st, nm, img, bub, picS: q => picOf(q), lead: () => HP.lead(), busy: () => B.busy() || !!B.W()?.w, doing: k => RT.doing(k), houses, talk: (...a) => talk(...a), hearts: k => hearts(k) });
   const IN = visits(c, { eco: k => folk()[k]?.eco, size: k => homeSize(folk()[k]), RT, V, folk, nm, img, talk, cafe, orderOf: k => orders().find(q => q.who === k) });
   const FE = feasts(c, { V, folk, st, nm, img, kindOf, known: () => known(), spotOf: () => B.spotOf(), W: () => B.W(), talk, hearts: k => hearts(k), orderOf: k => orders().find(q => q.who === k) });
   const EV = events(c, { V, folk, st, nm, img, spotOf: () => B.spotOf(), W: () => B.W() });
