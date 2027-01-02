@@ -19,15 +19,15 @@ import { esc, sheet, refresh, shut, toast, pic, coin, nameOf, placeKey } from '.
 const btn = (t, d, ok = true, c = '') => `<button class="btn ${c}" data-do="${d}" ${ok ? '' : 'disabled'}>${t}</button>`, WD = ramp('#8f5a40'), W = ramp('#b9794e'), WL = ramp('#d9a066'), ST = ramp('#c4bcc4');
 /** need: neighbors for it to open and for the two bigger sizes. like: who would love to do this */
 export const BIZ = {
-  wear: { n: 'Clothes shop', need: [4, 8, 12], cost: [1800, 100, 60], like: ['fancy', 'cheeky', 'sweet'], what: 'clothes, hats and shoes',
+  wear: { n: 'Clothes shop', need: [4, 8, 12], cost: [2700, 100, 60], like: ['fancy', 'cheeky', 'sweet'], what: 'clothes, hats and shoes',
     idea: 'I had a dream last night, and everybody in it had a hat! I want to open a clothes shop. Pretty things, silly things, something new every day. But I can’t do it alone. Would you help me?', say: ['That would look wonderful on you. Or very funny. Both are good.', 'I sewed until midnight. The buttons are all different. I did that on purpose.', 'Try something silly today. Nobody here will laugh. Well, I might.'] },
-  fish: { n: 'Fishing shop', need: [6, 10, 14], cost: [2200, 130, 60], like: ['grumpy', 'sporty', 'brainy'], what: 'special baits and things from the sea',
+  fish: { n: 'Fishing shop', need: [6, 10, 14], cost: [3300, 130, 60], like: ['grumpy', 'sporty', 'brainy'], what: 'special baits and things from the sea',
     idea: 'I’ve been mixing my own bait. Yesterday a fish jumped into my boat all by itself! People should be able to buy this. I want to open a fishing shop. Will you help me get started?', say: ['The smell? That’s quality.', 'With the right bait the big ones come to you.', 'I talk to the worms before I sell them. It’s only polite.'] },
-  deco: { n: 'Home shop', need: [8, 12, 16], cost: [2600, 155, 85], like: ['foodie', 'sweet', 'sleepy'], what: 'furniture and decorations',
+  deco: { n: 'Home shop', need: [8, 12, 16], cost: [3900, 155, 85], like: ['foodie', 'sweet', 'sleepy'], what: 'furniture and decorations',
     idea: 'There’s a chair in my house I love so much that I want everybody to have a chair like that. So I thought: a home shop! Furniture, lamps, little things. Could you help me open it?', say: ['If you love it, get it. It won’t be here tomorrow!', 'I tested every sofa myself. Some of them twice. One of them all night.', 'A home is never finished. Lucky for me!'] },
-  wall: { n: 'Wallpaper shop', need: [10, 14, 18], cost: [3000, 165, 110], like: ['brainy', 'fancy', 'shy'], what: 'wallpaper and floors',
+  wall: { n: 'Wallpaper shop', need: [10, 14, 18], cost: [4500, 165, 110], like: ['brainy', 'fancy', 'shy'], what: 'wallpaper and floors',
     idea: 'Do you ever look at a wall and think: this could be stars? I do. All the time. I want to open a shop for wallpaper and floors. I have the ideas, but not the coins. Would you help?', say: ['A new wallpaper is like moving, but without the boxes.', 'I have paint in my ears. I don’t know how.', 'Look up, look down. That’s where a room begins.'] },
-  grow: { n: 'Garden shop', need: [12, 16, 20], cost: [3400, 185, 120], like: ['shy', 'grumpy', 'sporty'], what: 'soil, young trees and garden things',
+  grow: { n: 'Garden shop', need: [12, 16, 20], cost: [5100, 185, 120], like: ['shy', 'grumpy', 'sporty'], what: 'soil, young trees and garden things',
     idea: 'My plants don’t fit in my house anymore. I sleep next to a fern. So I want to open a garden shop, with good soil and little trees and all of that. Will you help me build it?', say: ['Talk to them a little. They like gossip.', 'This soil is so good, I nearly planted myself.', 'Water, sun and patience. I sell none of those, but I have soil!'] } };
 const SAP = Object.fromEntries(Object.keys(YARD).filter(k => YARD[k].sap).map(k => [k, 1]));
 const KINDS = Object.keys(BIZ), MUL = [1, 1.7, 3], tidy = n => Math.round(n / 50) * 50;
